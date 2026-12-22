@@ -38,7 +38,7 @@ cd chess-trainer
 ./run.sh
 ```
 
-The first start fetches the dependencies and Stockfish and opens http://127.0.0.1:8765. Python (FastAPI, SQLite) is in `backend/`, the pages (Svelte) are in `frontend/`. `packaging/build.sh` makes the Linux package.
+The first start fetches the dependencies and Stockfish. Then open http://127.0.0.1:8765, or start it with `./run.sh --open`. Python (FastAPI, SQLite) is in `backend/`, the pages (Svelte) are in `frontend/`. `packaging/build.sh` makes the Linux package.
 
 Tests: `cd backend && uv run pytest`, and `cd frontend && npm run check`.
 

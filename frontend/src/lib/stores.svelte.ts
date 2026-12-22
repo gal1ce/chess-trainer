@@ -23,12 +23,14 @@ export const ui = $state({ theatre: false, session: false })
 let turning = 0
 /** Only the frame round the page changes, so the position, the session and the scroll places stay as they are.
  *  The board grows into its new size where the browser can do that (view transitions). */
-export function setFocus(on: boolean) {
-  if (ui.theatre === on) return
+export function setFocus(on: boolean) { if (ui.theatre !== on) turn(() => (ui.theatre = on)) }
+/** Any change of the frame: the board travels to its new place and size, the rest fades over. The board itself is never scaled,
+ *  because it measures itself while it moves. */
+export function turn(change: () => void) {
   const root = document.documentElement
-  if (!document.startViewTransition || root.dataset.anim === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches) { ui.theatre = on; return }
+  if (!document.startViewTransition || root.dataset.anim === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches) { change(); return }
   const me = ++turning
   root.classList.add('turning')
-  document.startViewTransition(async () => { ui.theatre = on; await tick() })
+  document.startViewTransition(async () => { change(); await tick() })
     .finished.finally(() => { if (me === turning) root.classList.remove('turning') })
 }

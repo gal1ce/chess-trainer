@@ -19,7 +19,8 @@ from .chesscore import VALUE, pv_san, wp
 
 ACCOUNT = "Bots"                 # what these games are filed under, apart from the rated ones
 LOOK_NODES = 40_000              # what the bot sees of a position
-ELO = (200, 2800)
+ELO = (200, 3600)
+HUMAN = 2800                     # above this it is Stockfish itself, given more and more to look at
 # rating: (temperature, share of moves made without looking). At a temperature of 9 a move that costs 9% is e times rarer
 FIT = [(200, 22.0, 0.24), (400, 13.0, 0.17), (650, 9.0, 0.12), (1000, 4.0, 0.04), (1400, 2.2, 0.015), (2000, 1.0, 0.003), (2800, 0.15, 0.0)]
 BOOK_PLIES = 6
@@ -38,6 +39,8 @@ def check_bots(v) -> None:
             raise ValueError("A title has up to 8 letters.")
         if not isinstance(b.get("about", ""), str) or len(b.get("about", "")) > 120:
             raise ValueError("The line about a bot has up to 120 letters.")
+        if not re.fullmatch(r"[a-z0-9]{0,16}", str(b.get("face", ""))):
+            raise ValueError("That is no face.")
         if type(b.get("elo")) is not int or not ELO[0] <= b["elo"] <= ELO[1]:
             raise ValueError(f"A bot's rating is between {ELO[0]} and {ELO[1]}.")
     if len({b["id"] for b in v}) != len(v):
@@ -124,6 +127,12 @@ def _again(board: chess.Board, m: chess.Move) -> bool:
     return seen
 
 
+def _strongest(board: chess.Board, elo: int, think: float | None) -> chess.Move:
+    nodes = int(250_000 * 2 ** ((elo - HUMAN) / 200))          # 4 million at 3600, a few seconds
+    with engine.interactive(), engine.pool().engine() as e:
+        return e.play(board, chess.engine.Limit(nodes=nodes, time=min(8.0, max(0.15, think or 8.0)))).move
+
+
 def choose(board: chess.Board, elo: int, rnd: random.Random | None = None, fit: tuple[float, float] | None = None) -> chess.Move:
     rnd = rnd or random.Random()
     legal = list(board.legal_moves)
@@ -144,16 +153,44 @@ def choose(board: chess.Board, elo: int, rnd: random.Random | None = None, fit: 
     return rnd.choices([m for m, _ in rows], [_noticed(board, m) * math.exp(-c / temp) + 1e-12 for (m, _), c in zip(rows, cost)])[0]
 
 
-def reply(moves: list[str], elo: int) -> dict:
+def reply(moves: list[str], elo: int, think: float | None = None) -> dict:
     b = _board(moves)
     if b.is_game_over(claim_draw=False):
         raise ValueError("The game is over.")
-    m = _book(b, random.Random()) or choose(b, max(ELO[0], min(ELO[1], int(elo))))
-    return {"uci": m.uci(), "san": b.san(m)}
+    elo = max(ELO[0], min(ELO[1], int(elo)))
+    m = _book(b, random.Random()) or (_strongest(b, elo, think) if elo > HUMAN else choose(b, elo))
+    # the name grows more exact while the opening lasts; after that the last one stays
+    name = _opening([*moves, m.uci()])[1] if len(moves) < shapes.OPENING_PLY else None
+    return {"uci": m.uci(), "san": b.san(m), "opening": name}
 
 
-def finish(moves: list[str], color: str, bot_id: str, resigned: bool) -> str:
-    """Files a finished game among the others, to be analysed and reviewed like them. Returns its id."""
+def _clock(tc, clocks, plies: int) -> tuple[int, int, list[float]] | None:
+    """Base and increment in seconds, and what was left after each move."""
+    if not tc:
+        return None
+    m = re.fullmatch(r"(\d{1,5})(?:\+(\d{1,3}))?", str(tc))
+    if not m or not 10 <= int(m[1]) <= 10800 or int(m[2] or 0) > 180:
+        raise ValueError("That is not a time control.")
+    if not isinstance(clocks, list) or len(clocks) != plies or not all(type(c) in (int, float) and 0 <= c < 100_000 for c in clocks):
+        raise ValueError("The clock times do not fit the moves.")
+    return int(m[1]), int(m[2] or 0), clocks
+
+
+def speed(base: int, inc: int) -> str:
+    """chess.com's classes, by the length of a game of 40 moves."""
+    s = base + 40 * inc
+    return "bullet" if s < 180 else "blitz" if s < 600 else "rapid"
+
+
+def _can_win(b: chess.Board, side: bool) -> bool:
+    """Enough left to win on time; a king alone or with one minor piece is not (Play decides it the same way)."""
+    left = [p.piece_type for p in b.piece_map().values() if p.color == side and p.piece_type != chess.KING]
+    return not (not left or left in ([chess.KNIGHT], [chess.BISHOP]))
+
+
+def finish(moves: list[str], color: str, bot_id: str, resigned: bool, tc=None, clocks=None, flag: str | None = None) -> str:
+    """Files a finished game among the others, to be analysed and reviewed like them. Returns its id.
+    `flag` is the side that ran out of time."""
     if color not in ("w", "b"):
         raise ValueError("The colour is w or b.")
     bot = next((b for b in db.get_setting("bots") if b["id"] == bot_id), None)
@@ -163,9 +200,14 @@ def finish(moves: list[str], color: str, bot_id: str, resigned: bool) -> str:
     if len(moves) < 2:
         raise ValueError("A game needs a move from both sides.")
     over = b.outcome(claim_draw=True)
-    if over is None and not resigned:
+    timed = _clock(tc, clocks, len(moves))
+    if flag is not None and (flag not in ("w", "b") or not timed):
+        raise ValueError("Nobody can run out of time here.")
+    if over is None and not resigned and not flag:
         raise ValueError("The game is not over yet.")
-    if over is None:
+    if over is None and flag:
+        result, term = ("loss" if flag == color else "win", "timeout") if _can_win(b, flag == "b") else ("draw", "timevsinsufficient")
+    elif over is None:
         result, term = "loss", "resigned"
     elif over.winner is None:
         result = "draw"
@@ -180,12 +222,18 @@ def finish(moves: list[str], color: str, bot_id: str, resigned: bool) -> str:
     score = "1/2-1/2" if result == "draw" else "1-0" if (result == "win") == (color == "w") else "0-1"
     g.headers.update({"Event": "Against a bot", "Site": "Chess Trainer", "Date": time.strftime("%Y.%m.%d", time.localtime(now)),
                       "White": white, "Black": black, "Result": score})
+    if timed:
+        g.headers["TimeControl"] = f"{timed[0]}+{timed[1]}" if timed[1] else str(timed[0])
+        for node, left in zip(g.mainline(), timed[2]):
+            node.set_clock(left)
     eco, opening = _opening(moves)
     gid = f"bot-{int(now * 1000):x}"
     db.ex("""INSERT INTO games(id, source, account, pgn, white, black, white_elo, black_elo, my_color, result, termination,
-             rated, end_time, eco, opening, ply_count, status, bot) VALUES(?,?,?,?,?,?,?,?,?,?,?,0,?,?,?,?,'queued',?)""",
+             rated, end_time, eco, opening, ply_count, status, bot, time_control, base, inc, time_class)
+             VALUES(?,?,?,?,?,?,?,?,?,?,?,0,?,?,?,?,'queued',?,?,?,?,?)""",
           gid, "bot", ACCOUNT, str(g), white, black, None if color == "w" else bot["elo"], bot["elo"] if color == "w" else None,
-          color, result, term, int(now), eco, opening, len(moves), bot_id)
+          color, result, term, int(now), eco, opening, len(moves), bot_id,
+          *((g.headers["TimeControl"], timed[0], timed[1], speed(timed[0], timed[1])) if timed else (None, None, None, None)))
     jobs.enqueue("analyse", gid, priority=100_000)
     return gid
 
@@ -227,5 +275,5 @@ def look(fen: str, deep: bool) -> dict:
     with engine.interactive():
         lines = engine.analyse(b, int(db.get_setting("analysis_nodes")) if deep else 120_000, 3)
     return {"wp": round(wp(lines[0]["cp"]), 1), "over": None, "deep": deep, "lines": [
-        {"uci": l["pv"][0], "cp": l["cp"], "mate": l["mate"], "wp": round(wp(l["cp"]), 1), "san": pv_san(b, l["pv"], 8)}
+        {"uci": l["pv"][0], "cp": l["cp"], "mate": l["mate"], "wp": round(wp(l["cp"]), 1), "san": pv_san(b, l["pv"], 16)}
         for l in lines if l["pv"]]}

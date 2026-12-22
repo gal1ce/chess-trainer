@@ -20,7 +20,7 @@
 
 <div class="sec-head">
   <p class="small muted">What if, {from}</p>
-  {#key n.id}<h1 in:rise={{ y: 6, ms: 260 }}>{label(n)} {fmtSan(n.san, fig)}{#if cost}{' '}<span class="cls-{cost.cls}">{CLS_LABEL[cost.cls].toLowerCase()}</span>{/if}</h1>{/key}
+  {#key n.id}<h1 in:rise={{ y: 6, ms: 260 }}>{label(n)} {fmtSan(n.san, fig)}{#if cost}{' '}<span class="cls-{cost.rated}">{CLS_LABEL[cost.rated].toLowerCase()}</span>{/if}</h1>{/key}
 </div>
 <div class="sec-body" aria-live="polite">
   {#if ex.err}<p class="err" role="alert">{ex.err}</p>

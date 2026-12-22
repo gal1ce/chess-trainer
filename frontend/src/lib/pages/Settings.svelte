@@ -11,12 +11,13 @@
   import { MIN_SIZE, THEMES, apply, isCustom, palette, prefs, resetColors, setColor, setUi, type Palette, type UiPrefs } from '../theme.svelte'
   import { EVENTS, NONE, PACKS, play, warm, type Sfx } from '../sound'
   import Switch from '../ui/Switch.svelte'
+  import Land from '../ui/Land.svelte'
   import Layout from '../ui/Layout.svelte'
   import Accounts from '../ui/Accounts.svelte'
   import Choose from '../ui/Choose.svelte'
   import Photo from '../ui/Photo.svelte'
   import Title from '../ui/Title.svelte'
-  import { lookUp, mePlayer, setTitle, titleOf, titles } from '../people.svelte'
+  import { lookUp, mePlayer, setTitle, siteCountry, titleOf, titles } from '../people.svelte'
   import Icon from '../Icon.svelte'
   import { Chess } from 'chess.js'
 
@@ -44,9 +45,10 @@
   let meErr = $state('')
   const me = (patch: Record<string, unknown>) => { meErr = ''; saveSettings(patch).catch((e: any) => (meErr = e.message)) }
 
-  type Flag = 'showLast' | 'showDests' | 'showHover' | 'showCheck' | 'showArrows' | 'showDrawn' | 'showBar' | 'showTaken' | 'premoves'
+  type Flag = 'showLast' | 'showRating' | 'showDests' | 'showHover' | 'showCheck' | 'showArrows' | 'showDrawn' | 'showBar' | 'showTaken' | 'showClock' | 'premoves' | 'autoQueen' | 'whiteBottom' | 'listTimes' | 'listSigns' | 'confetti'
   const MARKS: { k: Flag; l: string; h?: string }[] = [
     { k: 'showLast', l: 'Last move', h: 'The two squares of the move just played.' },
+    { k: 'showRating', l: 'How good it was', h: 'In a review. Against a bot the switch is under the moves.' },
     { k: 'showDests', l: 'Where a piece can go', h: 'Dots, and rings round what it can take.' },
     { k: 'showHover', l: 'Frame on the square under the mouse' },
     { k: 'showCheck', l: 'King in check' },
@@ -55,7 +57,7 @@
     { k: 'showArrows', l: 'Arrows of the app', h: 'Hints, answers and lines. Without them an answer marks its two squares.' },
     { k: 'showDrawn', l: 'My own arrows and marks', h: 'Drawn with the right mouse button.' },
   ]
-  const BESIDE: { k: Flag; l: string; h?: string }[] = [{ k: 'showBar', l: 'Win chance' }, { k: 'showTaken', l: 'Captured pieces' }]
+  const BESIDE: { k: Flag; l: string; h?: string }[] = [{ k: 'showBar', l: 'Win chance' }, { k: 'showTaken', l: 'Captured pieces' }, { k: 'showClock', l: 'Clocks' }]
 
   // ---------------------------------------------------------------- sounds
   const packName = $derived(PACKS.find(p => p.id === prefs.v.pack)?.name ?? PACKS[0].name)
@@ -147,7 +149,7 @@
   }
 </script>
 
-<OnBoard {fen} {lastMove} tray={false} movable="both" {onmove} arrows={part === 'marks' && fen === PREVIEW ? [{ from: 'c1', to: 'g5', kind: 'best' }] : []} />
+<OnBoard {fen} {lastMove} rating={part === 'marks' && prefs.v.showRating && fen === PREVIEW ? 'book' : null} tray={false} movable="both" {onmove} arrows={part === 'marks' && fen === PREVIEW ? [{ from: 'c1', to: 'g5', kind: 'best' }] : []} />
 
 {#snippet name(label: string, help = '')}<span class="n">{label}{#if help}<span class="help">{help}</span>{/if}</span>{/snippet}
 {#snippet flags(list: { k: Flag; l: string; h?: string }[])}{#each list as f (f.k)}<div class="r">{@render name(f.l, f.h)}<Switch label={f.l} on={prefs.v[f.k]} onchange={(v) => setUi({ [f.k]: v } as Partial<UiPrefs>)} /></div>{/each}{/snippet}
@@ -184,20 +186,22 @@
         </section>
       {:else if part === 'marks'}
         <section><h2>Squares</h2><div class="rows">
-          <div class="r">{@render name('Coordinates')}<Pick label="Coordinates" options={[{ value: 'auto', label: 'Fade as I learn the squares' }, { value: 'full', label: 'On every square' }, { value: 'edge', label: 'On the edges' }, { value: 'faint', label: 'Faint, on the edges' }, { value: 'off', label: 'Off' }]} value={settings.v.coord_labels} onchange={(v) => saveSetting('coord_labels', v)} /></div>
+          <div class="r">{@render name('Coordinates')}<Pick align="end" label="Coordinates" options={[{ value: 'auto', label: 'Fade as I learn the squares' }, { value: 'full', label: 'On every square' }, { value: 'edge', label: 'On the edges' }, { value: 'faint', label: 'Faint, on the edges' }, { value: 'off', label: 'Off' }]} value={settings.v.coord_labels} onchange={(v) => saveSetting('coord_labels', v)} /></div>
           {@render flags(MARKS)}</div></section>
         <section><h2>Arrows</h2><div class="rows">{@render flags(ARROWS)}</div></section>
         <section><h2>Beside the board</h2><div class="rows">{@render flags(BESIDE)}</div></section>
         <section><h2>Moving</h2><div class="rows">
           <div class="r">{@render name('Move a piece by')}<Seg label="Move a piece by" options={[{ v: 'both', l: 'Either' }, { v: 'drag', l: 'Dragging' }, { v: 'click', l: 'Clicking' }]} value={prefs.v.moveBy} onchange={(v) => setUi({ moveBy: v as UiPrefs['moveBy'] })} /></div>
-          {@render flags([{ k: 'premoves', l: 'Moves in advance', h: 'Played the moment it is your turn.' }])}
-          <div class="r">{@render name('Animation')}<span class="row"><button class="quiet" onclick={demo}>Play a few moves</button><Seg label="Movement" options={[{ v: 'normal', l: 'Normal' }, { v: 'fast', l: 'Fast' }, { v: 'off', l: 'Off' }]} value={prefs.v.animation} onchange={(v) => setUi({ animation: v as 'normal' | 'fast' | 'off' })} /></span></div>
+          {@render flags([{ k: 'premoves', l: 'Moves in advance', h: 'Played the moment it is your turn.' }, { k: 'autoQueen', l: 'Always promote to a queen', h: 'Hold Ctrl as the pawn arrives to choose another piece.' }])}
+          <div class="r">{@render name('Animation')}<span class="row"><button class="quiet" onclick={demo}>Play a few moves</button><Seg label="Movement" options={[{ v: 'slow', l: 'Slow' }, { v: 'normal', l: 'Normal' }, { v: 'fast', l: 'Fast' }, { v: 'off', l: 'Off' }]} value={prefs.v.animation} onchange={(v) => setUi({ animation: v as UiPrefs['animation'] })} /></span></div>
         </div></section>
+        <section><h2>After a game</h2><div class="rows">{@render flags([{ k: 'confetti', l: 'Confetti for a win', h: 'When you beat a bot.' }])}</div></section>
       {:else if part === 'layout'}
         <section><h2>Where things stand</h2>
           <p class="help lead">Drag a part to its place, or press it to change sides.<span class="thin"> In a narrow window like this one only the win chance moves.</span></p>
           <Layout />
-          <div class="rows">{#each [{ k: 'boardAt', l: 'Board' }, { k: 'menuAt', l: 'Menu' }, { k: 'barAt', l: 'Win chance', h: 'Beside the board.' }] as const as x (x.k)}
+          <div class="rows">{@render flags([{ k: 'whiteBottom', l: 'White always at the bottom', h: 'Otherwise the board is seen from your side.' }])}
+            {#each [{ k: 'boardAt', l: 'Board' }, { k: 'menuAt', l: 'Menu' }, { k: 'barAt', l: 'Win chance', h: 'Beside the board.' }] as const as x (x.k)}
             <div class="r">{@render name(x.l, 'h' in x ? x.h : '')}<Seg label={x.l} options={[{ v: 'l', l: 'Left' }, { v: 'r', l: 'Right' }]} value={prefs.v[x.k]} onchange={(v) => setUi({ [x.k]: v } as Partial<UiPrefs>)} /></div>{/each}
             <div class="r">{@render name('Columns of a page', 'In a review: the question and the moves.')}<Seg label="Columns of a page" options={[{ v: 'l', l: 'Question first' }, { v: 'r', l: 'Moves first' }]} value={prefs.v.colsAt} onchange={(v) => setUi({ colsAt: v as 'l' | 'r' })} /></div></div>
         </section>
@@ -211,7 +215,7 @@
         </section>
         <section class:dim={!prefs.v.sound} inert={!prefs.v.sound}><div class="row"><h2>Each sound</h2><span class="spacer"></span>{#if Object.keys(prefs.v.sounds).length}<button class="quiet small" onclick={() => setUi({ sounds: {} })}>All from {packName}</button>{/if}</div>
           <div class="rows">{#each EVENTS as e (e.id)}<div class="r">{@render name(e.name)}<span class="row"><button class="quiet icon" onclick={() => play(e.id)} disabled={prefs.v.sounds[e.id] === NONE} aria-label="Hear: {e.name}"><Icon name="play" size={13} /></button>
-            <span class="which"><Pick label={e.name} options={[{ value: '', label: `As the pack, ${packName}` }, ...PACKS.map(p => ({ value: p.id, label: p.name })), { value: NONE, label: 'Silent' }]} value={prefs.v.sounds[e.id] ?? ''} onchange={(v) => setSound(e.id, v)} /></span></span></div>{/each}</div>
+            <span class="which"><Pick align="end" label={e.name} options={[{ value: '', label: `As the pack, ${packName}` }, ...PACKS.map(p => ({ value: p.id, label: p.name })), { value: NONE, label: 'Silent' }]} value={prefs.v.sounds[e.id] ?? ''} onchange={(v) => setSound(e.id, v)} /></span></span></div>{/each}</div>
         </section>
       {:else if part === 'look'}
         <section><h2>Theme</h2>
@@ -229,14 +233,19 @@
           <div class="rows"><Photo player={myself} />
           <label class="r">{@render name('Name', 'Empty: your chess.com username.')}<input value={settings.v.player_name} maxlength="32" spellcheck="false" onchange={(e) => me({ player_name: e.currentTarget.value.trim() })} /></label>
           <label class="r">{@render name('Title', 'GM, IM or anything you like. Only you see it.')}<span class="row"><Title title={titleOf(myself)} /><input class="narrow" maxlength="8" placeholder={titleOf(myself, true) || 'None'} spellcheck="false" value={titles().me ?? ''} onchange={(e) => { meErr = ''; setTitle('me', e.currentTarget.value.trim()).catch((x) => (meErr = x.message)) }} /></span></label>
+          <div class="r">{@render name('Flag', 'Shown beside your name.')}<Land value={settings.v.country ?? ''} site={siteCountry(myself)} onchange={(v) => me({ country: v })} /></div>
           </div>{#if meErr}<p class="err small" role="alert">{meErr}</p>{/if}
         </section>
         <section><h2>Your chess.com accounts</h2>
-          <p class="help lead">New games are fetched on their own. Games already here stay when you remove an account.</p>
+          <p class="help lead">Your photo, rating and flag come from the main one. Games are fetched from all of them, and stay when you remove an account.</p>
           <Accounts />
+        </section>
+        <section><h2>Puzzles</h2>
+          <div class="rows"><div class="r">{@render name('Difficulty', { easier: 'About 200 points below your puzzle rating.', harder: 'About 200 points above your puzzle rating.' }[settings.v.puzzle_level as string] ?? 'Around your puzzle rating.')}<Seg label="Difficulty" options={[{ v: 'easier', l: 'Easier' }, { v: 'normal', l: 'My level' }, { v: 'harder', l: 'Harder' }]} value={settings.v.puzzle_level ?? 'normal'} onchange={(v) => me({ puzzle_level: v })} /></div></div>
         </section>
         <section><h2>Going through a game</h2>
           <div class="rows"><div class="r">{@render name('Quiz me on my mistakes', prefs.v.ask ? 'At a costly move you look for a better one first.' : 'The game just goes on. The better move is shown when you ask for it.')}<Switch label="Quiz me on my mistakes" on={prefs.v.ask} onchange={(v) => setUi({ ask: v })} /></div>
+          {@render flags([{ k: 'listSigns', l: 'Signs in the list of moves', h: 'Such as !! and ??.' }, { k: 'listTimes', l: 'Time taken for each move' }])}
           <div class="r">{@render name('Notation')}<Seg label="Notation" options={[{ v: 'letters', l: 'Nf3' }, { v: 'figurines', l: '♘f3' }]} value={prefs.v.notation} onchange={(v) => setUi({ notation: v as 'letters' | 'figurines' })} /></div></div>
         </section>
       {:else}
@@ -244,7 +253,7 @@
           <p class="help lead">Stockfish finds what went wrong, {NAME[who]} puts it into words. It uses your own {who === 'gemini' ? 'Google AI' : 'Claude'} plan.</p>
           <div class="rows"><div class="r">{@render name('Written by', !has || has[who] ? '' : who === 'gemini' ? 'Not installed here. Install the Antigravity CLI, type agy in a terminal once and sign in with Google.' : 'Not installed here. Install Claude Code and sign in.')}<Seg label="Written by" options={[{ v: 'claude', l: 'Claude' }, { v: 'gemini', l: 'Gemini' }]} value={who} onchange={(v) => setWho(v as Who)} /></div>
           <div class="r">{@render name(`Let ${NAME[who]} write them`, settings.v.claude_on ? '' : 'Off: you read the short sentences made from the engine\'s facts.')}<Switch label="Let {NAME[who]} write them" on={settings.v.claude_on} onchange={(v) => save({ claude_on: v })} /></div>
-          <div class="r">{@render name('Model')}<Pick label="Model" options={modelOptions} value={inUse} onchange={setModel} /></div>
+          <div class="r">{@render name('Model')}<Pick align="end" label="Model" options={modelOptions} value={inUse} onchange={setModel} /></div>
           {#if modelsErr && has?.[who] !== false}<p class="help" role="status">The list of models could not be loaded. {modelsErr}.</p>{/if}
           <div class="r">{@render name('Effort', efforts.length ? 'More effort thinks longer and uses more of your plan.' : '')}
             {#if efforts.length}<Seg label="Effort" options={efforts.map(e => ({ v: e, l: EFFORT[e] ?? e }))} value={level} onchange={(v) => { changed = ''; save({ [`${who}_effort`]: v }) }} />

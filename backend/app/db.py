@@ -134,6 +134,9 @@ CREATE TABLE IF NOT EXISTS rating_log (
 CREATE TABLE IF NOT EXISTS people (                 -- public chess.com profiles of the players met, see people.py
   name TEXT PRIMARY KEY, title TEXT, photo TEXT, fetched REAL NOT NULL, country TEXT
 );
+CREATE TABLE IF NOT EXISTS lands (                  -- where opponents come from, see profile.py; NULL: not known on chess.com
+  name TEXT PRIMARY KEY, country TEXT
+);
 CREATE TABLE IF NOT EXISTS lp_used (                -- Lichess puzzles already turned into items (or rejected)
   id TEXT NOT NULL, kind TEXT NOT NULL, item_id INTEGER, PRIMARY KEY (id, kind)
 );
@@ -209,6 +212,7 @@ DEFAULTS = {
     "player_name": "",               # what the app calls the player; empty: the main account
     "accounts": [],                  # chess.com usernames
     "main_account": "",
+    "country": "",                   # the player's flag: a two-letter code or none; empty: the one of the main account on chess.com
     "engine_path": "",               # empty: found by engine.find()
     "engine_workers": max(1, min(16, (os.cpu_count() or 4) - 2)),
     "analysis_nodes": 1_000_000,
@@ -226,6 +230,8 @@ DEFAULTS = {
     "ui": {},                        # appearance: theme, mode, colour overrides, sound, notation
     "coord_labels": "auto",          # auto | full | edge | off
     "session_minutes": 30,
+    "motto": "",                     # the line under the player's name on their profile
+    "puzzle_level": "normal",        # easier | normal | harder than the puzzle rating
     "primary_white": "london",       # london | vienna
     "kid_enabled": False,
     "titles": {},                    # titles the player gave: "me", "u-<chess.com name>" or "n-<hash of a name>"

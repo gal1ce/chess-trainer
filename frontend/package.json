@@ -13,6 +13,7 @@
     "@phosphor-icons/core": "^2.1.1",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@tsconfig/svelte": "^5.0.9",
+    "@types/canvas-confetti": "^1.9.0",
     "@types/d3-scale": "^4.0.9",
     "@types/d3-shape": "^3.2.0",
     "@types/node": "^26.6.12",
@@ -23,10 +24,13 @@
     "vite": "^8.4.3"
   },
   "dependencies": {
+    "@dicebear/core": "^9.4.3",
+    "@dicebear/lorelei": "^9.4.3",
     "@fontsource-variable/literata": "^5.3.1",
     "@fontsource-variable/mona-sans": "^5.3.1",
     "@lichess-org/chessground": "^10.5.0",
     "bits-ui": "^2.24.3",
+    "canvas-confetti": "^1.9.4",
     "chess.js": "^1.4.0",
     "d3-scale": "^4.0.3",
     "d3-shape": "^3.2.1",

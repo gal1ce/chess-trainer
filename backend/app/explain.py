@@ -60,7 +60,10 @@ def preview(game_id: str, ply: int) -> dict:
         raise KeyError((game_id, ply))
     prev = rows.get(ply - 1)
     best = (m.get("top") or [None])[0]
-    return {"ply": ply, "fen": m["fen"], "uci": m["uci"], "san": m["san"], "move_no": m["move_no"], "color": m["color"],
+    base = (db.one("SELECT base FROM games WHERE id=?", game_id) or {"base": None})["base"]
+    other = prev["clock"] if prev else base
+    return {"clocks": {m["color"]: m.get("clock"), "b" if m["color"] == "w" else "w": other},
+            "ply": ply, "fen": m["fen"], "uci": m["uci"], "san": m["san"], "move_no": m["move_no"], "color": m["color"],
             "mine": m["mine"], "cls": m["cls"], "loss": m["loss"], "wp_before": m["wp_before"], "wp_after": m["wp_after"],
             "best": {"uci": best["uci"], "san": best["san"]} if best else None,
             "last": prev["uci"] if prev else None, "threat": m.get("threat")}

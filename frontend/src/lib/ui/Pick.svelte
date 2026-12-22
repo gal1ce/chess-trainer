@@ -5,8 +5,10 @@
   /** A select menu (bits-ui: typeahead, arrow keys, positioning) in the app's own look. An option can carry a note
    *  under its name, and options with the same group stand together under it. */
   type Option = { value: string; label: string; note?: string; group?: string }
-  let { options, value, onchange, label, small = false }: {
+  let { options, value, onchange, label, small = false, align = 'start' }: {
     options: Option[]; value: string; onchange: (v: string) => void; label: string; small?: boolean
+    /** end: for a control at the right edge, whose menu then ends at that edge too */
+    align?: 'start' | 'end'
   } = $props()
   const NONE = '__all'
   let open = $state(false)
@@ -14,6 +16,13 @@
   const keep = (e: KeyboardEvent) => { if (open && e.key !== 'Escape') e.stopPropagation() }
   const items = $derived(options.map(o => ({ ...o, value: o.value || NONE })))
   const groups = $derived([...new Set(items.map(o => o.group ?? ''))].map(g => ({ g, items: items.filter(o => (o.group ?? '') === g) })))
+  // a long list fades where it goes on, so no name is cut in half at the edge
+  function edges(el: HTMLElement) {
+    const see = () => { el.classList.toggle('up', el.scrollTop > 2); el.classList.toggle('down', el.scrollTop + el.clientHeight < el.scrollHeight - 2) }
+    const ro = new ResizeObserver(see)
+    ro.observe(el); el.addEventListener('scroll', see, { passive: true })
+    return { destroy: () => ro.disconnect() }
+  }
   const shown = $derived(options.find(o => o.value === value)?.label ?? value)
 </script>
 
@@ -24,7 +33,8 @@
     {/snippet}
   </Select.Trigger>
   <Select.Portal>
-    <Select.Content class="menu" onkeydown={keep} sideOffset={6} align="start">
+    <Select.Content class="menu" onkeydown={keep} sideOffset={6} collisionPadding={12} {align}>
+      <div class="menu-list" use:edges>
       {#each groups as { g, items } (g)}
         <Select.Group>
           {#if g}<Select.GroupHeading class="menu-head">{g}</Select.GroupHeading>{/if}
@@ -35,6 +45,7 @@
           {/each}
         </Select.Group>
       {/each}
+      </div>
     </Select.Content>
   </Select.Portal>
 </Select.Root>

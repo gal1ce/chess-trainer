@@ -2,7 +2,7 @@ import type { BoardProps } from './board/Board.svelte'
 
 /** The app has one board. It is mounted once by the shell and never moves; a page says what is on it
  *  with <OnBoard …/>. Changing page changes the position, not the board. */
-export type Player = { name: string; rating?: number | string | null; color: 'w' | 'b'; note?: string; title?: string
+export type Player = { face?: string; name: string; rating?: number | string | null; color: 'w' | 'b'; note?: string; title?: string
   /** whose picture it is: the player's own, a bot's (its id), or the one of a chess.com name */
   me?: boolean; bot?: string; site?: string
   /** nobody in particular, as in a Lichess puzzle */
@@ -14,7 +14,9 @@ export type Bar = {
   was?: number | null
 }
 export type Heat = Record<string, { color: string; text: string; title: string }>
-export type StageProps = BoardProps & { top?: Player | null; bottom?: Player | null; bar?: Bar | null; heat?: Heat | null; tray?: boolean
+/** the clocks beside the names. Functions, so a running clock redraws only itself and not the board */
+export type Clocks = { left: (c: 'w' | 'b') => number | null; turn: 'w' | 'b' | null; low?: number; base?: number }
+export type StageProps = BoardProps & { top?: Player | null; bottom?: Player | null; bar?: Bar | null; heat?: Heat | null; tray?: boolean; clocks?: Clocks | null
   /** the side the board is seen from is part of the task, so it cannot be turned */
   fixed?: boolean }
 

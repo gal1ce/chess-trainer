@@ -32,6 +32,7 @@ THREAT_THEMES = ["fork", "hangingPiece", "trappedPiece", "pin", "skewer", "disco
                  "mateIn2", "attraction", "deflection", "doubleCheck"]
 WINDOW = 150                   # puzzles are picked within ±WINDOW of the rating
 POOL = {"puzzle": 30, "threat": 12}
+LEVEL = {"easier": -200, "normal": 0, "harder": 200}     # what the player asked for, on top of the rating
 
 # hint (a) from the puzzle's own themes (Lichess facts), most specific first
 THEME_HINT = [
@@ -246,6 +247,8 @@ _lock = threading.Lock()
 def _pick(kind: str, n: int) -> list[dict]:
     """Unused puzzles near the rating; 70% from the trained themes."""
     r = rating("threat" if kind == "threat" else "overall")["r"]
+    if kind == "puzzle":
+        r += LEVEL.get(db.get_setting("puzzle_level"), 0)
     themes = THREAT_THEMES if kind == "threat" else WEAK_THEMES
     out: dict[str, dict] = {}
     for _ in range(n * 6):
@@ -311,6 +314,13 @@ def fill(kind: str, want: int) -> int:
             need = need_left
         log.info("lichess %s pool: +%d", kind, added)
         return added
+
+
+def new_level() -> None:
+    """The puzzles waiting were picked for the old level: those never tried step aside and others are built."""
+    db.ex("""UPDATE cards SET suspended=1 WHERE box=0 AND item_id IN (SELECT i.id FROM items i WHERE i.kind='puzzle' AND i.game_id IS NULL
+             AND NOT EXISTS (SELECT 1 FROM attempts a WHERE a.item_id=i.id))""")
+    threading.Thread(target=lambda: fill("puzzle", POOL["puzzle"]), daemon=True).start()
 
 
 def ensure(kinds: list[str], sync_min: int = 4) -> None:

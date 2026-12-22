@@ -154,7 +154,7 @@ PACKS = {
 
 
 def events(move, capture, note):
-    N = {k: 440 * 2 ** (n / 12) for k, n in dict(A3=-12, C4=-9, E4=-5, G4=-2, A4=0, C5=3, D5=5, E5=7, G5=10, C6=15).items()}
+    N = {k: 440 * 2 ** (n / 12) for k, n in dict(A3=-12, C4=-9, E4=-5, G4=-2, A4=0, C5=3, D5=5, E5=7, G5=10, C6=15, D6=17, E6=19, G6=22).items()}
     out = {f"move{i}": (move(i), 0.72) for i in range(4)} | {f"capture{i}": (capture(i), 0.86) for i in range(3)}
     return out | {
         "castle": (mix((move(0), 0, 1), (move(2), 120, 0.85)), 0.74),
@@ -162,8 +162,14 @@ def events(move, capture, note):
         "promote": (mix((move(3), 0, 1), (note(N["C5"], 260), 40, 0.4), (note(N["G5"], 340), 130, 0.45)), 0.78),
         "correct": (mix((note(N["G4"], 300), 0, 0.8), (note(N["C5"], 460), 95, 1)), 0.5),
         "wrong": (mix((note(N["C4"], 200, 0.2), 0, 1), (note(N["A3"], 300, 0.2), 115, 0.95)), 0.46),
+        "low": (mix((note(N["A4"], 130, 0.2), 0, 1), (note(N["A4"], 130, 0.2), 150, 1), (note(N["A4"], 160, 0.2), 300, 1)), 0.44),
         "hint": (note(N["D5"], 300), 0.32),
         "done": (mix(*[(note(N[k], 520), t, 0.9) for k, t in (("C4", 0), ("E4", 105), ("G4", 210), ("C5", 330))], (note(N["G5"], 560), 330, 0.35)), 0.55),
+        # a run upwards that opens into a ringing chord, and its last note again as the sign snaps shut (1.1 s, see Sign.svelte)
+        "brilliant": (mix(*[(note(N[k], ms), t, g) for k, t, ms, g in (("G4", 0, 260, 0.55), ("C5", 62, 300, 0.65), ("E5", 124, 340, 0.75), ("G5", 186, 420, 0.85),
+                                                                       ("C6", 262, 820, 1), ("E6", 274, 760, 0.5), ("G6", 1040, 420, 0.3))],
+                          *[(tone(N["G6"] * 2 ** (k / 12), 170, [(1, 1, 0.05), (2.01, 0.25, 0.03)], 3), 330 + 58 * i, 0.09 * 0.86 ** i) for i, k in enumerate((0, 5, 9, 12, 17, 12, 21))]), 0.6),
+        "great": (mix((note(N["G4"], 220), 0, 0.55), (note(N["D5"], 280), 75, 0.75), (note(N["G5"], 560), 150, 1), (note(N["D6"], 460), 158, 0.3)), 0.52),
         "tick": (fade(pitch(move(3), 1.4), 50, 25), 0.34),
     }
 
@@ -174,7 +180,7 @@ def write(path, x):
 
 
 if __name__ == "__main__":
-    goal = {}
+    goal, only = {}, sys.argv[3:]        # names of events after the folders: only those are written
     for pack, parts in PACKS.items():
         (OUT / pack).mkdir(parents=True, exist_ok=True)
         for name, (x, peak) in events(*parts).items():
@@ -185,4 +191,5 @@ if __name__ == "__main__":
                 # as loud as wood, but never clipped
                 x *= min(goal[name] / loudness(x), 0.93 / np.abs(x).max())
             print(f"{pack:7}{name:9}{len(x) * 1000 // SR:5} ms  peak {np.abs(x).max():.2f}  loudness {loudness(x) / goal[name]:.2f} of wood")
-            write(OUT / pack / f"{name}.ogg", x)
+            if not only or name in only:
+                write(OUT / pack / f"{name}.ogg", x)

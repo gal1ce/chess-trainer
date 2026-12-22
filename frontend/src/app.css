@@ -57,6 +57,9 @@
   --c-mistake: #f0824c;
   --c-blunder: #f2666a;
   --c-hint: #dc98ca;
+  --c-brilliant: #45cdb8;
+  --c-great: #8fb4d6;
+  --c-book: #cfa67c;
   --hint-rgb: 214, 120, 190;
   --c-win: var(--c-best);
   --c-loss: var(--c-blunder);
@@ -98,6 +101,9 @@
   --c-mistake: #ad420d;
   --c-blunder: #bb2630;
   --c-hint: #9c3a7d;
+  --c-brilliant: #08756a;
+  --c-great: #33648f;
+  --c-book: #83562c;
   --hint-rgb: 176, 60, 140;
   --d-win: #2fa872;
   --d-loss: #b3232d;
@@ -116,6 +122,7 @@
 }
 @media (min-resolution: 1.5dppx) { :root { --line: rgba(var(--rim-rgb), 0.18); --rim: rgba(var(--rim-rgb), 0.32); } }
 :root[data-serif='true'] { --prose: 'Literata Variable', Georgia, serif; }
+:root[data-anim='slow'] { --t-in: 230ms; --t-out: 420ms; --t-move: 520ms; --t-data: 1000ms; --t-page: 600ms; --t: 330ms; --m: 1.4; }
 :root[data-anim='fast'] { --t-in: 120ms; --t-out: 200ms; --t-move: 250ms; --t-data: 450ms; --t-page: 260ms; --t: 150ms; --m: 0.6; }
 :root[data-anim='off'] { --t-in: 0ms; --t-out: 0ms; --t-move: 0ms; --t-data: 0ms; --t-page: 0ms; --t: 0ms; --m: 0; }
 
@@ -213,13 +220,25 @@ kbd { font: 500 var(--fs-xs)/1 var(--font); color: inherit; opacity: 0.55; }
 .spacer { flex: 1; }
 .cap { text-transform: capitalize; }
 .clip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+/* a switch under a list, said in a few words */
+.askme { display: flex; align-items: center; gap: 0.45rem; cursor: pointer; color: var(--muted); margin-left: var(--s-2); }
+.askme:hover { color: var(--text); }
+.askme input { accent-color: var(--text); min-height: 0; width: 1rem; height: 1rem; margin: 0; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .tag { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.15rem 0.5rem; border-radius: var(--r-sm); font-size: var(--fs-sm); font-weight: 550; background: var(--tint-2); color: var(--muted); }
 .tag.warn { background: var(--wash-warn); color: var(--c-inaccuracy); }
 .err { color: var(--c-blunder); }
 
+/* the rating of a move on the board: its sign and, thinner, its two squares */
+.q-brilliant { --q: 27, 172, 154; } .q-great { --q: 92, 139, 181; } .q-best { --q: 93, 168, 62; } .q-good { --q: 134, 172, 96; } .q-excellent { --q: 112, 170, 78; } .q-miss { --q: 236, 98, 88; } .q-book { --q: 190, 142, 98; }
+.q-imprecise { --q: 226, 180, 45; } .q-inaccuracy { --q: 236, 158, 40; } .q-mistake { --q: 233, 116, 48; } .q-blunder, .q-bad { --q: 220, 54, 62; } .q-hint { --q: var(--hint-rgb); }
+.cls-brilliant { color: var(--c-brilliant); }
+.cls-great { color: var(--c-great); }
+.cls-book { color: var(--c-book); }
+.cls-forced { color: var(--muted); }
 .cls-best { color: var(--c-best); }
-.cls-good { color: var(--c-good); }
+.cls-good, .cls-excellent { color: var(--c-good); }
+.cls-miss { color: var(--c-blunder); }
 .cls-imprecise { color: var(--c-imprecise); }
 .cls-inaccuracy { color: var(--c-inaccuracy); }
 .cls-mistake { color: var(--c-mistake); }
@@ -297,9 +316,11 @@ kbd { font: 500 var(--fs-xs)/1 var(--font); color: inherit; opacity: 0.55; }
 .tip kbd { background: color-mix(in oklab, var(--ground) 22%, transparent); color: inherit; }
 .menu {
   z-index: 80; background: var(--raised); border-radius: var(--r-lg); box-shadow: var(--float); padding: 6px; outline: 0;
-  min-width: var(--bits-select-anchor-width); max-height: min(24rem, var(--bits-select-content-available-height)); overflow: auto;
+  display: flex; min-width: var(--bits-select-anchor-width); max-width: calc(100vw - 24px); max-height: min(32rem, var(--bits-select-content-available-height));
   transform-origin: var(--bits-select-content-transform-origin); animation: pop-in var(--t-in) var(--out);
 }
+.menu-list { flex: 1; min-width: 0; overflow: auto; overscroll-behavior: contain; scroll-padding: 2rem 0; --a: 0px; --z: 0px; mask-image: linear-gradient(transparent, #000 var(--a), #000 calc(100% - var(--z)), transparent); }
+.menu-list.up { --a: 2rem; } .menu-list.down { --z: 2rem; }
 .menu [data-select-item] { display: flex; align-items: center; gap: var(--s-3); padding: 0.5rem 0.7rem; border-radius: 8px; cursor: pointer; outline: 0; transition: background-color var(--t-in) var(--soft); }
 .menu [data-select-item][data-highlighted] { background: var(--tint-2); }
 /* names a group inside a menu; quieter than anything that can be chosen */

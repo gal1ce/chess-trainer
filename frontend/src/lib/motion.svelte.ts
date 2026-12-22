@@ -11,7 +11,7 @@ export const motionOk = () => prefs.v.animation !== 'off' && !reduced()
 /** Duration following the animation setting; 0 when motion is off. */
 export function dur(ms: number): number {
   if (!motionOk()) return 0
-  return prefs.v.animation === 'fast' ? Math.round(ms * 0.6) : ms
+  return prefs.v.animation === 'fast' ? Math.round(ms * 0.6) : prefs.v.animation === 'slow' ? Math.round(ms * 1.4) : ms
 }
 
 const outQuint = (t: number) => 1 - (1 - t) ** 5

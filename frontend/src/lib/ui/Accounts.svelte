@@ -24,24 +24,30 @@
       return true
     } catch (e: any) { err = e.message; return false } finally { busy = false }
   }
+  const main = (n: string) => saveSetting('main_account', n).catch((e: any) => (err = e.message))
   const drop = (n: string) => saveSetting('accounts', list.filter(a => a !== n)).catch((e: any) => (err = e.message))
 </script>
 
 <div class="acc">
   {#each list as n (n)}
     <div class="a" transition:unfold><Face player={{ name: n, site: n, color: 'w' }} size={2.25} /><b class="clip">{n}</b><span class="spacer"></span>
+      {#if list.length > 1}{#if n === settings.v.main_account}<span class="main"><Icon name="check" size={14} />Main</span>{:else}<button class="quiet" onclick={() => main(n)} aria-label="Make {n} the main account">Make main</button>{/if}{/if}
       <button class="quiet" onclick={() => drop(n)} aria-label="Remove {n}">Remove</button></div>
   {/each}
-  <form onsubmit={(e) => { e.preventDefault(); add() }}>
-    <input bind:value={typed} oninput={() => (err = '')} placeholder={list.length ? 'Another username' : 'Username'} aria-label="chess.com username" spellcheck="false" autocomplete="off" autocapitalize="off" />
+  <form class="a" onsubmit={(e) => { e.preventDefault(); add() }}>
+    <span class="n">{list.length ? 'Add another account' : 'Add an account'}</span>
+    <input bind:value={typed} oninput={() => (err = '')} placeholder="Username" aria-label="chess.com username" spellcheck="false" autocomplete="off" autocapitalize="off" />
     <button disabled={busy || !typed.trim()}>{#if busy}<span class="spin"><Icon name="sync" size={15} /></span>{/if}Add</button>
   </form>
   {#if err}<p class="err small" role="alert">{err}</p>{/if}
 </div>
 
 <style>
-  .acc { display: flex; flex-direction: column; gap: var(--s-2); }
-  .a { display: flex; align-items: center; gap: var(--s-3); min-height: 2.75rem; }
-  form { display: flex; gap: var(--s-2); } input { flex: 1; min-width: 0; max-width: 22rem; }
+  /* rows as everywhere in Settings: names on the left edge, what can be done on the right one, hairlines between */
+  .acc { display: flex; flex-direction: column; }
+  .a { display: flex; align-items: center; gap: var(--s-2) var(--s-3); min-height: 3.25rem; padding: var(--s-2) 0; } .a + .a { border-top: var(--hair) solid var(--line); }
+  .a > button { flex: none; } .a > .quiet:last-child { margin-right: -0.875rem; }
+  .main { display: flex; align-items: center; gap: var(--s-1); flex: none; font-size: var(--fs-sm); font-weight: 550; padding: 0 0.875rem; }
+  form { flex-wrap: wrap; } .n { flex: 1 1 9rem; font-weight: 550; } input { flex: 0 1 15rem; min-width: 8rem; }
   .spin { display: inline-flex; }
 </style>

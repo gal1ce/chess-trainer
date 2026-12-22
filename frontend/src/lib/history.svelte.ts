@@ -1,4 +1,5 @@
 import { api } from './api'
+import { settings } from './stores.svelte'
 
 /** Every game summary, loaded once and refreshed when a game arrives or finishes analysis.
  *  Practice, Games, Openings and Progress all read from here, so moving between them never waits
@@ -115,7 +116,10 @@ export function aggregate(gs: Game[]): Agg {
 }
 
 /** The account most games belong to: the default view on the analysis pages. */
+/** The account the player calls their main one; while it has no games, the one with the most. */
 export function mainAccount(gs: Game[]): string {
+  const main = settings.v.main_account
+  if (main && gs.some(g => g.account === main)) return main
   const c = new Map<string, number>()
   for (const g of gs) c.set(g.account, (c.get(g.account) ?? 0) + 1)
   return [...c.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? ''
@@ -155,8 +159,28 @@ export function timeControl(t: string | null): string {
   const d = t.match(/^1\/(\d+)$/)
   if (d) return `${Math.round(+d[1] / DAY)} d a move`
   const [b, inc] = t.split('+').map(Number)
+  if (b < 60) return `${b}${inc ? `+${inc}` : ''} sec`
   const min = b % 60 ? +(b / 60).toFixed(1) : b / 60
   return inc ? `${min}+${inc}` : `${min} min`
+}
+/** "by resignation", "on time" */
+export const how = (t: string | null) => { const x = terminationText(t); return !x ? '' : t === 'timeout' ? 'on time' : `by ${x}` }
+/** what a list of games can be narrowed to: a speed, or one time control of it. The most played control comes first */
+export function speedOptions(gs: Game[]): { value: string; label: string; group?: string }[] {
+  const by = new Map<string, Map<string, number>>()
+  for (const g of gs) if (g.time_class) { const m = by.get(g.time_class) ?? new Map(); by.set(g.time_class, m); if (g.time_control) m.set(g.time_control, (m.get(g.time_control) ?? 0) + 1) }
+  const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
+  return [{ value: '', label: 'Any time' }, ...TIME_CLASSES.filter(c => by.has(c)).flatMap(c => {
+    const tcs = [...by.get(c)!].sort((a, b) => b[1] - a[1]).map(([t]) => ({ value: t, label: timeControl(t), group: cap(c) }))
+    return [{ value: c as string, label: tcs.length > 1 ? `All ${c}` : cap(c), group: cap(c) }, ...(tcs.length > 1 ? tcs : [])]
+  })]
+}
+export const ofSpeed = (g: Game, v: string) => !v || g.time_class === v || g.time_control === v
+/** 9:05, 1:02:03; tenths when it is getting short */
+export function clockText(s: number, tenths = true): string {
+  if (tenths && s < 20) return `0:${s < 10 ? '0' : ''}${(Math.floor(s * 10) / 10).toFixed(1)}`
+  const t = Math.floor(s), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, z = (n: number) => String(n).padStart(2, '0')
+  return h ? `${h}:${z(m)}:${z(t % 60)}` : `${m}:${z(t % 60)}`
 }
 export function dayName(unix: number): string {
   const d = new Date(unix * 1000), t = new Date()

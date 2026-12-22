@@ -14,6 +14,8 @@
   import { prefs } from '../theme.svelte'
   import { dur, motionOk } from '../motion.svelte'
   import Icon from '../Icon.svelte'
+  import Sign from './Sign.svelte'
+  import type { Rating } from '../rating'
   import Arrows, { type Drawn } from './Arrows.svelte'
 
   /** The board is chessground (the open-source board behind Lichess) for dragging, animation,
@@ -22,7 +24,7 @@
   export type ArrowKind = 'played' | 'best' | 'threat' | 'line' | 'hint' | 'alt'
   export type Mark = { sq: string; kind: MarkKind }
   export type MarkKind = 'hanging' | 'attacked' | 'target' | 'good' | 'bad' | 'focus' | 'select' | 'hint'
-  export type Badge = { sq: string; kind: 'good' | 'bad' | 'hint' | 'best' | 'blunder' | 'mistake' | 'inaccuracy'; text?: string }
+  export type Badge = { sq: string; kind: 'good' | 'bad' | 'hint' }
 
   export type BoardProps = {
     fen: string
@@ -38,6 +40,8 @@
     check?: boolean
     flash?: { sq: string; kind: 'good' | 'bad' } | null
     badges?: Badge[]
+    /** how good the last move was: its two squares take the colour and a sign sits on the corner of the second */
+    rating?: Rating | null
     /** play move sounds when the position changes by one move */
     sound?: boolean
     /** the side that may queue a move (premove) while it cannot move yet */
@@ -45,7 +49,7 @@
   }
   let {
     fen, orientation = 'w', arrows = [], marks = [], lastMove = null, movable = 'none',
-    onmove, onsquare, labels = 'auto', check = true, flash = null, badges = [], sound = true, premove = null,
+    onmove, onsquare, labels = 'auto', check = true, flash = null, badges = [], rating = null, sound = true, premove = null,
   }: BoardProps = $props()
 
   const FILES = 'abcdefgh'
@@ -118,12 +122,17 @@
   const answer = $derived(flash)
   const blink = $derived.by(() => (answer ? { kind: answer.kind, at: untrack(() => xy(answer.sq)) } : null))
 
+  // a sign on the move just made (its rating, or whether an answer was right) colours the move's squares too
+  const signs = $derived<{ sq: string; kind: string }[]>(rating && rating !== 'forced' && lastMove && !badges.length ? [{ sq: lastMove[1], kind: rating }] : badges)
+  const tone = $derived(signs.find(s => s.sq === lastMove?.[1] && s.kind !== 'hint')?.kind)
+
   // square classes: app marks, the player's marked squares
   const custom = $derived.by(() => {
     const m = new Map<Key, string>()
     const add = (sq: string, cls: string) => m.set(sq as Key, ((m.get(sq as Key) ?? '') + ' ' + cls).trim())
     for (const s of drawn) if (!s.dest || s.dest === s.orig) add(s.orig, `user-${s.brush ?? 'green'}`)
     for (const mk of marks) add(mk.sq, `mark-${mk.kind}`)
+    if (tone && prefs.v.showLast && lastMove) for (const sq of lastMove) add(sq, `rated q-${tone}`)
     // arrows switched off: an answer that was asked for still shows, as its two squares
     if (!prefs.v.showArrows) for (const a of arrows) { const k = SQUARES[a.kind ?? 'best']; if (k) { add(a.from, `mark-${k}`); add(a.to, `mark-${k}`) } }
     return m
@@ -132,6 +141,7 @@
   // ------------------------------------------------------------ chessground
   let el: HTMLDivElement | undefined = $state()
   let cg: Api | null = null
+  let byHand = false
   let promo: { from: string; to: string } | null = $state(null)
 
   function config(): Config {
@@ -151,12 +161,17 @@
     }
   }
 
+  let ctrl = false                              // held while a pawn arrives: the choice opens although queens are automatic
   function afterMove(from: Key, to: Key) {
     if (!chess) return
     byHand = !!cg?.state.stats.dragged
     const legal = chess.moves({ square: from as Square, verbose: true }).filter(m => m.to === to)
     if (!legal.length) { resync(); return }
-    if (legal[0].promotion) { promo = { from, to }; return }
+    if (legal[0].promotion) {
+      promo = { from, to }
+      if (prefs.v.autoQueen && !ctrl) choosePromo('q')
+      return
+    }
     commit(from, to, legal[0].san)
   }
   async function commit(from: string, to: string, san: string, promotion?: string) {
@@ -177,12 +192,12 @@
   }
   function resync() { cg?.set({ fen, lastMove: lastMove ? (lastMove as Key[]) : undefined }) }
 
-  // move glide: 240 ms, 150 ms on "fast", none on "off"
+  // move glide: 240 ms, 150 ms on "fast", 420 ms on "slow", none on "off"
   function animCfg() {
     const a = prefs.v.animation
-    return a === 'off' ? { enabled: false, duration: 0 } : { enabled: true, duration: a === 'fast' ? 150 : 240 }
+    return a === 'off' ? { enabled: false, duration: 0 } : { enabled: true, duration: a === 'fast' ? 150 : a === 'slow' ? 420 : 240 }
   }
-  const fadeMs = () => (prefs.v.animation === 'off' ? 0 : prefs.v.animation === 'fast' ? 140 : 220)
+  const fadeMs = () => (prefs.v.animation === 'off' ? 0 : prefs.v.animation === 'fast' ? 140 : prefs.v.animation === 'slow' ? 320 : 220)
   let mountedAt = 0
   let wrapEl: HTMLDivElement | undefined = $state()
   let shownOrient: 'w' | 'b' = 'w'
@@ -236,6 +251,20 @@
   onDestroy(() => cg?.destroy())
 
   // ------------------------------------------------------------ keep chessground in step with the props
+  // the position that came about by playing the last move here, and when its piece lands. Known before the signs are drawn:
+  // a move being made is announced, a position that was only opened is not
+  let made = $state.raw({ fen: '', at: 0 }), cameFrom = ''
+  $effect.pre(() => {
+    const f = fen, lm = lastMove
+    untrack(() => {
+      if (f === cameFrom) return
+      const was = parse(cameFrom), now = parse(f)
+      if (cameFrom && lm && was.has(lm[0]) && !now.has(lm[0]) && now.get(lm[1])?.[0] === was.get(lm[0])![0] && isOneMove(was, now))
+        made = { fen: f, at: performance.now() + (byHand || !motionOk() ? 0 : animCfg().duration * 0.85) }
+      else made = { fen: '', at: 0 }
+      cameFrom = f
+    })
+  })
   let shownFen = '', shownLevel = ''
   let couldMove = false
   let pieceMap = new Map<string, string>()
@@ -275,7 +304,6 @@
     byHand = false
     play(chess?.inCheck() && kind !== 'promote' ? 'check' : kind, d)
   }
-  let byHand = false
 
   $effect(() => {
     const c = config()
@@ -379,6 +407,8 @@
   }
 </script>
 
+<svelte:window onkeydown={(e) => (ctrl = e.ctrlKey)} onkeyup={(e) => (ctrl = e.ctrlKey)} onblur={() => (ctrl = false)} />
+
 <div class="board-wrap" style={pieceVars}>
   <div bind:this={wrapEl} class="board" class:faint={level === 'faint'} class:full={level === 'full'} class:grab class:carry={!!under} class:click={!!onsquare}
        role="presentation" onpointerdowncapture={down} onpointermove={point} onpointerleave={() => (spot = null)}>
@@ -393,16 +423,9 @@
 
     <Arrows arrows={shown} {orientation} />
 
-    {#each badges as b (b.sq + b.kind)}
+    {#each signs as b (fen + b.sq + b.kind)}
       {@const [c, r] = xy(b.sq)}
-      <div class="badge-at" style="left:{c * 12.5}%;top:{r * 12.5}%">
-        <span class="badge b-{b.kind}">
-          {#if b.text}{b.text}
-          {:else if b.kind === 'good' || b.kind === 'best'}<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
-          {:else if b.kind === 'hint'}<svg viewBox="0 0 24 24"><path d="M12 7v6M12 17.2v.1"/></svg>
-          {:else}<svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg>{/if}
-        </span>
-      </div>
+      <Sign kind={b.kind} col={c} row={r} {sound} wait={made.fen === fen ? Math.max(0, made.at - performance.now()) : null} />
     {/each}
 
     {#if promo}
@@ -436,7 +459,7 @@
   .board.click :global(cg-board), .board :global(square.move-dest), .board :global(square.premove-dest) { cursor: pointer; }
   .board.grab :global(cg-board), .board.grab :global(cg-board square) { cursor: grab; }
   .board.carry :global(cg-board), .board.carry :global(cg-board square) { cursor: grabbing; }
-  .board :global(cg-board square) { position: absolute; top: 0; left: 0; width: 12.5%; height: 12.5%; pointer-events: none; }
+  .board :global(cg-board square) { transition: background-color var(--t-in) var(--ease-ui); position: absolute; top: 0; left: 0; width: 12.5%; height: 12.5%; pointer-events: none; }
   .board :global(cg-board square.move-dest), .board :global(cg-board square.premove-dest) { pointer-events: auto; }
   .board :global(piece) {
     position: absolute; top: 0; left: 0; width: 12.5%; height: 12.5%;
@@ -466,6 +489,7 @@
 
   /* highlights */
   .board :global(square.last-move) { background: var(--sq-last); }
+  .board :global(square.rated) { background: rgba(var(--q), 0.56); }
   .board :global(square.selected) { background: var(--sq-select); }
   .board :global(square.check) { background: radial-gradient(circle, rgba(232, 60, 70, 0.9) 0%, rgba(232, 60, 70, 0.45) 40%, transparent 70%); }
   .board :global(square.current-premove) { background: rgba(24, 22, 20, 0.34); box-shadow: inset 0 0 0 0.45cqw rgba(24, 22, 20, 0.3); }
@@ -544,20 +568,8 @@
   @keyframes -global-hl-land { from { opacity: 0; } }
 
   /* ---------- overlays ---------- */
-  .badge-at { position: absolute; width: 12.5%; height: 12.5%; pointer-events: none; z-index: 12; }
-  .badge {
-    position: absolute; top: -1.1cqw; right: -1.1cqw; width: 3.9cqw; height: 3.9cqw; border-radius: 50%;
-    display: grid; place-items: center; color: #fff; font: 700 1.9cqw/1 var(--font);
-    box-shadow: 0 0.3cqw 0.8cqw rgba(0, 0, 0, 0.35), inset 0 0 0 0.25cqw rgba(255, 255, 255, 0.92);
-    animation: badge-pop calc(0.5s * var(--m)) var(--ease);
-  }
-  .badge svg { width: 68%; height: 68%; fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
-  .b-good, .b-best { background: #26a866; }
-  .b-bad, .b-blunder { background: #d93a44; }
-  .b-mistake { background: #e36c2d; }
-  .b-inaccuracy { background: #d99327; }
-  .b-hint { background: rgb(var(--hint-rgb)); }
-  @keyframes badge-pop { from { scale: 0.55; opacity: 0; } }
+  /* the mouse frame would show through the colour of a brilliant move */
+  .board:has(:global(.sign .fill)) .under { opacity: 0; transition: opacity 0.12s; }
 
   .promo {
     position: absolute; top: 0; width: 12.5%; z-index: 20; display: flex; flex-direction: column;

@@ -5,13 +5,16 @@
   import type { Arrow, Badge, Mark } from '../board/Board.svelte'
   import OnBoard from '../board/OnBoard.svelte'
   import Explain from '../review/Explain.svelte'
+  import MoveCell from '../ui/MoveCell.svelte'
+  import MoveTimes from '../ui/MoveTimes.svelte'
+  import Report from '../review/Report.svelte'
   import GameChart from '../review/GameChart.svelte'
   import Icon from '../Icon.svelte'
   import Tip from '../ui/Tip.svelte'
   import { pace, prefs, setUi } from '../theme.svelte'
   import { CLS_LABEL, CLS_SYMBOL, fmtSan, resultLabel, secs, wpWhite } from '../format'
   import { onControl, route } from '../router.svelte'
-  import { dayName, openingParts, terminationText, timeControl } from '../history.svelte'
+  import { dayName, openingParts, how, timeControl } from '../history.svelte'
   import { rise, unfold } from '../motion.svelte'
   import { play } from '../sound'
   import { playerOf } from '../people.svelte'
@@ -20,6 +23,8 @@
   import ExplorePanel from '../review/ExplorePanel.svelte'
   import { exploreOf, label, type Node } from '../review/explore.svelte'
   import { START } from '../stage.svelte'
+  import { rate, type Rating } from '../rating'
+  import MarkSign from '../ui/Mark.svelte'
 
   let { id }: { id: string } = $props()
 
@@ -51,6 +56,10 @@
   const moves = $derived(game?.moves ?? [])
   const analysed = $derived(game?.status === 'done' && moves.length === n && n > 0)
   const row = $derived(analysed && cur >= 0 && cur < n ? moves[cur] : null)
+  /** every move with its rating; the good ones are told apart here, the others keep the class they were given */
+  const taken = (i: number) => (moves[i - 1]?.capture ? moves[i - 1].uci.slice(2, 4) : null)
+  const rateAs = (i: number, san: string, cls: string, loss: number) => rate({ fen: moves[i].fen, san, cls, loss, options: moves[i].top, before: taken(i), gift: i ? 100 - moves[i - 1].wp_before : null })
+  const rated = $derived<Rating[]>(analysed ? moves.map((m: any, i: number) => rateAs(i, m.san, m.cls, m.loss)) : [])
   const mine = $derived((game?.my_color ?? 'w') as 'w' | 'b')
   const orientation = $derived(mine)
 
@@ -66,7 +75,7 @@
   $effect(() => { const p = route.query.ply; if (p !== ply) { ply = p; if (p != null) go(Math.max(0, Math.min(n, +p))) } })
 
   // ---------------------------------------------------------------- moments: my moves worth another look
-  const moments = $derived(moves.flatMap((m: any, i: number) => (m.mine && m.explain ? [i] : [])) as number[])
+  const moments = $derived(moves.flatMap((m: any, i: number) => (m.mine && m.explain && rated[i] !== 'book' ? [i] : [])) as number[])
   const mi = $derived(moments.indexOf(cur))
   type Seen = { how: 'found' | 'shown'; san?: string; loss?: number }
   let seen = $state<Record<number, Seen>>({})
@@ -231,6 +240,16 @@
     const m = hist.moves[pos - 1]
     return [m.from, m.to]
   })
+  /** the rating of the move on the board. While a better one is looked for nothing is said about the move before it: a
+   *  blunder there would give away that there is something to take */
+  const rating = $derived.by((): Rating | null => {
+    if (!analysed || !prefs.v.showRating) return null
+    if (ex.at?.up) return ex.cost(ex.at)?.rated ?? null
+    if (ex.at) return rated[ex.at.ply - 1] ?? null
+    if (line || tryFen || asking) return null
+    if (better) { const s = seen[cur], first = row.top[0]?.san === s.san; return rateAs(cur, s.san!, first ? 'best' : 'good', s.loss ?? 0) }
+    return rated[pos - 1] ?? null
+  })
   const uci = (u: string, kind: Arrow['kind']): Arrow => ({ from: u.slice(0, 2), to: u.slice(2, 4), kind })
   const arrows = $derived.by((): Arrow[] => {
     // one of Stockfish's moves under the pointer
@@ -321,6 +340,20 @@
     if (el.offsetTop < sheet.scrollTop + 30 || el.offsetTop + el.offsetHeight > sheet.scrollTop + sheet.clientHeight - 30) sheet.scrollTo({ top, behavior: Math.abs(top - sheet.scrollTop) < 400 && pace(1) ? 'smooth' : 'auto' })
   })
 
+  const timed = $derived(moves.some((m: any) => m.spent != null))
+  const longest = $derived(Math.max(1, ...moves.map((m: any) => m.spent ?? 0)))
+  /** what both clocks showed after every move, out of the PGN, so it is there before the analysis */
+  const clocks = $derived.by(() => {
+    if (!hist || !/%clk/.test(game.pgn)) return null
+    const c = new Chess(), by = new Map<string, number>()
+    try { c.loadPgn(game.pgn) } catch { return null }
+    for (const x of c.getComments()) { const m = x.comment?.match(/%clk (\d+):(\d+):([\d.]+)/); if (m) by.set(x.fen, +m[1] * 3600 + +m[2] * 60 + +m[3]) }
+    let now: Record<'w' | 'b', number | null> = { w: game.base ?? null, b: game.base ?? null }
+    const all = hist.fens.map((f, i) => { if (i && by.has(f)) now = { ...now, [f.split(' ')[1] === 'w' ? 'b' : 'w']: by.get(f)! }; return now })
+    // whoever ran out of time had none left, whatever their last move showed
+    if (game.termination === 'timeout' && all.length) all[all.length - 1] = { ...now, [(game.result === 'loss') === (mine === 'w') ? 'w' : 'b']: 0 }
+    return all
+  })
   const pairs = $derived.by(() => {
     if (!hist) return []
     const out: { no: number; w?: number; b?: number }[] = []
@@ -350,7 +383,8 @@
 <svelte:window onkeydown={onkey} />
 
 {#if game && hist}
-  <OnBoard {fen} {orientation} {arrows} {marks} {lastMove} {badges} {flash} {bar} {onmove} sound={!quiet} movable={checking || (line && !hist.fens.includes(line.fens[0])) ? 'none' : asking && !line && !ex.at ? mine : 'both'}
+  <OnBoard {fen} {orientation} {arrows} {marks} {lastMove} {rating} {badges} {flash} {bar} {onmove} sound={!quiet} movable={checking || (line && !hist.fens.includes(line.fens[0])) ? 'none' : asking && !line && !ex.at ? mine : 'both'}
+           clocks={clocks ? { left: (c) => clocks[ex.at || line ? Math.min(n, pos) : pos]?.[c] ?? null, turn: cur >= n && pos >= n ? null : (fen.split(' ')[1] as 'w' | 'b') } : null}
            top={player(orientation === 'w' ? 'b' : 'w')} bottom={player(orientation)} />
 {/if}
 
@@ -360,7 +394,7 @@
   <div class="two even"><div class="sec"><div class="sec-head"><div class="skel" style="width:35%"></div><div class="skel" style="height:2rem;width:80%"></div><div class="skel" style="height:6rem"></div></div></div><div class="sec"></div></div>
 {:else}
   <div class="two even" class:tall={prefs.v.lines}>
-    <div class="stack left">
+    <div class="stack left" class:over={cur >= n || cur < 0}>
     <section class="sec now" aria-label="Review">
       {#if ex.at}
         <ExplorePanel {ex} {mine} from={pos <= 0 ? 'from the start' : pos >= n ? 'after the last move' : name(pos).replace('After', 'after')} onback={endExplore} ondrop={dropLine} />
@@ -380,7 +414,7 @@
 
       {:else if cur >= n || cur < 0 || !analysed}
         <div class="sec-head" in:rise={{ y: 10 }}>
-          <p class="muted small">{[game.end_time ? dayName(game.end_time) : 'Imported', timeControl(game.time_control), terminationText(game.termination) && 'by ' + terminationText(game.termination)].filter(Boolean).join(', ')}</p>
+          <p class="muted small">{[game.end_time ? dayName(game.end_time) : 'Imported', timeControl(game.time_control), how(game.termination)].filter(Boolean).join(', ')}</p>
           <h1><span class="res-{game.result}">{resultLabel(game.result)}</span> against {them}</h1>
           <p class="muted">{openingParts(game.opening).family}{#if openingParts(game.opening).variation}, {openingParts(game.opening).variation}{/if}</p>
         </div>
@@ -390,14 +424,6 @@
             {:else}<p class="wait"><span class="spin"><Icon name="sync" /></span><span><b>Stockfish is looking at every position.</b><br /><span class="muted">It takes 5 to 15 seconds. You can already step through the moves.</span></span></p>{/if}
           {:else}
             <p class="lg">{verdict}{#if st?.missed_chances}{' '}{st.missed_chances} chance{st.missed_chances > 1 ? 's' : ''} went by.{/if}</p>
-            {#if st}
-              <table class="cmp">
-                <thead><tr><th><span class="sr">Player</span></th><th>Accuracy</th><th>Blunders</th><th>Mistakes</th><th>Inaccuracies</th></tr></thead>
-                <tbody>{#each [['You', st.me], [them, st.opp]] as [who, x]}
-                  <tr><td><span class="pl"><Face player={player((who === 'You') === (mine === 'w') ? 'w' : 'b')} size={2.25} /><span class="clip">{who}</span></span></td><td><b>{x.accuracy ?? '–'}</b></td><td>{x.classes.blunder ?? 0}</td><td>{x.classes.mistake ?? 0}</td><td>{x.classes.inaccuracy ?? 0}</td></tr>
-                {/each}</tbody>
-              </table>
-            {/if}
             {#if !moments.length}<p class="muted">Nothing here cost you much. A clean game.</p>{/if}
           {/if}
         </div>
@@ -405,13 +431,14 @@
           {#if moments.length}<button class="primary" onclick={forward}>{!prefs.v.ask ? 'Go through the mistakes' : Object.keys(seen).length >= moments.length ? 'Go through them again' : `Find better move${moments.length > 1 ? 's' : ''}`} <kbd>↵</kbd></button>{/if}
           {#if game.url}<a class="btn quiet" href={game.url} target="_blank" rel="noreferrer">chess.com <Icon name="link" size={16} /></a>{/if}
         </div>
+        {#if analysed && st}<div class="sec-body num" in:rise={{ y: 10, delay: 90 }}><Report {game} {moves} {rated} {mine} {player} {cur} onjump={(i) => go(i)} /></div>{/if}
 
       {:else if row}
         {#key cur}
           <div class="sec-head" in:rise={{ y: 8, ms: 320 }}>
             <p class="row small muted">{#if mi >= 0}<b class="which">{mi + 1} of {moments.length}</b>{/if}<span>Move {row.move_no}, {row.mine ? 'you' : them}{row.spent != null ? `, after ${secs(row.spent)}` : ''}</span>{#if row.crit === 'critical'}<span class="tag warn">Only one good move</span>{/if}</p>
             {#if asking}<h1>You played {fmtSan(row.san, fig)}. Find something better.</h1>
-            {:else}<h1>{fmtSan(row.san, fig)} <span class="cls-{row.cls}">{CLS_LABEL[row.cls].toLowerCase()}</span></h1>{/if}
+            {:else}<h1>{fmtSan(row.san, fig)} <span class="cls-{rated[cur]}">{CLS_LABEL[rated[cur]].toLowerCase()}</span></h1>{/if}
           </div>
         {/key}
         <div class="sec-body" aria-live="polite">
@@ -420,6 +447,8 @@
             {#if !said}<p class="muted">You had {Math.round(w[cur])}% before it and {Math.round(w[cur + 1])}% after. Play your idea on the board.</p>{/if}
           {:else if row.mine && row.loss >= 1}<p>Your chances went from {Math.round(w[cur])}% to <b class="cls-{row.cls}">{Math.round(w[cur + 1])}%</b>.{#if (told || revealed) && row.top[0] && row.top[0].uci !== row.uci}{' '}Best was <b>{fmtSan(row.top[0].san, fig)}</b>.{/if}</p>
           {:else if !row.mine && row.loss >= 10}<p>Your opponent gave you {Math.round(row.loss)}% here.</p>{/if}
+          {#if !asking && rated[cur] === 'brilliant'}<p>It gives up material, and it works.</p>
+          {:else if !asking && rated[cur] === 'great'}<p>The only move that keeps {row.mine ? 'your' : 'their'} chances. The next best one gives away {Math.round(row.gap)}%.</p>{/if}
           {#if asking || told || !row.explain}<Explain {row} gameId={id} open={!asking} onplay={playLine} />{/if}
         </div>
         <div class="sec-foot acts">
@@ -441,7 +470,7 @@
       <div class="sec-head"><h2>{prefs.v.ask && Object.keys(seen).length ? `${found} of ${moments.length} found` : 'Moves worth another look'}</h2></div>
       <div class="sec-body"><ul class="mom">
         {#each moments as i}
-          <li><button aria-current={cur === i ? 'step' : undefined} onclick={() => go(i)}><span class="dot cls-{moves[i].cls}"></span><b>{num(i)} {fmtSan(moves[i].san, fig)}</b><span class="muted">{CLS_LABEL[moves[i].cls]}</span><span class="spacer"></span>
+          <li><button aria-current={cur === i ? 'step' : undefined} onclick={() => go(i)}><MarkSign kind={rated[i]} size="1.25rem" /><b>{num(i)} {fmtSan(moves[i].san, fig)}</b><span class="muted">{CLS_LABEL[rated[i]]}</span><span class="spacer"></span>
             {#if prefs.v.ask && seen[i]}<span class="small" class:res-win={seen[i].how === 'found'} class:muted={seen[i].how !== 'found'}>{seen[i].how === 'found' ? 'Found' : 'Shown'}</span>{/if}<span class="cost">−{Math.round(moves[i].loss)}%</span></button></li>
         {/each}
       </ul></div>
@@ -450,24 +479,23 @@
 
     <section class="sec" aria-label="Moves">
       {#if analysed}<div class="graph"><GameChart {w} {cur} {pos} moments={moments.map(i => ({ i, done: seen[i]?.how === 'found' }))} onjump={jump} {name} /></div>{/if}
-      <BestMoves lines={bestHere} turn={fen.split(' ')[1] as 'w' | 'b'} {mine} wait={waiting} over={!!ex.seen[fen]?.over} err={ex.err}
+      <BestMoves lines={bestHere} turn={fen.split(' ')[1] as 'w' | 'b'} no={+fen.split(' ')[5] || 1} {mine} wait={waiting} over={!!ex.seen[fen]?.over} err={ex.err}
                  locked={checking || (!!line && !hist.fens.includes(line.fens[0]))} onplay={branch} onpeek={(u) => (peek = u)} />
       <div class="moves" bind:this={sheet}>
         {#snippet tried(i: number | undefined)}{#if i !== undefined}{#each ex.lines(i) as l (l.nodes[0].id)}
-          <div class="var" style:--d={l.depth} in:unfold={{ ms: 260 }}>{#each l.nodes as x, k (x.id)}{@const c = ex.cost(x)}<button aria-current={ex.at === x ? 'step' : undefined} onclick={() => visit(x)}>{#if !k || x.up!.fen.split(' ')[1] === 'w'}<span class="vn">{label(x)}</span>{/if}{fmtSan(x.san, fig)}{#if c && c.cls !== 'best' && CLS_SYMBOL[c.cls]}<b class="cls-{c.cls}">{CLS_SYMBOL[c.cls]}</b>{/if}</button>{/each}</div>
+          <div class="var" style:--d={l.depth} in:unfold={{ ms: 260 }}>{#each l.nodes as x, k (x.id)}{@const c = ex.cost(x)}<button aria-current={ex.at === x ? 'step' : undefined} onclick={() => visit(x)}>{#if !k || x.up!.fen.split(' ')[1] === 'w'}<span class="vn">{label(x)}</span>{/if}{fmtSan(x.san, fig)}{#if c && c.rated !== 'best' && CLS_SYMBOL[c.rated]}<b class="cls-{c.rated}">{CLS_SYMBOL[c.rated]}</b>{/if}</button>{/each}</div>
         {/each}{/if}{/snippet}
         {#each pairs as p}
           <div class="pair"><span class="no muted small">{p.no}</span>
             {#each [p.w, p.b] as i}{#if i !== undefined}
-              {@const m = moves[i]}
-              {@const sym = m && (m.mine || ['mistake', 'blunder'].includes(m.cls)) && m.cls !== 'best' ? CLS_SYMBOL[m.cls] : ''}
-              <button class="mv" class:me={m?.mine} aria-current={cur === i && !line && !ex.at ? 'step' : undefined} onclick={() => go(i)}><span>{fmtSan(hist.moves[i].san, fig)}{#if sym}<b class="cls-{m.cls}">{sym}</b>{/if}</span>{#if m?.spent != null}<span class="t">{secs(m.spent)}</span>{/if}</button>
+              <MoveCell san={hist.moves[i].san} kind={rated[i]} me={moves[i]?.mine} on={cur === i && !line && !ex.at} onclick={() => go(i)} />
             {:else}<span></span>{/if}{/each}
+            {#if timed && prefs.v.listTimes}<MoveTimes each={[p.w, p.b].map(i => (i === undefined ? null : moves[i]?.spent))} {longest} />{/if}
           </div>
           {@render tried(p.w)}{@render tried(p.b)}
         {/each}
         {@render tried(n)}
-        <button class="mv end" aria-current={cur === n && !line && !ex.at ? 'step' : undefined} onclick={() => go(n)}>{game.result === 'draw' ? 'Draw' : game.result === 'win' ? 'You won' : 'You lost'}</button>
+        <button class="fin" aria-current={cur === n && !line && !ex.at ? 'step' : undefined} onclick={() => go(n)}><b>{game.result === 'draw' ? '½–½' : (game.result === 'win') === (mine === 'w') ? '1–0' : '0–1'}</b><span>{game.result === 'draw' ? 'A draw' : game.result === 'win' ? 'You won' : `${them} won`}{how(game.termination) ? ` ${how(game.termination)}` : ''}</span></button>
       </div>
       <div class="sec-foot acts navs">
         {#each [['first', 'Start', 'Home', () => go(-1)], ['prev', 'Back', '←', () => step(-1)], ['next', 'Forward', '→', () => step(1)], ['last', 'Overview', 'End', () => go(n)]] as [ic, tx, ky, f]}
@@ -483,15 +511,14 @@
 <style>
   h1 { overflow-wrap: anywhere; }
   .wait { display: flex; gap: var(--s-3); align-items: flex-start; }
-  .cmp { width: 100%; border-collapse: collapse; }
-  .cmp th { font-weight: 500; font-size: var(--fs-sm); color: var(--muted); text-align: right; padding: 0 0 var(--s-1) var(--s-3); }
-  .cmp td { text-align: right; padding: 0.45rem 0 0.45rem var(--s-3); border-top: var(--hair) solid var(--line); }
-  .cmp td:first-child { text-align: left; padding-left: 0; max-width: 11rem; } .pl { display: flex; align-items: center; gap: var(--s-3); min-width: 0; }
   .mom { list-style: none; padding: 0; margin: 0 -0.75rem; }
   .mom button { width: 100%; justify-content: flex-start; background: none; box-shadow: none; font-weight: 400; padding: 0 0.75rem; min-height: 2.25rem; }
   .mom button[aria-current] { background: var(--mark-soft); }
   /* what you are looking at takes the room it needs, its buttons right under it; the list of moments takes the rest and stays put */
-  .now { flex: 0 1 auto; } .list { min-height: 9rem; }
+  .now { flex: 0 1 auto; }
+  /* the overview is one page to scroll through */
+  .left.over { overflow: auto; overscroll-behavior: contain; } .left.over > .sec { flex: none; } .left.over .sec-body { flex: none; overflow: visible; }
+  .list { min-height: 9rem; }
   @container side (max-width: 739px) { .list:not(.over) { flex: 1 1 0; min-height: 0; overflow: hidden; } }
   .mom button:not([aria-current]):hover { background: var(--tint); }
   .mom button:active:not(:disabled) { scale: 0.99; }
@@ -508,26 +535,16 @@
   @container side (max-width: 739px) { .two.even.tall { grid-template-rows: minmax(0, 1fr) minmax(0, 1.2fr); } :global(.cols-r) .two.even.tall { grid-template-rows: minmax(0, 1.2fr) minmax(0, 1fr); } }
   .graph { padding: var(--in) var(--in) var(--s-3); }
   .moves { position: relative; flex: 1; min-height: 0; overflow: auto; padding: var(--s-2) var(--in); overscroll-behavior: contain; }
-  .pair { display: grid; grid-template-columns: 2.2rem 1fr 1fr; align-items: center; gap: 2px; }
-  .mv { justify-content: space-between; background: none; box-shadow: none; min-height: 1.75rem; padding: 0 0.6rem; border-radius: 7px; font-weight: 450; color: var(--muted); }
-  .mv.me { color: var(--text); font-weight: 550; }
-  .mv:hover:not(:disabled) { background: var(--tint-2); }
-  .mv[aria-current] { background: var(--mark) !important; color: var(--mark-ink); }
-  .mv[aria-current] b, .mv[aria-current] .t { color: inherit; }
-  .mv b { margin-left: 1px; }
-  .t { font-size: var(--fs-xs); font-weight: 400; color: var(--muted); }
+  .pair { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr) minmax(0, 1fr) auto; align-items: center; gap: 2px; }
   /* what was tried stands under the move it was tried instead of */
   .var { display: flex; flex-wrap: wrap; gap: 1px; margin: 2px 0 4px calc(2.2rem + 0.35rem + var(--d) * 0.9rem); }
   .var button { background: none; min-height: 1.5rem; padding: 0 0.3rem; gap: 0.2rem; border-radius: 5px; font-size: var(--fs-sm); font-weight: 500; color: var(--muted); }
   .var button:hover:not(:disabled) { background: var(--tint-2); color: var(--text); }
   .var button[aria-current], .var button[aria-current]:hover:not(:disabled) { background: var(--mark); color: var(--mark-ink); } .var [aria-current] :is(b, .vn) { color: inherit; }
   .vn { font-weight: 400; } .var b { margin-left: -0.15rem; }
-  .end { margin: var(--s-1) 0 0 2.2rem; }
+  /* how it ended closes the list like a last line of it */
+  .fin { width: 100%; justify-content: flex-start; gap: 0.6rem; margin-top: var(--s-2); padding: 0 0.6rem; min-height: 2.25rem; background: var(--tint); border-radius: 7px; font-weight: 450; color: var(--muted); }
+  .fin b { font-weight: 680; color: var(--text); } .fin:hover:not(:disabled) { background: var(--tint-2); } .fin[aria-current], .fin[aria-current]:hover:not(:disabled) { background: var(--mark-soft); color: var(--text); }
   .navs { gap: 2px; padding-left: calc(var(--in) - 0.5rem); }
-  .askme { display: flex; align-items: center; gap: 0.45rem; cursor: pointer; color: var(--muted); margin-left: var(--s-2); }
-  .askme:hover { color: var(--text); }
-  .askme input { accent-color: var(--text); min-height: 0; width: 1rem; height: 1rem; margin: 0; }
-  /* the smallest slips are in the list below anyway */
-  @container side (max-width: 400px) { .cmp :is(th, td):nth-child(5) { display: none; } }
   @media (max-width: 820px), (max-aspect-ratio: 1/1) { .moves { max-height: 24rem; } }
 </style>

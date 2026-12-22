@@ -49,6 +49,30 @@ def test_finished_game_is_filed():
     assert db.one("SELECT result, termination FROM games WHERE id=?", lost)["termination"] == "resigned"
 
 
+def test_strongest():
+    r = client.post("/api/play/move", json={"moves": ["e2e4", "e7e5", "d1h5", "b8c6", "f1c4", "a7a6"], "elo": 3600, "think": 0.3})
+    assert r.status_code == 200 and r.json()["san"] == "Qxf7#"
+    bot = {"id": "x1", "name": "X", "title": "", "elo": 3600, "about": "", "face": "abc1"}
+    play.check_bots([bot])
+    for bad in ({"elo": 3601}, {"face": "<svg>"}):
+        with pytest.raises(ValueError):
+            play.check_bots([{**bot, **bad}])
+
+
+def test_timed_game():
+    body = {"moves": MATE[:3], "color": "w", "bot": "nora", "tc": "180+2", "clocks": [180, 179.5, 0]}
+    gid = client.post("/api/play/finish", json={**body, "flag": "w"}).json()["id"]
+    g = db.one("SELECT * FROM games WHERE id=?", gid)
+    assert (g["result"], g["termination"], g["time_control"], g["base"], g["inc"], g["time_class"]) == ("loss", "timeout", "180+2", 180, 2, "blitz")
+    assert "[%clk 0:02:59.5]" in g["pgn"] and '[TimeControl "180+2"]' in g["pgn"]
+    gid = client.post("/api/play/finish", json={**body, "flag": "b"}).json()["id"]
+    assert db.one("SELECT result FROM games WHERE id=?", gid)["result"] == "win"
+    for bad in ({"clocks": [1, 2]}, {"tc": "abc"}, {"tc": "5"}, {"flag": "x"}, {"tc": None, "clocks": None, "flag": "w"}, {}):
+        assert client.post("/api/play/finish", json={**body, **bad}).status_code == 400, bad
+    assert [play.speed(60, 1), play.speed(180, 0), play.speed(300, 5), play.speed(600, 0)] == ["bullet", "blitz", "blitz", "rapid"]
+    assert not play._can_win(play.chess.Board("8/8/8/4k3/8/8/4KN2/q7 w - - 0 1"), True)
+
+
 def test_look():
     r = client.post("/api/look", json={"fen": "6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1"}).json()
     assert r["lines"][0]["uci"] == "a1a8" and r["lines"][0]["mate"] == 1 and r["wp"] > 99

@@ -1,17 +1,23 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import OnBoard from '../board/OnBoard.svelte'
+  import Report from '../review/Report.svelte'
+  import GameChart from '../review/GameChart.svelte'
+  import Past from '../play/Games.svelte'
+  import MoveCell from '../ui/MoveCell.svelte'
+  import MoveTimes from '../ui/MoveTimes.svelte'
+  import Tip from '../ui/Tip.svelte'
   import Icon from '../Icon.svelte'
   import Face from '../ui/Face.svelte'
   import Seg from '../ui/Seg.svelte'
   import Title from '../ui/Title.svelte'
-  import { game as g } from '../play/game.svelte'
+  import { game as g, tcOf, tcText } from '../play/game.svelte'
   import { bots, botPlayer, card, mePlayer } from '../people.svelte'
-  import { history } from '../history.svelte'
+  import { history, timeControl } from '../history.svelte'
   import { fmtSan } from '../format'
   import { go, onControl } from '../router.svelte'
-  import { prefs } from '../theme.svelte'
-  import { rise } from '../motion.svelte'
+  import { prefs, setUi } from '../theme.svelte'
+  import { rise, unfold } from '../motion.svelte'
   import { START } from '../stage.svelte'
 
   onMount(() => g.resume())
@@ -19,9 +25,22 @@
   let picked = $state(localStorage.getItem(PICK) ?? '')
   const bot = $derived(bots().find(b => b.id === picked) ?? bots()[Math.min(1, bots().length - 1)])
   let side = $state<'w' | 'b' | 'r'>('w')
+  // the time control: the one used last, at first the one played most on chess.com
+  const TCS = ['', '60', '180', '180+2', '300', '600', '900+10'], LT = 'ct-tc'
+  let tcPick = $state<string | null>(localStorage.getItem(LT)), own = $state(false)
+  const most = $derived.by(() => { const c = new Map<string, number>(); for (const x of history.games) if (!x.bot && x.time_control && tcOf(x.time_control)) c.set(x.time_control, (c.get(x.time_control) ?? 0) + 1); return [...c].sort((a, b) => b[1] - a[1])[0]?.[0] ?? '600' })
+  const tcs = $derived(tcPick ?? most), tc = $derived(tcOf(tcs)), custom = $derived(own || !TCS.includes(tcs))
+  function setTc(v: string) { own = false; tcPick = v; localStorage.setItem(LT, v) }
+  let mins = $state(10), plus = $state(5)
+  function setOwn() {
+    const m = Math.min(180, Math.max(0.5, +mins || 10)), i = Math.min(60, Math.max(0, Math.round(+plus || 0)))
+    setTc(tcText({ base: Math.round(m * 60), inc: i })); own = true
+  }
+  function openOwn() { if (tc) { mins = tc.base / 60; plus = tc.inc } setOwn() }
+  const name = (v: string) => (v ? timeControl(v) : 'None')
   function choose(id: string) { picked = id; localStorage.setItem(PICK, id) }
   const add = () => (card.v = { bot: { id: 'b' + Date.now().toString(36), name: '', title: '', elo: 700, about: '' }, fresh: true, done: choose })
-  const start = (b = bot, c = side) => { g.start(b, c === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : c) }
+  const start = (b = bot, c = side) => { g.start(b, c === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : c, tc) }
   const score = (id: string) => {
     const x = history.games.filter(y => y.bot === id), n = (r: string) => x.filter(y => y.result === r).length
     return x.length ? [n('win') && `${n('win')} won`, n('draw') && `${n('draw')} drawn`, n('loss') && `${n('loss')} lost`].filter(Boolean).join(', ') : ''
@@ -32,11 +51,24 @@
   const color = $derived(g.bot ? g.color : side === 'b' ? 'b' : 'w')
   const other = $derived(color === 'w' ? 'b' as const : 'w' as const)
   const last = $derived(g.at > 0 ? g.moves[g.at - 1] : null)
-  let sure = $state(false)
-  $effect(() => { g.moves; sure = false })
+  const jump = (k: number) => { g.back = k + 1 >= g.moves.length ? null : k + 1 }
+  const longest = $derived(Math.max(1, ...g.moves.map((_, i) => g.spent(i) ?? 0)))
+  const played = $derived(g.moves.map((_, i) => ({ color: i % 2 ? 'b' : 'w', fen: g.fens[i], spent: g.spent(i), loss: 0 })))
+  /** the player's chances after every move; one Stockfish has not looked at yet stands where the one before it did */
+  const chances = $derived.by(() => { let v = 50; return g.fens.map((f, i) => { const l = g.looks[f]; if (l) v = (i % 2 ? 'b' : 'w') === color ? l.wp : 100 - l.wp; return v }) })
+  let sure = $state<'abort' | 'resign' | null>(null)
+  $effect(() => { g.bot; g.end; sure = null })
+  /** after the game: the report first, the moves one click away */
+  let tab = $state<'report' | 'moves'>('report')
+  $effect(() => { if (!g.end) tab = 'report' })
+  const report = $derived(!!g.end && prefs.v.ratePlay && tab === 'report')
   const pairs = $derived(Array.from({ length: Math.ceil(g.moves.length / 2) }, (_, i) => i * 2))
   let sheet: HTMLElement | undefined = $state()
-  $effect(() => { g.at; requestAnimationFrame(() => sheet?.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' })) })
+  $effect(() => { g.at; requestAnimationFrame(() => {
+    // only the list moves, never the page: on a phone the board stays where it is
+    const e = sheet?.querySelector<HTMLElement>('[aria-current]'), b = sheet?.getBoundingClientRect(), r = e?.getBoundingClientRect()
+    if (sheet && b && r) sheet.scrollTop += Math.min(0, r.top - b.top - 12) + Math.max(0, r.bottom - b.bottom + 12)
+  }) })
   function onkey(e: KeyboardEvent) {
     const t = e.target as HTMLElement
     if (['INPUT', 'TEXTAREA', 'SELECT'].includes(t?.tagName) || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('.jump, .menu')) return
@@ -53,24 +85,30 @@
 <svelte:window onkeydown={onkey} />
 
 {#if them}
-  <OnBoard fen={g.fens[g.at]} orientation={color} lastMove={last ? [last.from, last.to] : null} movable={g.back == null && g.mine ? color : 'none'} premove={g.back == null && !g.end && !g.mine ? color : null}
-           onmove={(m) => g.play(m.san)} top={botPlayer(them, other)} bottom={mePlayer(color)} />
+  <OnBoard fen={g.fens[g.at]} orientation={color} lastMove={last ? [last.from, last.to] : null} rating={g.rated(g.at - 1)} movable={g.back == null && g.mine ? color : 'none'} premove={g.back == null && !g.end && !g.mine ? color : null}
+           onmove={(m) => g.play(m.san)} top={botPlayer(them, other)} bottom={mePlayer(color)} clocks={g.tc ? { base: g.tc.base, left: g.clock, turn: g.back == null ? g.running : null, low: g.low } : null} />
 {:else}
   <!-- the first move may be made at once: it starts the game -->
-  <OnBoard fen={START} orientation={color} movable={side === 'w' && bot ? 'w' : 'none'} onmove={(m) => { start(bot, 'w'); return g.play(m.san) }} top={bot ? botPlayer(bot, other) : null} bottom={mePlayer(color)} />
+  <OnBoard fen={START} orientation={color} movable={side === 'w' && bot ? 'w' : 'none'} onmove={(m) => { start(bot, 'w'); return g.play(m.san) }} top={bot ? botPlayer(bot, other) : null} bottom={mePlayer(color)} clocks={tc ? { base: tc.base, left: () => tc.base, turn: null } : null} />
 {/if}
 
 <div class="stack">
 {#if !g.bot && !bot}
   <section class="sec"><div class="sec-head"><h1>Start the app again to play</h1><p class="muted">The bots need the new server: stop run.sh and run it once more.</p></div></section>
 {:else if !g.bot}
-  <section class="sec grow" aria-label="Play a bot">
-    <div class="sec-head"><h1>Play {bot?.name}</h1>
-      <div class="acts go"><Seg label="Your colour" options={[{ v: 'w', l: 'White' }, { v: 'b', l: 'Black' }, { v: 'r', l: 'Either' }]} value={side} onchange={(v) => (side = v as typeof side)} />
-        <button class="primary" onclick={() => start()}>Start <kbd>↵</kbd></button></div>
+  <div class="two">
+  <section class="sec" aria-label="Play a bot">
+    <div class="sec-body first">
+      {#if bot}<div class="one"><div class="tx"><h1 class="nm"><span class="clip">Play {bot.name}</span></h1><p class="muted">{bot.about}</p></div></div>{/if}
+      <div class="set"><span class="muted">Time</span><div class="tcs"><div class="pick" role="group" aria-label="Time">{#each [...TCS, 'own'] as v}{@const on = v === 'own' ? custom : !custom && v === tcs}<button aria-pressed={on} onclick={() => (v === 'own' ? openOwn() : setTc(v))}>{v === 'own' ? 'Other' : name(v)}</button>{/each}</div>
+          {#if custom}<div class="own" transition:unfold><label><input type="number" min="0.5" max="180" step="0.5" bind:value={mins} onchange={setOwn} /> minutes</label><label><input type="number" min="0" max="60" bind:value={plus} onchange={setOwn} /> seconds more for each move</label></div>{/if}</div>
+        <span class="muted">Colour</span><div class="row"><Seg label="Your colour" options={[{ v: 'w', l: 'White' }, { v: 'b', l: 'Black' }, { v: 'r', l: 'Either' }]} value={side} onchange={(v) => (side = v as typeof side)} /></div></div>
+      <div class="acts"><button class="primary" onclick={() => start()}>Start <kbd>↵</kbd></button></div>
     </div>
+  </section>
+  <section class="sec" aria-label="Bots">
+    <div class="sec-head"><div class="row"><h2>Bots</h2><span class="spacer"></span><button class="small" onclick={add}><Icon name="plus" size={12} /> Add a bot</button></div></div>
     <div class="sec-body">
-      <div class="row cap2"><h2>Bots</h2><span class="spacer"></span><button class="small" onclick={add}><Icon name="plus" size={12} /> Add a bot</button></div>
       <div class="bots">
         {#each bots() as b (b.id)}
           <div class="bot" class:on={b.id === bot?.id}>
@@ -82,50 +120,76 @@
           </div>
         {/each}
       </div>
+      {#if bot}<div class="past"><Past bot={bot.id} name={bot.name} /></div>{/if}
     </div>
   </section>
+  </div>
 {:else if them}
   <section class="sec" aria-label="The game">
     <div class="sec-head">
-      <div class="vs"><Face player={botPlayer(them, other)} size={3.25} />
-        <div aria-live="polite">{#key g.end ? 'end' : g.thinking}<h1 in:rise={{ y: 5, ms: 260 }}>{g.end ? `${g.end.result === 'win' ? 'You won' : g.end.result === 'loss' ? 'You lost' : 'A draw'} ${g.end.how}.` : g.thinking ? `${them.name} is thinking.` : 'Your move.'}</h1>{/key}
-          <p class="muted">{g.end ? (g.saved ? 'It is with your other games now, and Stockfish is going through it.' : '') : `You are ${color === 'w' ? 'White' : 'Black'} against ${them.name}, ${them.elo}.`}</p></div></div>
+      <div class="say" aria-live="polite">{#key g.end ? 'end' : g.thinking}<h1 in:rise={{ y: 5, ms: 260 }}>{g.end ? `${g.end.result === 'win' ? 'You won' : g.end.result === 'loss' ? 'You lost' : 'A draw'} ${g.end.how}` : g.thinking ? `${them.name} is thinking` : 'Your move'}</h1>{/key}
+        <p class="muted clip">{g.opening || `You are ${color === 'w' ? 'White' : 'Black'}${g.tc ? `, ${timeControl(tcText(g.tc))}` : ''}`}</p></div>
       {#if g.err}<p class="err" role="alert">{g.err}</p>{/if}
+      {#if g.end && prefs.v.ratePlay}<div in:rise={{ y: 6, ms: 300 }}><Seg label="Show" options={[{ v: 'report', l: 'Report' }, { v: 'moves', l: 'Moves' }]} value={tab} onchange={(v) => (tab = v as typeof tab)} /></div>{/if}
     </div>
-    <div class="sec-foot acts">
-      {#if g.end}
-        {#if g.saved}<a class="btn primary" href="#/game/{g.saved}">Review this game <kbd>↵</kbd></a>{:else if g.err}<button class="primary" onclick={() => g.save()}>Save it again</button>{/if}
-        <button onclick={() => start(bots().find(b => b.id === g.bot!.id) ?? bot, other)}>Play again as {other === 'w' ? 'White' : 'Black'}</button>
-        <button class="quiet" onclick={() => g.leave()}>Another bot</button>
-      {:else}
+  </section>
+  {#if report}
+    <section class="sec grow" aria-label="Report"><div class="sec-body first">
+      <GameChart w={chances} cur={g.at - 1} pos={g.at} onjump={(p) => (g.back = p >= g.moves.length ? null : p)} name={(i) => (i ? `After ${Math.ceil(i / 2)}${i % 2 ? '.' : '…'} ${fmtSan(g.moves[i - 1].san, prefs.v.notation)}` : 'The start')} />
+      <Report live game={{ result: g.end!.result }} moves={played} rated={g.moves.map((_, i) => g.rated(i) ?? 'forced')} mine={color} player={(c) => (c === color ? mePlayer(c) : botPlayer(them, c))} cur={g.at - 1} onjump={jump} />
+      <Past bot={them.id} name={them.name} />
+    </div></section>
+  {:else}
+    <section class="sec grow" aria-label="Moves">
+      <div class="moves" bind:this={sheet}>
+        {#each pairs as i}<div class="pair"><span class="muted small">{i / 2 + 1}</span>{#each [i, i + 1] as k}{#if g.moves[k]}<MoveCell san={g.moves[k].san} kind={g.rated(k)} me={(k % 2 ? 'b' : 'w') === color} on={g.at === k + 1} onclick={() => jump(k)} />{:else}<span></span>{/if}{/each}{#if g.tc && prefs.v.listTimes}<MoveTimes each={[g.spent(i), g.spent(i + 1)]} {longest} />{/if}</div>{/each}
+        {#if !g.moves.length}<p class="muted">The moves appear here.</p>{/if}
+      </div>
+    </section>
+  {/if}
+  <section class="sec" aria-label="Controls"><div class="sec-foot ctl">
+    <div class="keys">
+      {#each [['first', 'Start', 'Home', () => g.look(-9999), g.at === 0], ['prev', 'Back', '←', () => g.look(-1), g.at === 0], ['next', 'Forward', '→', () => g.look(1), g.back == null], ['last', 'Now', 'End', () => (g.back = null), g.back == null]] as [ic, tx, ky, f, off]}
+        <Tip text={tx as string} keys={ky as string}>{#snippet children(props)}<button {...props} onclick={f as () => void} disabled={off as boolean} aria-label={tx as string}><Icon name={ic as any} /></button>{/snippet}</Tip>
+      {/each}
+    </div>
+    {#if g.end}
+      {#if g.saved}<a class="btn primary big" href="#/game/{g.saved}">Review this game <kbd>↵</kbd></a>{:else if g.err}<button class="primary big" onclick={() => g.save()}>Save it again</button>{/if}
+      <div class="keys"><button onclick={() => start(bots().find(b => b.id === g.bot!.id) ?? bot, other)}><Icon name="retry" size={16} /> Rematch as {other === 'w' ? 'White' : 'Black'}</button>
+        <button onclick={() => g.leave()}><Icon name="plus" size={14} /> New game</button></div>
+    {:else if sure}
+      <div class="sure" in:rise={{ y: 4, ms: 220 }}><span>{sure === 'abort' ? 'Abort? This game will not be kept.' : 'Resign? It counts as a loss.'}</span><span class="spacer"></span>
+        <button class="quiet" onclick={() => (sure = null)}>Play on</button><button class="primary" onclick={() => (sure === 'abort' ? g.abort() : g.resign())}>{sure === 'abort' ? 'Abort' : 'Resign'}</button></div>
+    {:else}
+      <div class="keys words">
         {#if g.err && !g.mine}<button class="primary" onclick={() => g.reply()}>Ask again</button>{/if}
-        <button onclick={() => g.takeBack()} disabled={!g.canTakeBack}><Icon name="retry" size={16} /> Take back</button>
-        <button class="quiet" onclick={() => (sure ? g.resign() : (sure = true))} onblur={() => (sure = false)}><Icon name="flag" size={16} /> {sure ? 'Really give up?' : g.moves.length < 2 ? 'Leave' : 'Resign'}</button>
-      {/if}
-    </div>
-  </section>
-  <section class="sec grow" aria-label="Moves">
-    <div class="moves" bind:this={sheet}>
-      {#each pairs as i}<div class="pair"><span class="muted small">{i / 2 + 1}</span>{#each [i, i + 1] as k}{#if g.moves[k]}<button class="mv" class:me={(k % 2 ? 'b' : 'w') === color} aria-current={g.at === k + 1 ? 'step' : undefined} onclick={() => (g.back = k + 1 === g.moves.length ? null : k + 1)}>{fmtSan(g.moves[k].san, prefs.v.notation)}</button>{/if}{/each}</div>{/each}
-      {#if !g.moves.length}<p class="muted">The moves appear here.</p>{/if}
-    </div>
-    {#if g.back != null}<div class="sec-foot acts" in:rise={{ y: 6, ms: 240 }}><button onclick={() => (g.back = null)}>Back to the game</button></div>{/if}
-  </section>
+        <button class="quiet" onclick={() => g.takeBack()} disabled={!g.canTakeBack}><Icon name="retry" size={16} /> Take back</button>
+        <button class="quiet" onclick={() => (g.moves.length < 2 ? g.abort() : (sure = 'abort'))}><Icon name="close" size={15} /> Abort</button>
+        <button class="quiet" onclick={() => (sure = 'resign')} disabled={g.moves.length < 2}><Icon name="flag" size={16} /> Resign</button></div>
+    {/if}
+    {#if !g.end}<label class="askme small"><input type="checkbox" checked={prefs.v.ratePlay} onchange={(e) => { setUi({ ratePlay: e.currentTarget.checked }); g.watch() }} /> Rate the moves as we play</label>{/if}
+  </div></section>
 {/if}
 </div>
 
 <style>
-  .go { margin-top: var(--s-2); }
-  .bots { display: flex; flex-direction: column; gap: 2px; margin: 0 -0.75rem; max-width: 46rem; }
-  .cap2 { padding-top: 5px; max-width: 44.5rem; margin-bottom: calc(-1 * var(--s-2)); }
+  .set { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-3) var(--s-4); align-items: center; } .set > span { align-self: start; line-height: 2.25rem; } .tcs { min-width: 0; }
+  .pick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; } .pick button { padding: 0; font-weight: 550; } .pick button[aria-pressed='true'], .pick button[aria-pressed='true']:hover { background: var(--text); color: var(--surface); }
+  .own { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); padding-top: var(--s-2); } .own label { display: flex; align-items: center; gap: var(--s-2); color: var(--muted); } .own input { width: 4.5rem; }
+  .bots { display: flex; flex-direction: column; gap: 2px; margin: 0 -0.75rem; }
+  .first { padding-top: var(--in); gap: var(--s-5, 1.5rem); } .one { display: flex; align-items: center; gap: var(--s-4); min-width: 0; } .one .nm { gap: 0.6rem; } .one h1.nm { font-size: var(--fs-2xl, 1.625rem); } .one .nm .muted { font-weight: 400; }
+  .past { display: flex; flex-direction: column; gap: var(--s-4); padding-top: var(--s-6); }
+  @media (max-width: 820px), (max-aspect-ratio: 1/1) { .moves { max-height: 24rem; } }
+  @container side (max-width: 739px) { .two { grid-auto-rows: auto; height: auto; } .bots { max-width: none; } }
   .bot { display: flex; align-items: center; border-radius: var(--r-lg); padding-right: var(--s-2); transition: background-color var(--t-out) var(--soft); }
   .bot:hover { background: var(--tint); transition-duration: var(--t-in); } .bot.on { background: var(--mark-soft); }
   .who { flex: 1; min-width: 0; justify-content: flex-start; gap: var(--s-4); padding: 0.6rem 0.75rem; background: none !important; text-align: left; font-weight: 400; }
   .tx { min-width: 0; display: flex; flex-direction: column; gap: 3px; } .nm { display: flex; gap: 0.45rem; align-items: center; font-size: var(--fs-lg); min-width: 0; } .nm b { font-weight: 640; }
-  .vs { display: flex; align-items: center; gap: var(--s-4); min-height: 3.5rem; } .vs > div { min-width: 0; }
-  .moves { flex: 1; min-height: 0; overflow: auto; padding: var(--in); max-width: 32rem; }
-  .pair { display: grid; grid-template-columns: 2.2rem 1fr 1fr; align-items: center; gap: 2px; }
-  .mv { justify-content: flex-start; background: none; min-height: 1.75rem; padding: 0 0.6rem; border-radius: 7px; font-weight: 450; color: var(--muted); }
-  .mv.me { color: var(--text); font-weight: 550; } .mv:hover:not(:disabled) { background: var(--tint-2); }
-  .mv[aria-current], .mv[aria-current]:hover:not(:disabled) { background: var(--mark); color: var(--mark-ink); }
+  /* the corner belongs to the board's own buttons */
+  .say { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-right: 4.5rem; } .say h1 { font-size: var(--fs-xl); }
+  .ctl { display: flex; flex-direction: column; gap: var(--s-2); } .ctl > .btn, .ctl > .big { width: 100%; }
+  .keys { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; } .keys button { padding-inline: 0; min-width: 0; }
+  .sure { display: flex; align-items: center; gap: var(--s-2); min-height: 2.25rem; } .ctl .askme { align-self: center; padding-top: var(--s-1); }
+  .moves { flex: 1; min-height: 0; overflow: auto; padding: var(--in); }
+  .pair { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr) minmax(0, 1fr) auto; align-items: center; gap: 2px; }
 </style>

@@ -1,34 +1,40 @@
 <script lang="ts">
   import { Dialog } from 'bits-ui'
   import { own } from '../art.svelte'
-  import { bots, botPlayer, card, dropFace, keyOf, photoOf, putFace, setTitle, titleOf, titles, type Bot } from '../people.svelte'
-  import { saveSetting } from '../stores.svelte'
+  import { bots, botPlayer, card, dropFace, keyOf, photoOf, putFace, setTitle, siteCountry, titleOf, titles, type Bot } from '../people.svelte'
+  import { saveSetting, saveSettings, settings } from '../stores.svelte'
   import Face from '../ui/Face.svelte'
+  import Land from '../ui/Land.svelte'
   import Title, { TITLES } from '../ui/Title.svelte'
 
   /** Who someone is, in a window of its own: a bot (new or known), the player, or an opponent. A bot has a name and a
    *  strength to set; of a person only the title and the picture are the player's to choose. */
   const what = $derived(card.v)
-  let bot = $state<Bot | null>(null), title = $state(''), err = $state(''), sure = $state(false)
+  let bot = $state<Bot | null>(null), title = $state(''), name = $state(''), motto = $state(''), land = $state(''), err = $state(''), sure = $state(false)
   let file: HTMLInputElement | undefined = $state()
   $effect.pre(() => {
     const w = what
     if (!w) return
     err = ''; sure = false
     bot = w.bot ? { ...w.bot } : null
+    name = settings.v.player_name ?? ''; motto = settings.v.motto ?? ''; land = settings.v.country ?? ''
     title = w.bot ? w.bot.title : titles()[keyOf(w.player!)] ?? ''
   })
   const who = $derived(bot ? bot.id : what?.player ? keyOf(what.player) : '')
   const shown = $derived(bot ? botPlayer(bot, 'b') : what?.player)
   const given = $derived(shown && !bot ? titleOf({ ...shown, title: undefined }, true) : '')
-  const MIN = 200, MAX = 2800
-  const says = $derived(!bot ? '' : bot.elo < 500 ? 'Leaves pieces standing.' : bot.elo < 850 ? 'Errs as often as people around 650.' : bot.elo < 1400 ? 'Sees most simple threats.' : bot.elo < 2000 ? 'Rarely lets anything go.' : 'Hardly ever errs.')
+  const MIN = 200, MAX = 3600
+  const says = $derived(!bot ? '' : bot.elo < 500 ? 'Leaves pieces standing.' : bot.elo < 850 ? 'Errs as often as people around 650.' : bot.elo < 1400 ? 'Sees most simple threats.' : bot.elo < 2000 ? 'Rarely lets anything go.' : bot.elo <= 2800 ? 'Hardly ever errs.' : bot.elo < 3300 ? 'Stockfish. Stronger than any person.' : 'Stockfish, and it takes its time.')
   function close(id?: string) { const w = card.v; card.v = null; if (id) w?.done?.(id) }
   /** closed without saving: a photo already given to a bot that was never added goes too */
   function cancel() { const w = card.v; close(); if (w?.fresh && w.bot && own.v.faces[w.bot.id]) dropFace(w.bot.id).catch(() => {}) }
   const run = async (f: () => Promise<unknown>) => { err = ''; try { await f(); return true } catch (e: any) { err = e.message; return false } }
   async function save() {
-    if (!bot) { if (await run(() => setTitle(who, title.trim()))) close(); return }
+    if (!bot) {
+      const me = what?.player?.me
+      if (await run(async () => { if (me) await saveSettings({ player_name: name.trim(), motto: motto.trim(), country: land }); await setTitle(who, title.trim()) })) close()
+      return
+    }
     const v = { ...bot, name: bot.name.trim(), title: title.trim(), about: bot.about.trim() }
     if (await run(() => saveSetting('bots', what!.fresh ? [...bots(), v] : bots().map(x => (x.id === v.id ? v : x))))) close(v.id)
   }
@@ -43,7 +49,7 @@
     if (f) run(() => putFace(who, f))
   }
   // the page behind has keys of its own; none of them is meant while this is open
-  function keys(e: KeyboardEvent) { if (e.key === 'Tab') return; e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); cancel() } }
+  function keys(e: KeyboardEvent) { if (e.key === 'Tab' || (e.key === 'Escape' && document.querySelector('.menu'))) return; e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); cancel() } }
 </script>
 
 <Dialog.Root bind:open={() => !!what, (v) => { if (!v) cancel() }}>
@@ -56,16 +62,20 @@
           <div class="pic"><Face player={shown} size={6} />
             <input type="file" accept="image/*" bind:this={file} onchange={photo} hidden />
             <button type="button" class="small" onclick={() => file?.click()}>{photoOf(shown) ? 'Change photo' : 'Add a photo'}</button>
+            {#if bot && !photoOf(shown)}<button type="button" class="small quiet" onclick={() => (bot!.face = Math.random().toString(36).slice(2, 10))}>Another face</button>{/if}
             {#if own.v.faces[who]}<button type="button" class="small quiet" onclick={() => run(() => dropFace(who))}>Remove</button>{/if}</div>
           <div class="fields">
-            {#if bot}<label><span class="small muted">Name</span><input name="name" bind:value={bot.name} maxlength="30" required spellcheck="false" autocomplete="off" /></label>{/if}
+            {#if bot}<label><span class="small muted">Name</span><input name="name" bind:value={bot.name} maxlength="30" required spellcheck="false" autocomplete="off" /></label>
+            {:else if what.player!.me}<label><span class="small muted">Name</span><input name="name" bind:value={name} maxlength="32" placeholder={settings.v.main_account || 'You'} spellcheck="false" autocomplete="off" /></label>{/if}
             <div class="f"><label><span class="small muted">Title</span><input name="title" bind:value={title} maxlength="8" placeholder={given || 'None'} spellcheck="false" autocomplete="off" /></label>
               <div class="quick" role="group" aria-label="Titles">{#each TITLES as t}<button type="button" aria-pressed={title.trim().toUpperCase() === t} aria-label={t} onclick={() => (title = title.trim().toUpperCase() === t ? '' : t)}><Title title={t} /></button>{/each}</div></div>
             {#if bot}
               <label><span class="small muted">About</span><input bind:value={bot.about} maxlength="120" placeholder="A line about them" autocomplete="off" /></label>
               <label><span class="row small"><span class="muted">Strength</span><b>{bot.elo}</b><span class="muted">{says}</span></span>
                 <input type="range" min={MIN} max={MAX} step="50" bind:value={bot.elo} style:--fill="{((bot.elo - MIN) / (MAX - MIN)) * 100}%" /></label>
-            {:else}<p class="small muted">Only you see this.{#if given}{' '}Left empty, it is {given} as on chess.com.{/if}</p>{/if}
+            {:else}{#if what.player!.me}<div class="f"><span class="small muted">Flag</span><Land align="start" value={land} site={siteCountry(what.player!)} onchange={(v) => (land = v)} /></div>
+              <label><span class="small muted">About you</span><input bind:value={motto} maxlength="120" placeholder="A line for your profile" autocomplete="off" /></label>{/if}
+              <p class="small muted">Only you see this.{#if given}{' '}Left empty, it is {given} as on chess.com.{/if}</p>{/if}
             {#if err}<p class="err small" role="alert">{err}</p>{/if}
           </div>
           <div class="acts foot">

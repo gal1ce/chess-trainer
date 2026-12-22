@@ -8,7 +8,7 @@
   import Seg from '../ui/Seg.svelte'
   import { route, setQuery } from '../router.svelte'
   import { dur, rise } from '../motion.svelte'
-  import { aggregate, fmt1, fmtPct, history, mainAccount, openingParts, shapes, timeClasses, type Agg, type Game } from '../history.svelte'
+  import { aggregate, fmt1, fmtPct, history, mainAccount, openingParts, shapes, ofSpeed, speedOptions, type Agg, type Game } from '../history.svelte'
   import { timeAgo } from '../format'
   import { START } from '../stage.svelte'
 
@@ -23,8 +23,8 @@
   const acc = $derived(account || mainAccount(history.games))
   const accounts = $derived([...new Set(history.games.map(g => g.account))])
   const ofAcc = $derived(history.games.filter(g => g.account === acc))
-  const classes = $derived(timeClasses(ofAcc))
-  const side = $derived(ofAcc.filter(g => (!tc || g.time_class === tc) && g.my_color === color))
+  const speeds = $derived(speedOptions(ofAcc))
+  const side = $derived(ofAcc.filter(g => ofSpeed(g, tc) && g.my_color === color))
   const base = $derived(aggregate(side))
 
   /** The position these games are known by: follow the most played move for as long as a good share of them goes along. */
@@ -78,7 +78,7 @@
       <div class="row"><h1>Openings</h1><span class="spacer"></span><Pick small label="Order" options={SORTS} value={sort} onchange={(v) => (sort = v || 'n')} /></div>
       <div class="filters">
         <Seg small label="Your colour" options={[{ v: 'w', l: 'As White' }, { v: 'b', l: 'As Black' }]} value={color} onchange={(v) => { color = v; picked = null; line = null }} />
-        <Pick small label="Time class" options={[{ value: '', label: 'Any speed' }, ...classes.map(c => ({ value: c, label: c[0].toUpperCase() + c.slice(1) }))]} value={tc} onchange={(v) => (tc = v)} />
+        <Pick small label="Time control" options={speeds} value={tc} onchange={(v) => (tc = v)} />
         {#if accounts.length > 1}<Pick small label="Account" options={accounts.map(a => ({ value: a, label: a }))} value={acc} onchange={(v) => (account = v)} />{/if}
       </div>
     </div>

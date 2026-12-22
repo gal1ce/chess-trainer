@@ -155,15 +155,29 @@ The root is 16px, 18.5px from 3000px wide, times the text size chosen in Setting
   chosen one carries a small yellow tick, not a tinted box.
 - Upright windows and phones: board on top, sections below, tabs at the bottom. Games, Openings and Settings start with their
   list there and leave the board out.
-- Focus mode (`t`, or the button above the board) is a layout of the app, never the browser's full screen. Rail, names and margins
+- Focus mode (`t`, or the button above the board) is a layout of the app, never the browser's full screen. Rail and margins
   go; the board becomes the largest square beside the panel. The way out has a line of its own above the panel; Escape works too,
   after it has closed whatever was open.
+- In focus mode without room for the seats the names, captured pieces and clocks stand beside the board (opponent at the top of the page, the player at its foot), so the
+  board keeps the full height; on phones they stay above and below it.
+- Clocks (`board/Clock.svelte`) close both name lines: the side to move has the inverted tone, little time left is red, tenths under 20 s. Digits have
+  places of one width; the typeface's own tabular figures are not used, they look like a typewriter's. `showClock` switches them off.
+- **Seats** (`board/Seat.svelte`, class `arena`): where the panel beside a full-height board is wide enough, the two players sit in it: opponent at its top,
+  the player at its foot, each with picture, name, rating, captured pieces and clock, the page between them. Always on Play, and in focus mode on every page
+  with two players. A column of their own beside the board was tried twice (loose, and as two tall cards) and dropped: two players do not fill it, so it is
+  mostly a hole. Without the room, the strips stay above and below the board.
+- During a game against a bot: whose move it is, the opening, the moves, one row to step through them, Take back / Abort / Resign. Chances, the count of signs
+  and earlier games come after the end only. Abort ends a game without a result and keeps nothing; Abort and Resign ask once more in place.
+- A list of moves is made of `ui/MoveCell.svelte` (sign before the move, move in its colour, only where there is something to say) and
+  `ui/MoveTimes.svelte` (time as bars). The result closes the list as a quiet row, never a pill.
+- The overview of a review is a report (`review/Report.svelte`): both players, the winner's picture with a green edge (the one outline on a picture,
+  asked for), accuracy on tiles in the colour of the pieces, a row for each sign, "Played like", the parts of the game, time used.
 
 The player may set the order (Settings, Layout): menu, board, win bar and the two columns of a page each change sides
 (`menuAt`, `boardAt`, `barAt`, `colsAt`; classes on `.shell`). It is CSS order only, so no page knows about it. A new page
 must not assume that the board is on its left. Upright windows only follow the win bar.
 
-Every player has a face (`ui/Face.svelte`): their own file, else the chess.com picture, else a piece on a square, always the
+Every player has a face (`ui/Face.svelte`): their own file, else the chess.com picture, else a drawn face for a bot (`ui/faces.ts`, DiceBear Lorelei, CC0) and a plain outline for a person. The face is always the
 same one for a name. Beside the board stand picture, title, name, rating and flag, with the captured pieces under them; the name stands in the
 middle until something is captured. A title is a small filled badge (`ui/Title.svelte`): one colour per rank, grey for anything made up.
 Who someone is gets changed in a window (`play/PlayerCard.svelte`), opened from the name beside the board or a bot's pencil;
@@ -223,7 +237,15 @@ On the board:
   changes the task. While an older position is on the board nothing can be played and no hint is drawn.
 - A square a piece can go to has a dot a third of the square wide; a piece it can take has a ring 9% of the square wide that touches
   the square's edges, black at 10% (measured from chess.com).
-- What the board shows can be switched off piece by piece in Settings (last move, dots, mouse frame, check, both kinds of arrow, win
+- A rated move colours its own two squares and carries a sign on the corner of the second (`ui/Mark.svelte`, colours `q-…` in `app.css`): !! ! ★ ✓
+  book ?! ? ??. A disc without a ring, inside the board on its edges. Only the last move has one. While the review asks for a better move there is none: the
+  sign on the opponent's move would give away that there is something to take. Not rated yet, or the only legal move: the plain yellow.
+- A sign arrives as the piece lands (`board/Sign.svelte`): it pops up in 260 ms, ? and ?? also shake their head once, and it fades in 110 ms when the
+  position changes. A **brilliant** move takes over its square for 1.3 s: the colour pours out from under the piece, `!!` is stamped on it one after the
+  other, a light passes over, the name stands on the corner; then the name closes into the sign, `!!` flies into it and a few small stars come off.
+  A **great** move only has the name that closes. Both have their own sound. Only for a move just made (forwards), not for a position that was opened
+  or stepped back to; stepping on ends picture and sound. All of it follows the animation setting, and with Off only the sign and the sound remain.
+- What the board shows can be switched off piece by piece in Settings (last move, its rating, dots, mouse frame, check, both kinds of arrow, win
   chance, captured pieces). Nothing asked for may vanish with it: without arrows an answer marks its two squares.
 - While a menu is open every key belongs to the menu.
 
@@ -234,6 +256,7 @@ system's reduced-motion setting cuts everything to 1 ms.
 
 - **Shape**: a game as a small curve of win chance, green above the middle, red below. The same drawing appears in every
   list, large for the selected game, and readable move by move in the review.
+- **Taken** (captured pieces): filled one-colour shapes cut from the player's own set. Drawn pieces with their lines are a tangle at this size.
 - **WinBar**, **Strip** (player, rating, captured pieces), **HeatMap** (seconds per square), all around the shared board.
 - **Trail**: the finished positions of a session, each with its outcome. What is still to come is only counted.
 - **Pieces**: Anvil (default, made here by `tools/anvil.py`), open sets, or the player's own twelve files.
@@ -247,6 +270,13 @@ system's reduced-motion setting cuts everything to 1 ms.
 - **Openings** are recognised by position: the most played moves, followed for as long as 35% of the games go along.
 - Libraries: chessground (board), bits-ui (menus, dialog, tooltip), motion (springs), d3-shape and d3-scale (curves),
   Phosphor (icons, copied into `Icon.svelte`).
+
+**The player's picture** opens the profile from the top of the rail, without a word, apart from the pages. On it the yellow mark is a short line at its side:
+a photo inside the yellow square looks pasted in. On a phone it stands in the row before Settings, with its word, the line above it.
+
+**Profile.** Who the player is and what they have done; how the play develops stays on Progress, which the rating cells open. The board shows the best move at hand with its
+sign. Ratings stand in one line, told apart by hairlines. An award is a piece on a square of the player's own board: a pawn for the first step, a king for the last, faint
+when nothing is reached yet. Countries never beaten are faint. Confetti belongs to a won game against a bot and to nothing else.
 
 ## Do's and Don'ts
 

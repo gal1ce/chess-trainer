@@ -2,7 +2,7 @@
   import { onMount, untrack } from 'svelte'
   import { Tooltip } from 'bits-ui'
   import { go, route } from './lib/router.svelte'
-  import { loadSettings, settings, setFocus, ui } from './lib/stores.svelte'
+  import { loadSettings, settings, setFocus, turn, ui } from './lib/stores.svelte'
   import { loadLabelLevels } from './lib/labels.svelte'
   import { gamesStamp, lastSync, pollStatus, status, syncing, syncNow } from './lib/status.svelte'
   import { history, loadHistory } from './lib/history.svelte'
@@ -20,6 +20,8 @@
   import Notice from './lib/ui/Notice.svelte'
   import Board from './lib/board/Board.svelte'
   import HeatMap from './lib/board/HeatMap.svelte'
+  import Clock from './lib/board/Clock.svelte'
+  import Seat from './lib/board/Seat.svelte'
   import Strip from './lib/board/Strip.svelte'
   import WinBar from './lib/board/WinBar.svelte'
   import Play from './lib/pages/Play.svelte'
@@ -30,6 +32,9 @@
   import Review from './lib/pages/Review.svelte'
   import Settings from './lib/pages/Settings.svelte'
   import Setup from './lib/pages/Setup.svelte'
+  import Profile from './lib/pages/Profile.svelte'
+  import Face from './lib/ui/Face.svelte'
+  import { lookUp, mePlayer, photoOf } from './lib/people.svelte'
   import Squares from './lib/pages/Squares.svelte'
 
   type Item = { path: string; label: string; icon: IconName }
@@ -42,7 +47,10 @@
     { path: '/coords', label: 'Squares', icon: 'squares' },
   ]
   const SETTINGS: Item = { path: '/settings', label: 'Settings', icon: 'settings' }
-  const ALL = [...NAV, SETTINGS]
+  const PROFILE: Item = { path: '/profile', label: 'Profile', icon: 'person' }
+  const ALL = [...NAV, PROFILE, SETTINGS]
+  const myself = $derived(mePlayer('w'))
+  $effect(() => { if (myself.site) lookUp(myself.site) })
 
   // coming back to the app (after playing on chess.com) pulls new games right away
   onMount(() => {
@@ -99,7 +107,7 @@
   // Progress is about all the games at once, so it has no position to show
   const wide = $derived(section === '/progress')
   // on a phone these pages start with their list, not with the board
-  const listFirst = $derived(['/games', '/openings', '/settings'].includes(section))
+  const listFirst = $derived(['/games', '/openings', '/profile', '/settings'].includes(section))
 
   const left = $derived.by(() => {
     const g = status.v?.games ?? {}
@@ -110,7 +118,7 @@
   // the yellow square goes to the page you are on, the way a move is marked on the board
   let rail: HTMLElement | undefined = $state()
   let mark: HTMLElement | undefined = $state()
-  const place = (instant = false) => mark && glideTo(mark, rail?.querySelector<HTMLElement>('.to[aria-current]'), instant)
+  const place = (instant = false) => mark && glideTo(mark, rail?.querySelector<HTMLElement>('.to[aria-current], .me[aria-current] i'), instant)
   $effect(() => { section; if (rail) place() })
   $effect(() => {
     if (!rail) return
@@ -120,28 +128,53 @@
   })
   // The page you leave fades at once; the one you open arrives in parts, from the side it has in the rail: from below when
   // you go down the list, from above when you go up. Plain CSS on opacity and position, so a busy page cannot make it stutter.
-  const order = (p: string) => (p.startsWith('/game/') ? 2.5 : ALL.findIndex(n => n.path === p))
+  const order = (p: string) => (p.startsWith('/game/') ? 2.5 : p === PROFILE.path ? -1 : ALL.findIndex(n => n.path === p))
   let dir = $state(1), at = untrack(() => page)
   $effect.pre(() => { if (page !== at) { dir = order(page) < order(at) ? -1 : 1; at = page } })
   // turned by hand: the same position from the other side, with the names and the win bar following. It holds for the page
   // or the practice position at hand; the next one starts from the player's own side again
   const subject = $derived(page + (section === '/' ? `/${session.it?.id ?? ''}` : ''))
   $effect.pre(() => { subject; stage.turned = false })
-  const turned = $derived(stage.turned && !stage.p.fixed)
+  const turned = $derived(!stage.p.fixed && stage.turned !== (prefs.v.whiteBottom && stage.p.orientation === 'b'))
   const p = $derived.by(() => {
     const q = stage.p
     if (!turned) return q
     return { ...q, orientation: (q.orientation ?? 'w') === 'w' ? 'b' as const : 'w' as const, top: q.bottom, bottom: q.top,
       bar: q.bar ? { now: q.bar.now == null ? null : 100 - q.bar.now } : q.bar }
   })
+  // Where the panel beside a full-height board is wide enough, the two players sit in it, each at their own end, and the board has
+  // the whole height: always while playing, and in focus mode on every page that has two players
+  let vw = $state(innerWidth), vh = $state(innerHeight)
+  const roomy = $derived.by(() => {
+    if (wide || setup || !p.top || !p.bottom || vw <= 820) return false
+    return ui.theatre ? vw - vh >= 400 : section === '/play' && vw - vh >= 480
+  })
+  // going to another page moves the board to its new place; a new window size, the first page and focus mode (which brings its own
+  // movement) take effect at once
+  const came = untrack(() => section)
+  let arena = $state(false), had = '', moved = false
+  $effect.pre(() => {
+    const on = roomy, now = `${vw} ${vh} ${ui.theatre}`, first = section
+    untrack(() => {
+      if (first !== came) moved = true
+      const still = had === now; had = now
+      if (on === arena) return
+      if (still && moved) turn(() => (arena = roomy)); else arena = on
+    })
+  })
 </script>
 
-<svelte:window onkeydown={onkey} />
+<svelte:window onkeydown={onkey} bind:innerWidth={vw} bind:innerHeight={vh} />
 <svelte:head><title>{session.phase === 'run' ? `${session.done} of ${session.slots.length} · Chess Trainer` : 'Chess Trainer'}</title></svelte:head>
 
 {#snippet flipper()}
   {#if !p.fixed && !wide}<Tip text="Flip the board" keys="F">{#snippet children(props)}
     <button {...props} class="quiet small icon" onclick={() => stage.flip()} aria-pressed={turned} aria-label="Flip the board"><Icon name="flip" size={18} /></button>{/snippet}</Tip>{/if}
+{/snippet}
+
+{#snippet tools()}
+  {@render flipper()}<Tip text={ui.theatre ? 'Leave focus mode' : 'Focus mode'} keys={ui.theatre ? 'Esc' : 'T'}>{#snippet children(props)}
+    <button {...props} class="quiet small icon" onclick={() => setFocus(!ui.theatre)} aria-label={ui.theatre ? 'Leave focus mode' : 'Focus mode'}><Icon name={ui.theatre ? 'close' : 'focus'} size={18} /></button>{/snippet}</Tip>
 {/snippet}
 
 {#snippet dest(n: Item, i: number)}
@@ -153,9 +186,12 @@
 {/snippet}
 
 <Tooltip.Provider delayDuration={450} skipDelayDuration={250}>
-  <div class="shell" class:focus={ui.theatre} class:setup class:wide class:listFirst class:menu-r={prefs.v.menuAt === 'r'} class:board-r={prefs.v.boardAt === 'r'} class:bar-r={prefs.v.barAt === 'r'} class:cols-r={prefs.v.colsAt === 'r'}>
+  <div class="shell" class:focus={ui.theatre} class:arena class:playing={arena && section === '/play'} class:setup class:wide class:listFirst class:menu-r={prefs.v.menuAt === 'r'} class:board-r={prefs.v.boardAt === 'r'} class:bar-r={prefs.v.barAt === 'r'} class:cols-r={prefs.v.colsAt === 'r'}>
     <nav class="rail" aria-label="Main" bind:this={rail} inert={ui.theatre || setup}>
       <span class="mark" bind:this={mark} aria-hidden="true"></span>
+      <!-- who is playing, not one more page: a picture among the icons and inside the yellow square looks out of place -->
+      <Tip text="Your profile" keys={String(NAV.length + 1)} side={prefs.v.menuAt === 'r' ? 'left' : 'right'}>{#snippet children(props)}
+        <a {...props} class="me" href="#{PROFILE.path}" aria-label="Your profile" aria-current={isOn(PROFILE.path) ? 'page' : undefined} aria-keyshortcuts={String(NAV.length + 1)}><i></i><Face player={myself} size={2.5} /><span>{PROFILE.label}</span></a>{/snippet}</Tip>
       {#each NAV as n, i}{@render dest(n, i)}{/each}
       <div class="spacer"></div>
       <Tip text="Jump to a game or page" keys="Ctrl K" side={prefs.v.menuAt === 'r' ? 'left' : 'right'}>{#snippet children(props)}
@@ -166,7 +202,7 @@
         <button {...props} class="quiet icon tool" onclick={() => setUi({ sound: !prefs.v.sound })} aria-label={prefs.v.sound ? 'Turn sound off' : 'Turn sound on'}><Icon name={prefs.v.sound ? 'sound' : 'mute'} /></button>{/snippet}</Tip>
       <Tip text={prefs.v.mode === 'dark' ? 'Light mode' : 'Dark mode'} side={prefs.v.menuAt === 'r' ? 'left' : 'right'}>{#snippet children(props)}
         <button {...props} class="quiet icon tool" onclick={() => setUi({ mode: prefs.v.mode === 'dark' ? 'light' : 'dark' })} aria-label={prefs.v.mode === 'dark' ? 'Light mode' : 'Dark mode'}><Icon name={prefs.v.mode === 'dark' ? 'sun' : 'moon'} /></button>{/snippet}</Tip>
-      {@render dest(SETTINGS, NAV.length)}
+      {@render dest(SETTINGS, NAV.length + 1)}
     </nav>
 
     {#if settings.loaded}
@@ -178,6 +214,7 @@
           {@render flipper()}
           {#if !setup}<Tip text="Focus mode" keys="T">{#snippet children(props)}
             <button {...props} class="quiet small icon" onclick={() => setFocus(true)} aria-label="Focus mode"><Icon name="focus" size={18} /></button>{/snippet}</Tip>{/if}
+          {#if p.clocks && prefs.v.showClock}<Clock clocks={p.clocks} color={p.orientation === 'b' ? 'w' : 'b'} />{/if}
         </div>
         <div class="mid">
           <div class="gut">{#if p.bar && prefs.v.showBar}<div class="gutin" in:rise={{ y: 0, ms: 300 }}><WinBar bar={p.bar} color={p.orientation ?? 'w'} /></div>{/if}</div>
@@ -186,11 +223,12 @@
             {#if p.heat}<HeatMap heat={p.heat} orientation={p.orientation ?? 'w'} />{/if}
           </div>
         </div>
-        <div class="strip">{#if p.bottom}<Strip player={p.bottom} fen={p.fen} tray={p.tray !== false && prefs.v.showTaken} />{/if}</div>
+        <div class="strip">{#if p.bottom}<Strip player={p.bottom} fen={p.fen} tray={p.tray !== false && prefs.v.showTaken} />{/if}{#if p.clocks && prefs.v.showClock}<span class="spacer"></span><Clock clocks={p.clocks} color={p.orientation ?? 'w'} />{/if}</div>
       </section>
 
       <main>
-        {#if ui.theatre}<div class="leave">{@render flipper()}<button class="small quiet" onclick={() => setFocus(false)}><Icon name="close" size={13} /> Leave focus mode <kbd>Esc</kbd></button></div>{/if}
+        {#if arena}<Seat {p} at="top" tools={section === '/play' ? undefined : tools} />{#if section === '/play'}<div class="corner">{@render tools()}</div>{/if}
+        {:else if ui.theatre}<div class="leave">{#if p.top && !wide}<div class="side"><Strip player={p.top} fen={p.fen} tray={p.tray !== false && prefs.v.showTaken} /></div>{/if}<span class="spacer"></span>{@render flipper()}<button class="small quiet" onclick={() => setFocus(false)}><Icon name="close" size={13} /> <span>Leave<span class="long">{' '}focus mode</span></span> <kbd>Esc</kbd></button>{#if p.clocks && prefs.v.showClock && !wide}<div class="side"><Clock clocks={p.clocks} color={p.orientation === 'b' ? 'w' : 'b'} /></div>{/if}</div>{/if}
         {#key page}
           <div class="view" style:--dir={dir} out:leave={{ ms: 90 }}>
             {#if section === '/setup'}<Setup />
@@ -201,10 +239,13 @@
             {:else if section === '/openings'}<Openings />
             {:else if section === '/progress'}<Progress />
             {:else if section === '/coords'}<Squares />
+            {:else if section === '/profile'}<Profile />
             {:else if section === '/settings'}<Settings />
             {:else}<div class="sec"><div class="sec-head"><h1>No such page</h1><p class="muted">Nothing lives at {route.path}. <a href="#/">Go to Practice</a>.</p></div></div>{/if}
           </div>
         {/key}
+        {#if arena}<Seat {p} at="bottom" />{/if}
+        {#if ui.theatre && !arena && !wide && p.bottom}<div class="side foot"><Strip player={p.bottom} fen={p.fen} tray={p.tray !== false && prefs.v.showTaken} /><span class="spacer"></span>{#if p.clocks && prefs.v.showClock}<Clock clocks={p.clocks} color={p.orientation ?? 'w'} />{/if}</div>{/if}
       </main>
       </div>
     {/if}
@@ -230,8 +271,17 @@
     --side-w: calc(var(--free-w) - var(--b-max));
     display: grid; grid-template-columns: var(--rail-w) minmax(0, 1fr); height: 100dvh; overflow: hidden;
   }
-  /* focus mode: no rail, no names, no margin round the table; the size setting is for the normal view */
+  /* focus mode: no rail, no margin round the table, and the names stand beside the board instead of above and below it; the size setting is for the normal view */
   .shell.focus { --rail-w: 0px; --pad: 0px; --edge-in: 8px; --strip: 0px; --bs: 1; }
+
+  /* the players sit in the panel, so the board has the whole height. While playing the panel is as high as the board, and the two
+     stand in the middle of the table */
+  .shell.arena { --strip: 0px; --side-min: 21rem; }
+  .arena .strip { display: none; }
+  .shell.playing { --gut: 0px; --gutgap: 0px; }
+  .playing .table { grid-template-columns: auto minmax(0, 36rem); justify-content: center; }
+  .playing main { align-self: center; height: var(--b); margin: 0 var(--edge-in) 0 var(--gap); padding: 0; background: var(--tint); border-radius: var(--r-xl); overflow: hidden; }
+  .corner { grid-area: 2 / 1; z-index: 2; place-self: start end; display: flex; padding: calc(var(--in) - 0.25rem) calc(var(--in) - 0.4rem) 0 0; }
 
   /* ------------------------------------------------ rail */
   .rail { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; gap: var(--s-1); padding: var(--pad) 0; min-width: 0; overflow: hidden; transition: opacity var(--t-out) var(--soft); }
@@ -243,6 +293,10 @@
   .to { position: relative; flex: none; width: 3.875rem; height: 3.375rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: var(--r-lg); color: var(--muted); text-decoration: none; font-size: var(--fs-xs); font-weight: 600; }
   .to:hover { color: var(--text); background: var(--tint-2); }
   .to[aria-current] { color: var(--mark-ink); background: transparent; }
+  /* the yellow mark becomes a short line beside the picture (it goes where the i is) */
+  .me { flex: none; width: 100%; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin-bottom: var(--s-3); color: var(--muted); text-decoration: none; }
+  .me i { justify-self: end; width: 3px; height: 1.375rem; margin-right: 7px; } .me span { display: none; }
+  .me :global(.face) { transition: scale var(--t-out) var(--soft); } .me:hover :global(.face) { scale: 1.06; transition-duration: var(--t-in); } .me:active :global(.face) { scale: 0.97; }
   .run { position: absolute; top: 7px; right: 15px; width: 7px; height: 7px; border-radius: 50%; background: var(--c-blunder); box-shadow: 0 0 0 2px var(--ground); }
   .tool { flex: none; }
   .busy :global(svg) { animation: spin 1.1s linear infinite; }
@@ -264,10 +318,11 @@
     .menu-r { grid-template-columns: minmax(0, 1fr) var(--rail-w); } .menu-r .rail { order: 2; } .menu-r .table { margin: var(--pad) 0 var(--pad) var(--pad); }
     .board-r .table { grid-template-columns: minmax(0, 1fr) auto; }
     .board-r .boardcol { order: 2; padding: var(--edge-in) var(--edge-in) var(--edge-in) 0; }
-    .board-r:not(.wide) main { padding: 0 var(--gap) 0 0; }
+    .board-r:not(.wide):not(.playing) main { padding: 0 var(--gap) 0 0; }
+    .playing.board-r .table { grid-template-columns: minmax(0, 36rem) auto; } .playing.board-r main { margin: 0 var(--gap) 0 var(--edge-in); }
   }
 
-  main { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); min-width: 0; min-height: 0; padding-left: var(--gap); }
+  main { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); min-width: 0; min-height: 0; padding-left: var(--gap); }
   .view { grid-area: 2 / 1; container: side / inline-size; min-width: 0; min-height: 0; height: 100%; overflow: auto; scrollbar-width: none; }
   .view :global(:is(.stack, .two, .three) > .sec), .view :global(.pg > :is(header, .hero)) { animation: arrive var(--t-page) var(--out) backwards; }
   .view :global(:is(.stack, .two) > .sec:nth-child(2)), .view :global(.pg > .hero) { animation-delay: calc(var(--t-page) * 0.13); }
@@ -276,7 +331,9 @@
   .view:global([inert]) :global(*) { animation: none !important; }
   @keyframes -global-arrive { from { opacity: 0; transform: translateY(calc(var(--dir, 1) * 2.25rem)); } 45% { opacity: 1; } }
   /* the way out has a line of its own, so it never lies on what the page puts in that corner */
-  .leave { grid-area: 1 / 1; display: flex; justify-content: flex-end; padding: var(--s-2) var(--s-3) 0; }
+  .leave { grid-area: 1 / 1; display: flex; justify-content: flex-end; align-items: center; gap: var(--s-2); padding: var(--edge-in) var(--in) 0; }
+  @media (max-width: 1700px) and (min-aspect-ratio: 1001/1000) { .long { display: none; } }
+  .side { display: flex; align-items: center; min-width: 0; } .side.foot { grid-area: 3 / 1; padding: 0 var(--in) var(--edge-in); }
 
   /* Progress: the board steps aside and the page takes the whole table */
   .wide .boardcol { position: absolute; left: 0; opacity: 0; translate: -3% 0; pointer-events: none; z-index: -1; }
@@ -289,12 +346,16 @@
       --b: round(down, min(100vw - 2 * var(--edge-in) - var(--gut) - var(--gutgap), var(--tall, 62dvh)), 8px);
       display: block; height: 100dvh; overflow: auto; padding-bottom: var(--tabs); background: var(--surface);
     }
-    .shell.focus { --tabs: 0px; --strip: 0px; --tall: 78dvh; }
+    .shell.focus { --tabs: 0px; --tall: 74dvh; } .focus .strip { display: flex; } .focus .side { display: none; }
     .focus .rail, .setup .rail { display: none; }
     .shell.setup { --tabs: 0px; --tall: 38dvh; } .setup .table { margin: 0; }
     .rail { position: fixed; z-index: 50; inset: auto 0 0 0; height: var(--tabs); flex-direction: row; justify-content: space-around; padding: 0 var(--s-1); background: var(--surface); border-top: var(--hair) solid var(--line); }
     .rail .tool, .rail .spacer { display: none; }
     .to { width: auto; flex: 1; height: 3.125rem; font-size: 0.6875rem; gap: 2px; }
+    .me { order: 1; width: auto; flex: 1; height: 3.125rem; grid-template-columns: 1fr; align-content: center; justify-items: center; gap: 3px; margin: 0; font-size: 0.6875rem; font-weight: 600; }
+    .me i { justify-self: center; width: 1.375rem; height: 3px; margin: 0; } .me span { display: block; } .me[aria-current] { color: var(--text); }
+    .me :global(.face) { width: 1.3125rem !important; height: 1.3125rem !important; }
+    .to[href='#/settings'] { order: 2; }
     .run { right: calc(50% - 18px); }
     .table { display: block; margin: 0; border-radius: 0; box-shadow: none; overflow: visible; min-height: calc(100dvh - var(--tabs)); }
     .boardcol { margin: 0 auto; padding: var(--s-1) 0; width: calc(var(--gut) + var(--gutgap) + var(--b)); }

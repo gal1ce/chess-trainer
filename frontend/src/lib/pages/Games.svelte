@@ -10,7 +10,7 @@
   import Shape from '../ui/Shape.svelte'
   import { go, onControl, route, setQuery } from '../router.svelte'
   import { syncing, syncNow } from '../status.svelte'
-  import { aggregate, blunders, dayName, fmt1, fmtPct, history, loadHistory, mistakes, opp, oppElo, shapes, terminationText, timeClasses, timeControl, type Game } from '../history.svelte'
+  import { aggregate, blunders, dayName, fmt1, fmtPct, history, loadHistory, mistakes, opp, oppElo, shapes, how, ofSpeed, speedOptions, timeControl, type Game } from '../history.svelte'
   import { playerOf } from '../people.svelte'
   import { fmtSan, resultLabel } from '../format'
   import { prefs } from '../theme.svelte'
@@ -25,12 +25,12 @@
   let shown = $state(STEP)
   $effect(() => { setQuery({ q: text.trim(), r: result, c: color, tc, a: account, s: sort === 'when' ? '' : sort, g: selected }) })
 
-  const classes = $derived(timeClasses(history.games))
+  const speeds = $derived(speedOptions(history.games))
   const accounts = $derived([...new Set(history.games.map(g => g.account))])
   const filtered = $derived.by(() => {
     const t = text.trim().toLowerCase()
     return history.games.filter(g =>
-      (!result || g.result === result) && (!color || g.my_color === color) && (!tc || g.time_class === tc) && (!account || g.account === account) &&
+      (!result || g.result === result) && (!color || g.my_color === color) && ofSpeed(g, tc) && (!account || g.account === account) &&
       (!t || opp(g).toLowerCase().includes(t) || (g.opening ?? '').toLowerCase().includes(t) || (g.eco ?? '').toLowerCase() === t))
   })
   const SORTS: { value: string; label: string; f: (g: Game) => number }[] = [
@@ -116,7 +116,9 @@
 {#if sel}
   <OnBoard fen={after ?? shape?.fen ?? 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'} orientation={sel.my_color} sound={false}
            lastMove={after ? [pos.uci.slice(0, 2), pos.uci.slice(2, 4)] : null}
+           rating={after && prefs.v.showRating && pos.loss >= 3 ? pos.cls : null}
            bar={pos && shape && ply != null ? { now: shape.w[ply + 1], was: shape.w[ply] } : { now: null }}
+           clocks={pos?.clocks && after ? { left: (c) => pos?.clocks?.[c] ?? null, turn: pos.color === 'w' ? 'b' : 'w' } : null}
            top={playerOf(sel, sel.my_color === 'w' ? 'b' : 'w')} bottom={playerOf(sel, sel.my_color)} />
 {:else}<OnBoard fen="8/8/8/8/8/8/8/8 w - - 0 1" tray={false} />{/if}
 
@@ -140,7 +142,7 @@
         <span class="search"><Icon name="search" size={17} /><input type="search" bind:value={text} placeholder="Opponent or opening" aria-label="Opponent, opening or ECO code" /></span>
         <Seg small label="Result" options={[{ v: '', l: 'All' }, { v: 'win', l: 'Won' }, { v: 'loss', l: 'Lost' }, { v: 'draw', l: 'Drawn' }]} value={result} onchange={(v) => (result = v)} />
         <Pick small label="Your colour" options={[{ value: '', label: 'Both colours' }, { value: 'w', label: 'As White' }, { value: 'b', label: 'As Black' }]} value={color} onchange={(v) => (color = v)} />
-        <Pick small label="Time class" options={[{ value: '', label: 'Any speed' }, ...classes.map(c => ({ value: c, label: c[0].toUpperCase() + c.slice(1) }))]} value={tc} onchange={(v) => (tc = v)} />
+        <Pick small label="Time control" options={speeds} value={tc} onchange={(v) => (tc = v)} />
         {#if accounts.length > 1}<Pick small label="Account" options={[{ value: '', label: 'All accounts' }, ...accounts.map(a => ({ value: a, label: a }))]} value={account} onchange={(v) => (account = v)} />{/if}
         {#if filtering}<button class="small quiet" onclick={reset}>Clear</button>{/if}
       </div>
@@ -172,7 +174,7 @@
         {@const s = sel.stats}
         <div class="who">
           <h2><span class="res-{sel.result}">{resultLabel(sel.result)}</span> against {opp(sel)}</h2>
-          <p class="muted small clip">{[dayName(sel.end_time), timeControl(sel.time_control), terminationText(sel.termination) && 'by ' + terminationText(sel.termination), sel.bot ? 'against a bot' : sel.rated ? '' : 'unrated'].filter(Boolean).join(', ')}</p>
+          <p class="muted small clip">{[dayName(sel.end_time), timeControl(sel.time_control), how(sel.termination), sel.bot ? 'against a bot' : sel.rated ? '' : 'unrated'].filter(Boolean).join(', ')}</p>
           <p class="worst">{#if !s}<span class="muted">{sel.status === 'error' ? 'Analysis failed for this game.' : 'Waiting for Stockfish. Opening the game puts it first in line.'}</span>
             {:else if s.biggest && s.biggest.loss >= 3 && pos}{#key sel.id}<span in:rise={{ y: 4, ms: 260 }}>On the board: <b>{pos.move_no}{pos.color === 'w' ? '.' : '…'} {fmtSan(pos.san, fig)}</b>, your costliest move, <span class="cls-{pos.cls}">−{Math.round(s.biggest.loss)}%</span>.</span>{/key}
             {:else if s.biggest && s.biggest.loss < 3}<span class="muted">No move here cost you anything.</span>{/if}</p>

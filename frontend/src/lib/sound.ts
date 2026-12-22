@@ -2,7 +2,7 @@ import { prefs } from './theme.svelte'
 
 /** Six packs of the same events, each a material (mixed by tools/sounds.py). A single event can come from another pack or
  *  be silent. Moves and captures have several takes and a hair of random pitch, so a run of moves does not sound like a machine. */
-export type Sfx = 'move' | 'capture' | 'castle' | 'check' | 'promote' | 'correct' | 'wrong' | 'hint' | 'done' | 'tick'
+export type Sfx = 'move' | 'capture' | 'castle' | 'check' | 'promote' | 'correct' | 'wrong' | 'hint' | 'done' | 'tick' | 'brilliant' | 'great' | 'low'
 export const PACKS: { id: string; name: string; about: string }[] = [
   { id: 'wood', name: 'Wood', about: 'Pieces on a wooden board, marimba' },
   { id: 'felt', name: 'Felt', about: 'Soft and low, thumb piano' },
@@ -13,8 +13,8 @@ export const PACKS: { id: string; name: string; about: string }[] = [
 ]
 export const EVENTS: { id: Sfx; name: string }[] = [
   { id: 'move', name: 'Move' }, { id: 'capture', name: 'Capture' }, { id: 'castle', name: 'Castling' }, { id: 'check', name: 'Check' },
-  { id: 'promote', name: 'Promotion' }, { id: 'correct', name: 'Right answer' }, { id: 'wrong', name: 'Wrong answer' },
-  { id: 'hint', name: 'Hint' }, { id: 'tick', name: 'Right square in a drill' }, { id: 'done', name: 'Session finished' },
+  { id: 'promote', name: 'Promotion' }, { id: 'brilliant', name: 'Brilliant move' }, { id: 'great', name: 'Great move' }, { id: 'correct', name: 'Right answer' }, { id: 'wrong', name: 'Wrong answer' },
+  { id: 'low', name: 'Little time left' }, { id: 'hint', name: 'Hint' }, { id: 'tick', name: 'Right square in a drill' }, { id: 'done', name: 'Session finished' },
 ]
 export const NONE = 'none'
 const COUNT: Partial<Record<Sfx, number>> = { move: 4, capture: 3 }
@@ -60,8 +60,9 @@ export function warm() {
 // browsers let sound start with the first click or key: the samples are ready before the first move
 if (typeof window !== 'undefined') for (const e of ['pointerdown', 'keydown']) window.addEventListener(e, () => start(), { once: true, capture: true })
 
-/** after: ms to wait, so the knock comes when a gliding piece lands. from: try a pack without choosing it */
-export async function play(kind: Sfx, after = 0, from?: string) {
+/** after: ms to wait, so the knock comes when a gliding piece lands. from: try a pack without choosing it.
+ *  Gives back a way to let the sound die away early, for the long ones */
+export async function play(kind: Sfx, after = 0, from?: string): Promise<(() => void) | undefined> {
   const pack = from ?? packOf(kind)
   const c = pack === NONE ? null : start()
   if (!c) return
@@ -76,6 +77,8 @@ export async function play(kind: Sfx, after = 0, from?: string) {
   const s = c.createBufferSource()
   s.buffer = b
   if (LOOSE.has(kind)) s.playbackRate.value = 0.97 + Math.random() * 0.06
-  s.connect(master!)
+  const g = c.createGain()
+  s.connect(g).connect(master!)
   s.start(Math.max(c.currentTime, t + after / 1000))
+  return () => { g.gain.setTargetAtTime(0, c.currentTime, 0.05); s.stop(c.currentTime + 0.4) }
 }

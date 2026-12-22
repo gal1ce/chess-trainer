@@ -5,7 +5,9 @@ import type { Player } from './stage.svelte'
 import { currentClass, history, mainAccount, myElo, type Game } from './history.svelte'
 
 /** Everyone who can sit at the board: the player, the bots, and the people met on chess.com. */
-export type Bot = { id: string; name: string; title: string; elo: number; about: string }
+export type Bot = { id: string; name: string; title: string; elo: number; about: string
+  /** what its drawn face is made from; the ones that came with the app have theirs below */
+  face?: string }
 export const bots = (): Bot[] => settings.v.bots ?? []
 
 type Profile = { title: string | null; photo: string | null; country?: string; later?: boolean }
@@ -29,7 +31,14 @@ export function photoOf(p: Player): string | null {
   const who = keyOf(p), mine = !p.anon && own.v.faces?.[who]
   return mine ? `/api/own/face-${who}?v=${mine}` : p.bot ? null : profile(p)?.photo ?? null
 }
-export const countryOf = (p: Player) => (p.anon || p.bot ? undefined : profile(p)?.country)
+/** the one on chess.com */
+export const siteCountry = (p: Player) => profile(p)?.country
+/** the player's own choice of a flag stands before the one from chess.com */
+export function countryOf(p: Player): string | undefined {
+  if (p.anon || p.bot) return
+  const own = p.me && settings.v.country
+  return own === 'none' ? undefined : own || siteCountry(p)
+}
 /** what the player's own choices about someone are kept under. People from a pasted game have names of any kind */
 export function keyOf(p: Player): string {
   if (p.me) return 'me'
@@ -63,12 +72,13 @@ const myRating = $derived.by(() => {
   return gs.find(g => g.time_class === c && g.rated && myElo(g))
 })
 export const mePlayer = (color: 'w' | 'b', name = settings.v.player_name || settings.v.main_account || 'You'): Player => ({ color, name, me: true, rating: myRating && myElo(myRating), site: settings.v.main_account })
-export const botPlayer = (b: Bot, color: 'w' | 'b'): Player => ({ color, name: b.name, title: b.title, rating: b.elo, bot: b.id })
+export const botPlayer = (b: Bot, color: 'w' | 'b'): Player => ({ color, name: b.name, title: b.title, rating: b.elo, bot: b.id, face: b.face || FACES[b.id] })
+const FACES: Record<string, string> = { pip: 'vik33', nora: 'vik3', viktor: 'vik31' }
 type Sides = Pick<Game, 'source' | 'my_color' | 'white' | 'black' | 'white_elo' | 'black_elo'> & { bot?: string | null }
 /** one side of a stored game. Names in a pasted game are not chess.com names, so nobody is looked up for them */
 export function playerOf(g: Sides, color: 'w' | 'b'): Player {
   const name = color === 'w' ? g.white : g.black, me = g.my_color === color
-  return { color, name, rating: color === 'w' ? g.white_elo : g.black_elo, me, bot: me ? undefined : g.bot ?? undefined,
+  return { color, name, rating: color === 'w' ? g.white_elo : g.black_elo, me, bot: me ? undefined : g.bot ?? undefined, face: me || !g.bot ? undefined : bots().find(b => b.id === g.bot)?.face || FACES[g.bot],
     site: g.source === 'chesscom' ? name : me ? settings.v.main_account : undefined }
 }
 

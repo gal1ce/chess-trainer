@@ -1,8 +1,10 @@
 export const CLS_LABEL: Record<string, string> = {
-  best: 'Best', good: 'Good', imprecise: 'Imprecise', inaccuracy: 'Inaccuracy', mistake: 'Mistake', blunder: 'Blunder',
+  brilliant: 'Brilliant', great: 'Great', book: 'Book move', forced: 'Only move',
+  best: 'Best', excellent: 'Excellent', good: 'Good', miss: 'Miss', imprecise: 'Imprecise', inaccuracy: 'Inaccuracy', mistake: 'Mistake', blunder: 'Blunder',
 }
 export const CLS_SYMBOL: Record<string, string> = {
-  best: '★', good: '', imprecise: '?!', inaccuracy: '?!', mistake: '?', blunder: '??',
+  brilliant: '!!', great: '!',
+  best: '★', excellent: '', good: '', miss: '✗', imprecise: '?!', inaccuracy: '?!', mistake: '?', blunder: '??',
 }
 
 export function evalText(cp: number | null | undefined, mate?: number | null): string {

@@ -58,7 +58,7 @@ export type UiPrefs = {
   sound: boolean
   volume: number                                // 0..1
   notation: 'letters' | 'figurines'
-  animation: 'normal' | 'fast' | 'off'
+  animation: 'slow' | 'normal' | 'fast' | 'off'
   lines: boolean                                // the review lists Stockfish's moves for the position on the board
   ask: boolean                                  // the review asks for a better move before showing one
   board: string                                 // one of BOARDS, 'own' (a picture) or 'custom' (two colours)
@@ -69,10 +69,15 @@ export type UiPrefs = {
   pack: string                                  // sound pack, one of PACKS in sound.ts
   sounds: Record<string, string>                // events that take their sound from another pack, or 'none'
   // what the board shows and how pieces are moved
-  showLast: boolean; showDests: boolean; showHover: boolean; showCheck: boolean
-  showArrows: boolean; showDrawn: boolean; showBar: boolean; showTaken: boolean
+  showLast: boolean; showRating: boolean; showDests: boolean; showHover: boolean; showCheck: boolean
+  showArrows: boolean; showDrawn: boolean; showBar: boolean; showTaken: boolean; showClock: boolean
   moveBy: 'both' | 'drag' | 'click'
   premoves: boolean
+  autoQueen: boolean                            // a pawn becomes a queen at once; with Ctrl held the choice opens
+  whiteBottom: boolean                          // the board is seen from White's side whoever the player is
+  listTimes: boolean; listSigns: boolean        // what stands beside a move in the list of a review
+  confetti: boolean                             // a win against a bot
+  ratePlay: boolean                             // moves are rated while a game against a bot goes on
   /** a run on the Squares page; 0 means no limit (bonus: none, within: any time) */
   drill: { secs: number; n: number; bonus: number; within: number }
   /** where things stand: the menu, the board, the win chance beside it, and which column of a page comes first */
@@ -83,8 +88,8 @@ export const MIN_SIZE = 0.6
 export const DEFAULT_UI: UiPrefs = {
   theme: 'mono', mode: 'dark', custom: {}, sound: true, volume: 0.7, notation: 'letters', animation: 'normal', ask: true, lines: false,
   board: 'marble', boardLight: '#ececd7', boardDark: '#4b7399', size: 1, text: 'm',
-  pack: 'wood', sounds: {}, showLast: true, showDests: true, showHover: true, showCheck: true, showArrows: true, showDrawn: true, showBar: true, showTaken: true,
-  moveBy: 'both', premoves: true, drill: { secs: 30, n: 0, bonus: 0, within: 0 },
+  pack: 'wood', sounds: {}, showLast: true, showRating: true, ratePlay: true, showDests: true, showHover: true, showCheck: true, showArrows: true, showDrawn: true, showBar: true, showTaken: true, showClock: true,
+  moveBy: 'both', premoves: true, autoQueen: false, whiteBottom: false, listTimes: true, listSigns: true, confetti: true, drill: { secs: 30, n: 0, bonus: 0, within: 0 },
   menuAt: 'l', boardAt: 'l', barAt: 'l', colsAt: 'l',
 }
 const TEXT = { s: 0.92, m: 1, l: 1.12 }
@@ -172,7 +177,7 @@ export function isCustom() { return !!prefs.v.custom[`${prefs.v.theme}:${prefs.v
 
 /** animation speed multiplier for timed sequences (refutation playback etc.) */
 export function pace(ms: number) {
-  return prefs.v.animation === 'fast' ? ms * 0.6 : prefs.v.animation === 'off' ? ms * 0.5 : ms
+  return prefs.v.animation === 'fast' ? ms * 0.6 : prefs.v.animation === 'slow' ? ms * 1.4 : prefs.v.animation === 'off' ? ms * 0.5 : ms
 }
 
 // apply the cached prefs before the first paint

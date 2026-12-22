@@ -9,7 +9,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
-from . import claude, coords, db, engine, explain, idle, importer, jobs, lichess, own, people, play, player, shapes, srs, tasks, train, worker
+from . import claude, coords, db, engine, explain, idle, importer, jobs, lichess, own, people, play, player, profile, shapes, srs, tasks, train, worker
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
 DIST = db.ROOT / "frontend" / "dist"
@@ -71,12 +71,16 @@ async def put_settings(request: Request):
             raise HTTPException(400, f"unknown setting {k}")
         claude.check_setting(k, v)
         player.check_setting(k, v)
+        profile.check_setting(k, v)
         if k == "bots":
             play.check_bots(v)
         if k == "titles":
             people.check_titles(v)
+    harder = body.get("puzzle_level", db.get_setting("puzzle_level")) != db.get_setting("puzzle_level")
     for k, v in body.items():
         db.set_setting(k, v)
+    if harder:
+        lichess.new_level()
     if "accounts" in body:
         player.accounts_changed()
     if body.get("setup_done") or body.get("claude_on") or "writer" in body:
@@ -154,16 +158,37 @@ def person_photo(name: str):
     return FileResponse(f[0], media_type=f[1], headers={"Cache-Control": "max-age=604800"})
 
 
+@app.get("/api/profile")
+def profile_about():
+    return profile.about()
+
+
+@app.get("/api/profile/countries")
+def profile_countries(find: bool = False):
+    return profile.countries(find)
+
+
+@app.get("/api/profile/site")
+def profile_site():
+    return profile.mine()
+
+
+@app.get("/api/profile/finds")
+def profile_finds(after: float = 0):
+    return profile.finds(after)
+
+
 @app.post("/api/play/move")
 async def play_move(request: Request):
     b = await request.json()
-    return await run_in_threadpool(play.reply, b["moves"], b["elo"])
+    return await run_in_threadpool(play.reply, b["moves"], b["elo"], b.get("think"))
 
 
 @app.post("/api/play/finish")
 async def play_finish(request: Request):
     b = await request.json()
-    return {"id": await run_in_threadpool(play.finish, b["moves"], b["color"], b["bot"], bool(b.get("resigned")))}
+    return {"id": await run_in_threadpool(play.finish, b["moves"], b["color"], b["bot"], bool(b.get("resigned")),
+                                          b.get("tc"), b.get("clocks"), b.get("flag"))}
 
 
 @app.post("/api/look")

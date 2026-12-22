@@ -12,3 +12,5 @@ From the lichess.org repository (public/piece). See https://github.com/lichess-o
 - alpha: Eric Bentzen, free for personal non-commercial use
 - companion: David L. Brown, freeware
 - celtic: Maurizio Monge, MIT
+
+Not pieces: the drawn faces of the bots are Lorelei by Lisa Wischofsky (CC0), made in the browser with DiceBear (MIT).

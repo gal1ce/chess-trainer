@@ -46,8 +46,10 @@ def test_settings(fresh, monkeypatch):
     c = TestClient(app)          # without its start-up: no workers, no network
     r = c.put("/api/settings", json={"player_name": "Ayşe", "titles": {"me": "Usta"}, "accounts": ["Some-One", "other_1"]})
     assert r.status_code == 200 and r.json()["main_account"] == "Some-One" and synced == [["Some-One", "other_1"]]
+    assert c.put("/api/settings", json={"main_account": "other_1", "country": "TR"}).json()["main_account"] == "other_1" and len(synced) == 1
     assert c.put("/api/settings", json={"accounts": ["other_1"]}).json()["main_account"] == "other_1"
-    for bad in ({"accounts": ["a b"]}, {"accounts": "x"}, {"player_name": "x" * 33}, {"player_name": 3}, {"player_name": "a\nb"}, {"setup_done": "yes"}):
+    for bad in ({"accounts": ["a b"]}, {"accounts": "x"}, {"player_name": "x" * 33}, {"player_name": 3}, {"player_name": "a\nb"}, {"setup_done": "yes"},
+                {"main_account": "nobody"}, {"main_account": 3}, {"country": "Turkey"}, {"country": None}):
         assert c.put("/api/settings", json=bad).status_code == 400, bad
     assert db.get_setting("player_name") == "Ayşe"
 

@@ -1,9 +1,10 @@
 import { Chess } from 'chess.js'
 import { api } from '../api'
+import { judge } from '../rating'
 
 /** What if: moves the player tries out from any position of a game, for both sides. They form a tree, one root for each
  *  position of the game that was left; Stockfish looks at every position that is opened. */
-export type Node = { id: number; san: string; from: string; to: string; fen: string; ply: number; up: Node | null; kids: Node[]
+export type Node = { id: number; san: string; from: string; to: string; fen: string; ply: number; up: Node | null; kids: Node[]; took?: boolean
   /** only on a root: the selection in the review to come back to */
   cur?: number }
 export type Look = { wp: number; over: string | null; deep?: boolean; lines: { uci: string; cp: number; mate: number | null; wp: number; san: string[] }[] }
@@ -21,6 +22,7 @@ export class Explore {
   #asking = new Set<string>()
   #deep: string[] = []
   #busy = false
+  #costs = new WeakMap<Node, ReturnType<typeof judge>>()
 
   root(ply: number, fen: string, cur: number): Node {
     let r = this.roots.get(ply)
@@ -34,7 +36,7 @@ export class Explore {
     try { m = c.move(san) } catch { return null }
     const had = up.kids.find(k => k.san === m.san)
     if (had) return had
-    const n: Node = { id: ++ids, san: m.san, from: m.from, to: m.to, fen: c.fen(), ply: up.ply + 1, up, kids: [] }
+    const n: Node = { id: ++ids, san: m.san, from: m.from, to: m.to, fen: c.fen(), ply: up.ply + 1, up, kids: [], took: !!m.captured }
     up.kids.push(n); this.rev++
     return n
   }
@@ -77,13 +79,12 @@ export class Explore {
     this.#busy = false
   }
   /** win% before and after a move, for the side that made it */
-  cost(n: Node): { before: number; after: number; loss: number; cls: string } | null {
+  cost(n: Node): ReturnType<typeof judge> | null {
     const a = n.up && this.seen[n.up.fen], b = this.seen[n.fen]
     if (!a || !b || !(a.deep || a.over) || !(b.deep || b.over)) return null
-    const k = a.lines.findIndex(l => l.san[0] === n.san), after = 100 - b.wp
-    const loss = k === 0 ? 0 : Math.max(0, a.wp - after)
-    const cls = k === 0 ? 'best' : loss <= 3 || (k > 0 && loss <= 5) ? 'good' : loss < 10 ? 'imprecise' : loss < 20 ? 'inaccuracy' : loss < 30 ? 'mistake' : 'blunder'
-    return { before: a.wp, after: a.wp - loss, loss, cls }
+    let r = this.#costs.get(n)
+    if (!r) this.#costs.set(n, (r = judge(n.up!.fen, n.san, a, b, n.up!.took ? n.up!.to : null)))
+    return r
   }
   /** a tree as lines of moves: the first is the main one, each other one comes under the line it leaves */
   lines(ply: number): { depth: number; nodes: Node[] }[] {

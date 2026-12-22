@@ -23,6 +23,9 @@
     { name: 'Games', icon: 'games', run: () => go('/games') },
     { name: 'Openings', icon: 'openings', run: () => go('/openings') },
     { name: 'Progress', icon: 'progress', run: () => go('/progress'), words: 'rating accuracy' },
+    { name: 'Profile', icon: 'person', run: () => go('/profile'), words: 'me photo name rating streak' },
+    { name: 'Awards', icon: 'person', run: () => go('/profile?tab=awards'), words: 'profile achievements medals' },
+    { name: 'Brilliant moves', icon: 'person', run: () => go('/profile?tab=moves'), words: 'profile great best sacrifice' },
     { name: 'Squares', icon: 'squares', run: () => go('/coords'), words: 'coordinates notation' },
     { name: 'Settings', icon: 'settings', run: () => go('/settings'), words: 'board pieces size sound' },
     { name: 'Settings, Layout', icon: 'settings', run: () => go('/settings?part=layout'), words: 'board right left side order swap menu' },
@@ -34,7 +37,7 @@
     { name: 'Get new games', icon: 'sync', run: () => syncNow(), words: 'sync chess.com' },
   ])
   const t = $derived(q.trim().toLowerCase())
-  const acts = $derived(t ? ACTS.filter(a => `${a.name} ${a.words ?? ''}`.toLowerCase().includes(t)) : ACTS.filter(a => !a.name.includes(',')).slice(0, 8))
+  const acts = $derived(t ? ACTS.filter(a => `${a.name} ${a.words ?? ''}`.toLowerCase().includes(t)) : ACTS.filter(a => !a.name.includes(',') && !['Awards', 'Brilliant moves'].includes(a.name)).slice(0, 9))
   const games = $derived((t ? history.games.filter(g => opp(g).toLowerCase().includes(t) || (g.opening ?? '').toLowerCase().includes(t)) : history.games).slice(0, t ? 8 : 3))
   function run(f: () => void) { open = false; f() }
 </script>
