@@ -12,21 +12,22 @@ export type Line = { id: string; fen: string; moves: Step[]; known: boolean; due
 export type Met = { n: number; w: number; d: number; l: number }
 export type Variation = { id: string; name: string; icon: string; about: string; stage: number; key: number; other: boolean; fen: string; last: string; piece: string; lines: Line[]; met: Met }
 export type Course = { id: string; name: string; side: 'w' | 'b'; stages: string[]; variations: Variation[]; min: number; max: number; lichess: boolean; opened: string[] }
-export type Listed = { id: string; name: string; side: 'w' | 'b'; lines: number; known: number; due: number }
+export type Listed = { id: string; name: string; side: 'w' | 'b'; lines: number; known: number; due: number; variations: number
+  blurb: string; colour: string; cover: string[]; met: { n: number; w: number }; /** when a line of it was played last */ seen: number | null }
 export type Reply = { uci: string | null; san: string; source: 'games' | 'lichess' | 'course'; n: number; total: number; all: { san: string; n: number }[]; ratings: [number, number | null] | null
   /** someone who really played it, and how that game went for me */
   who: { name: string; elo: number | null; result: 'win' | 'loss' | 'draw'; at: number | null; site: boolean } | null }
 type Judged = { ok: boolean; course: boolean; loss: number; best: { uci: string; san: string }; book: { uci: string; san: string } | null }
 
 export const courses = $state({ list: [] as Listed[], v: null as Course | null, err: '' })
-const LAST = 'ct-course'                                // the course looked at last opens again
+export async function loadCourses() {
+  try { courses.list = await api.get('/api/courses'); courses.err = '' } catch (e) { courses.err = (e as Error).message }
+}
 let asked = 0
-export async function loadCourse(id?: string) {
+export async function loadCourse(id: string) {
   try {
-    if (!courses.list.length || !id) courses.list = await api.get('/api/courses')
-    const cid = [id, localStorage.getItem(LAST)].find(x => courses.list.some(c => c.id === x)) ?? courses.list[0]?.id
-    const mine = ++asked, got = cid ? await api.get(`/api/courses/${cid}`) : null
-    if (got && mine === asked) { courses.v = got; localStorage.setItem(LAST, cid!) }          // an older answer does not replace a newer one
+    const mine = ++asked, got = await api.get<Course>(`/api/courses/${encodeURIComponent(id)}`)
+    if (mine === asked) courses.v = got                 // an older answer does not replace a newer one
     courses.err = ''
   } catch (e) { courses.err = (e as Error).message }
 }
@@ -43,6 +44,10 @@ export function reach(c: Course): number {
   while (i + 1 < c.variations.length && isPast(c.variations[i])) i++
   return i
 }
+/** the variation to learn next: the furthest one that is open and not known */
+export const front = (c: Course) => c.variations.slice(0, reach(c) + 1).findLast(v => !isKnown(v)) ?? c.variations[0]
+/** where to go on: what is due for repeating, else the next one to learn */
+export const onward = (c: Course) => c.variations.find(isDue) ?? front(c)
 /** what is asked before a variation further on opens: one line from up to five of those that would be skipped */
 export function gate(c: Course, v: Variation) {
   const all = c.variations.slice(0, c.variations.indexOf(v)).filter(x => !isPast(x)), own = all.filter(x => !x.other), from = own.length ? own : all
@@ -121,7 +126,7 @@ class Run {
   // the opponent's move that makes the difference is played again, so there is something to answer
   #cut(v: Variation, l: Line) { const n = branch(v, l); return (n % 2 === 0 ? 'w' : 'b') === this.side ? Math.max(0, n - 1) : n }
   meet() { this.#reset(); this.kind = 'met'; ui.session = true; this.#round() }
-  stop() { this.#reset(); ui.session = false; loadCourse(courses.v?.id) }
+  stop() { this.#reset(); ui.session = false; if (courses.v) loadCourse(courses.v.id) }
   #reset() {
     clearTimeout(this.#timer); this.#turn++
     this.goal = null; this.passed = false; this.good = 0

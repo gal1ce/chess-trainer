@@ -3,7 +3,8 @@
 A course is a PGN file in app/courses. Every game in it is a variation; its headers say where it stands on the path:
 Id, Name, About, Stage (1 to 4), Key (the ply whose position it is known by), Other (a different system for the same
 opponent moves, so its moves may differ from the rest of the course), Tolerance (win% its moves may lose, if more than usual).
-tests/test_course.py checks the files. Progress is kept for each line, from the first move to an end of the tree."""
+The first game also says what the course looks like among the others: Blurb, Colour, and Cover, the variation whose main line its
+picture plays. tests/test_course.py checks the files. Progress is kept for each line, from the first move to an end of the tree."""
 import io
 import json
 import logging
@@ -66,12 +67,13 @@ def load(cid: str) -> dict:
     f = DIR / f"{cid}.pgn"
     if not re.fullmatch(r"[a-z-]+", cid) or not f.is_file():
         raise KeyError(cid)
-    side, name, vs = "w", "", []
+    side, name, look, vs = "w", "", {}, []
     with open(f) as fh:
         while g := chess.pgn.read_game(fh):
             if g.errors:
                 raise ValueError(f"{cid}: {g.errors[0]}")
             side, name = g.headers.get("Side", side), g.headers["Event"]
+            look = look or {k.lower(): g.headers[k] for k in ("Blurb", "Colour", "Cover")}
             vs.append(_variation(g, side))
     # the course's own move in every position where it is my turn; another system only counts inside its own variation
     book: dict[str, str] = {}
@@ -84,7 +86,9 @@ def load(cid: str) -> dict:
                 if ("w" if b.turn else "b") == side:
                     book.setdefault(b.epd(), s["uci"])
                 b.push_uci(s["uci"])
-    return {"id": cid, "name": name, "side": side, "variations": vs, "book": book}
+    cover = next(v for v in vs if v["id"] == look["cover"])["lines"][0]["moves"]
+    return {"id": cid, "name": name, "side": side, "variations": vs, "book": book,
+            "blurb": look["blurb"], "colour": look["colour"], "cover": [s["uci"] for s in cover]}
 
 
 def ids() -> list[str]:
@@ -128,7 +132,8 @@ def listing() -> list[dict]:
     out = []
     for cid in ids():
         c, seen, now = load(cid), _progress(cid), time.time()
-        out.append({"id": cid, "name": c["name"], "side": c["side"], "lines": sum(len(v["lines"]) for v in c["variations"]),
+        out.append({**{k: c[k] for k in ("id", "name", "side", "blurb", "colour", "cover")}, "variations": len(c["variations"]),
+                    "met": _met(c), "seen": max((p["seen"] for p in seen.values()), default=None), "lines": sum(len(v["lines"]) for v in c["variations"]),
                     "known": sum(p["known"] for p in seen.values()), "due": sum(p["due"] <= now for p in seen.values())})
     return out
 
@@ -246,6 +251,13 @@ def meetings(c: dict) -> dict[str, dict]:
                 out[k]["n"] += 1
                 out[k][{"win": "w", "draw": "d"}.get(g["result"], "l")] += 1
     return out
+
+
+def _met(c: dict) -> dict[str, int]:
+    """My games that came to any variation of the course, each counted once."""
+    keys = {chess.Board(v["fen"]).epd() for v in c["variations"]}
+    games = [g for g in _mine(c["side"]) if any(e in keys for e, _ in g["moves"])]
+    return {"n": len(games), "w": sum(g["result"] == "win" for g in games)}
 
 
 # ---------------------------------------------------------------------------------------------------- Lichess

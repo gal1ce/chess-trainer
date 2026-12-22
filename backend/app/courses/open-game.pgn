@@ -1,5 +1,8 @@
 [Event "King's Pawn as Black"]
 [Side "b"]
+[Colour "#3d7d5c"]
+[Cover "quiet"]
+[Blurb "Meet 1.e4 with your own pawn in the centre. From the early queen and the gambits up to the Italian, the Scotch and the Spanish."]
 [Id "queen"]
 [Name "The early queen"]
 [Icon "sneaker-move"]

@@ -29,6 +29,7 @@
   import Games from './lib/pages/Games.svelte'
   import Openings from './lib/pages/Openings.svelte'
   import Courses from './lib/pages/Courses.svelte'
+  import Shelf from './lib/course/Shelf.svelte'
   import { run as lesson } from './lib/course/course.svelte'
   import Progress from './lib/pages/Progress.svelte'
   import Review from './lib/pages/Review.svelte'
@@ -106,10 +107,10 @@
     const p = '/' + (route.parts[0] ?? '')
     return p === '/train' ? '/' : p
   })
-  const page = $derived(section + (section === '/game' ? '/' + route.parts[1] : ''))
+  const page = $derived(section + (section === '/game' ? '/' + route.parts[1] : section === '/courses' && route.query.c ? '/' + route.query.c : ''))
   const isOn = (p: string) => section === p || (p === '/games' && section === '/game')
-  // Progress is about all the games at once, so it has no position to show
-  const wide = $derived(section === '/progress')
+  // Progress is about all the games at once and the shelf of courses about all of them, so they have no position to show
+  const wide = $derived(section === '/progress' || page === '/courses')
   // on a phone these pages start with their list, not with the board
   const listFirst = $derived(['/games', '/openings', '/profile', '/settings'].includes(section) || (section === '/courses' && !lesson.kind))
 
@@ -132,7 +133,7 @@
   })
   // The page you leave fades at once; the one you open arrives in parts, from the side it has in the rail: from below when
   // you go down the list, from above when you go up. Plain CSS on opacity and position, so a busy page cannot make it stutter.
-  const order = (p: string) => (p.startsWith('/game/') ? 2.5 : p === PROFILE.path ? -1 : ALL.findIndex(n => n.path === p))
+  const order = (p: string): number => (p.startsWith('/game/') ? 2.5 : p.startsWith('/courses/') ? order('/courses') + 0.5 : p === PROFILE.path ? -1 : ALL.findIndex(n => n.path === p))
   let dir = $state(1), at = untrack(() => page)
   $effect.pre(() => { if (page !== at) { dir = order(page) < order(at) ? -1 : 1; at = page } })
   // turned by hand: the same position from the other side, with the names and the win bar following. It holds for the page
@@ -158,7 +159,7 @@
   const came = untrack(() => section)
   // a panel with little in it is as high as the board and no wider than its text, and the two stand in the middle: a game, and a
   // course whose path is put away
-  const paired = $derived(section === '/play' ? roomy : section === '/courses' && !prefs.v.coursePath && vw > 820 && vw - vh >= 480)
+  const paired = $derived(section === '/play' ? roomy : section === '/courses' && !wide && !prefs.v.coursePath && vw > 820 && vw - vh >= 480)
   let arena = $state(false), pair = $state(false), had = '', moved = false, was = came
   $effect.pre(() => {
     const on = roomy, two = paired, now = `${vw} ${vh} ${ui.theatre}`, first = section
@@ -247,7 +248,8 @@
             {:else if section === '/games'}<Games />
             {:else if section === '/game'}<Review id={route.parts[1]} />
             {:else if section === '/openings'}<Openings />
-            {:else if section === '/courses'}<Courses />
+            {:else if page === '/courses'}<Shelf />
+            {:else if section === '/courses'}<Courses cid={page.slice(9)} />
             {:else if section === '/progress'}<Progress />
             {:else if section === '/coords'}<Squares />
             {:else if section === '/profile'}<Profile />
@@ -346,7 +348,7 @@
   @media (max-width: 1700px) and (min-aspect-ratio: 1001/1000) { .long { display: none; } }
   .side { display: flex; align-items: center; min-width: 0; } .side.foot { grid-area: 3 / 1; padding: 0 var(--in) var(--edge-in); }
 
-  /* Progress: the board steps aside and the page takes the whole table */
+  /* Progress and the shelf of courses: the board steps aside and the page takes the whole table */
   .wide .boardcol { position: absolute; left: 0; opacity: 0; translate: -3% 0; pointer-events: none; z-index: -1; }
   .wide main { grid-column: 1 / -1; padding-left: 0; }
 

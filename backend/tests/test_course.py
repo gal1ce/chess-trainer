@@ -193,6 +193,13 @@ def test_every_variation_has_its_own_sign(cid):
     assert all(f"/{i}-fill.svg" in signs for i in icons)
 
 
+def test_listing(met):
+    london, black = course.listing()
+    assert (london["met"], black["met"]["n"]) == ({"n": 6, "w": 6}, 0), "each game once, only above the limit"
+    assert london["cover"][:3] == ["d2d4", "d7d5", "c1f4"] and london["variations"] == 29
+    assert all(c["blurb"] and c["colour"].startswith("#") for c in (london, black))
+
+
 def test_a_course_for_black():
     c = course.load("open-game")
     assert c["side"] == "b"

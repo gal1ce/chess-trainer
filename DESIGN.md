@@ -103,7 +103,7 @@ This file records why they are what they are.
 
 The app has one board. The shell mounts it once and it keeps its place and size on every page. A page never draws a
 board of its own: it puts a position on the shared one (`<OnBoard …/>`), and the pieces travel there. Board and page lie on
-the same surface, the table. Progress is the only page without a position, so there the board steps aside.
+the same surface, the table. Progress and the overview of the courses have no single position, so there the board steps aside.
 
 Opening the app puts a real training position on the board, and playing a move starts the session. There is no
 dashboard in front of it.
@@ -276,7 +276,9 @@ system's reduced-motion setting cuts everything to 1 ms.
   player's own picture stands on the block at hand. Each part has a person who plays the other side (`course/cast.ts`), and in a round the seat is taken by whoever really played the move.
 - The path can be put away (Hide, key P) and stays away until asked for again (`coursePath`); its button then stands in the head of what is left. Board and panel then stand
   in the middle as on Play (`.paired`): a narrow text never lies at the left of a wide empty side.
-- The heading over the path is the name of the course and the menu of the others: never the name twice in a row. The course looked at last opens again.
+- **Shelf** (`course/Shelf.svelte`, `#/courses`): the courses are never a menu. The one learned last lies on top, large, with what comes next and the page's one primary button; the others are cards below it.
+  The cover (`course/Diorama.svelte`) is the opening itself on a small board seen from the player's corner, in the player's own pieces and the colour of the course (`[Colour]`, `[Cover]`, `[Blurb]` in the first
+  game of the file). It plays the opening through once on arrival and again under the pointer; with animation off it stands still. The arrow before the name of a course leads back here.
 - **Coach** (`course/Coach.svelte`): everything a lesson has to say comes from one person in one bubble, right above the buttons: notes, hints, verdicts. She nods or shakes her head, the bubble
   turns green or red for a moment. Short, concrete sentences; no exclamation marks, no points or streaks.
 - Libraries: chessground (board), bits-ui (menus, dialog, tooltip), motion (springs), d3-shape and d3-scale (curves),

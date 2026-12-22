@@ -1,4 +1,7 @@
 [Event "London System"]
+[Colour "#b0483f"]
+[Cover "setup"]
+[Blurb "One setup against almost everything: bishop to f4, pawns on c3, d4 and e3. Little to memorise, and a real attack on the king behind it."]
 [Id "setup"]
 [Name "The setup"]
 [Icon "blueprint"]
