@@ -1,0 +1,91 @@
+import { api } from './api'
+import { own } from './art.svelte'
+import { saveSetting, settings } from './stores.svelte'
+import type { Player } from './stage.svelte'
+import { currentClass, history, mainAccount, myElo, type Game } from './history.svelte'
+
+/** Everyone who can sit at the board: the player, the bots, and the people met on chess.com. */
+export type Bot = { id: string; name: string; title: string; elo: number; about: string }
+export const bots = (): Bot[] => settings.v.bots ?? []
+
+type Profile = { title: string | null; photo: string | null; country?: string; later?: boolean }
+class People { v = $state.raw<Record<string, Profile>>({}) }
+const people = new People()
+const asked = new Set<string>()
+/** the public chess.com profile of a name; the server keeps it, so each is fetched once a week at most */
+export async function lookUp(name: string) {
+  const k = name.toLowerCase()
+  if (!k || asked.has(k)) return
+  asked.add(k)
+  try {
+    const p = await api.get<Profile>(`/api/people/${encodeURIComponent(k)}`)
+    people.v = { ...people.v, [k]: p }
+    if (p.later) setTimeout(() => asked.delete(k), 60_000)
+  } catch { setTimeout(() => asked.delete(k), 60_000) }
+}
+const profile = (p: Player) => (p.site ? people.v[p.site.toLowerCase()] : undefined)
+/** the player's own file first, then the picture on chess.com */
+export function photoOf(p: Player): string | null {
+  const who = keyOf(p), mine = !p.anon && own.v.faces?.[who]
+  return mine ? `/api/own/face-${who}?v=${mine}` : p.bot ? null : profile(p)?.photo ?? null
+}
+export const countryOf = (p: Player) => (p.anon || p.bot ? undefined : profile(p)?.country)
+/** what the player's own choices about someone are kept under. People from a pasted game have names of any kind */
+export function keyOf(p: Player): string {
+  if (p.me) return 'me'
+  if (p.bot) return p.bot
+  if (p.site) return 'u-' + p.site.toLowerCase()
+  let h = 2166136261
+  for (const c of p.name.trim().toLowerCase()) h = Math.imul(h ^ c.codePointAt(0)!, 16777619)
+  return 'n-' + (h >>> 0).toString(16)
+}
+/** titles the player gave to themselves and to opponents; they stand before the one from chess.com */
+export const titles = (): Record<string, string> => settings.v.titles ?? {}
+export function setTitle(key: string, title: string) {
+  const { [key]: _, ...rest } = titles()
+  return saveSetting('titles', title ? { ...rest, [key]: title } : rest)
+}
+export const titleOf = (p: Player, theirs = false) => {
+  if (p.anon) return ''
+  if (p.bot) return (p.title ?? bots().find(b => b.id === p.bot)?.title) || ''
+  return (!theirs && titles()[keyOf(p)]) || profile(p)?.title || ''
+}
+
+/** the window about one person or bot; done is told the id of a bot that was saved */
+type Card = { player?: Player; bot?: Bot; fresh?: boolean; done?: (id: string) => void }
+export const card = $state<{ v: Card | null }>({ v: null })
+export const canEdit = (p: Player) => !p.anon && (!p.bot || bots().some(b => b.id === p.bot))
+export const editPlayer = (p: Player) => { const b = p.bot && bots().find(x => x.id === p.bot); card.v = b ? { bot: b } : { player: p } }
+
+/** the player's rating now: after the last rated game, in the speed they play these days */
+const myRating = $derived.by(() => {
+  const main = settings.v.main_account || mainAccount(history.games), gs = history.games.filter(g => g.account === main), c = currentClass(gs)
+  return gs.find(g => g.time_class === c && g.rated && myElo(g))
+})
+export const mePlayer = (color: 'w' | 'b', name = settings.v.player_name || settings.v.main_account || 'You'): Player => ({ color, name, me: true, rating: myRating && myElo(myRating), site: settings.v.main_account })
+export const botPlayer = (b: Bot, color: 'w' | 'b'): Player => ({ color, name: b.name, title: b.title, rating: b.elo, bot: b.id })
+type Sides = Pick<Game, 'source' | 'my_color' | 'white' | 'black' | 'white_elo' | 'black_elo'> & { bot?: string | null }
+/** one side of a stored game. Names in a pasted game are not chess.com names, so nobody is looked up for them */
+export function playerOf(g: Sides, color: 'w' | 'b'): Player {
+  const name = color === 'w' ? g.white : g.black, me = g.my_color === color
+  return { color, name, rating: color === 'w' ? g.white_elo : g.black_elo, me, bot: me ? undefined : g.bot ?? undefined,
+    site: g.source === 'chesscom' ? name : me ? settings.v.main_account : undefined }
+}
+
+/** A photo from the player's disk: the middle square of it, small enough to load at once. */
+export async function putFace(who: string, file: File) {
+  let pic: ImageBitmap
+  try { pic = await createImageBitmap(file) } catch { throw new Error('This file is not a picture the browser can open.') }
+  const s = Math.min(pic.width, pic.height), to = Math.min(512, s), c = document.createElement('canvas')
+  c.width = c.height = to
+  const x = c.getContext('2d')!
+  x.imageSmoothingQuality = 'high'
+  x.drawImage(pic, (pic.width - s) / 2, (pic.height - s) / 2, s, s, 0, 0, to, to)
+  pic.close()
+  const blob = await new Promise<Blob | null>(r => c.toBlob(r, 'image/webp', 0.92))
+  if (!blob) throw new Error('This picture could not be read.')
+  const f = new FormData()
+  f.append('files', blob, 'face')
+  own.v = await api.post(`/api/own/face/${who}`, f)
+}
+export async function dropFace(who: string) { own.v = await api.del(`/api/own/face/${who}`) }

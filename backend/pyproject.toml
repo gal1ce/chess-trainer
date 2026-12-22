@@ -1,0 +1,13 @@
+[project]
+name = "chess-trainer"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = ["fastapi", "uvicorn[standard]", "chess", "httpx", "zstandard", "python-multipart"]
+
+[dependency-groups]
+dev = ["pytest", "playwright"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["live: calls the real Claude CLI (deselected by default)", "slow: long engine runs"]
+addopts = "-m 'not live'"

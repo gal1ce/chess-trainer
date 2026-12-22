@@ -1,0 +1,318 @@
+/* ==========================================================================================
+   Chess Trainer, "One table". DESIGN.md explains the choices; this file is the source of truth
+   for every token. lib/theme.svelte.ts writes the palette (--ground, --surface, --text …) of the
+   chosen theme; everything else is derived here.
+   ========================================================================================== */
+@import '@fontsource-variable/mona-sans/wdth.css';
+@import '@fontsource-variable/literata/wght.css';
+
+:root {
+  /* ------------------------------------------------------------ type: one variable family; width does the work a second face would */
+  --font: 'Mona Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --prose: var(--font);
+  --fs-xs: 0.6875rem;      /* 11  axis marks, key caps */
+  --fs-sm: 0.78125rem;     /* 12.5 secondary text */
+  --fs-md: 0.875rem;       /* 14  interface */
+  --fs-lg: 0.96875rem;     /* 15.5 verdicts, lead lines */
+  --fs-xl: 1.125rem;       /* 18  section titles */
+  --fs-2xl: 1.5rem;        /* 24  the question on the panel */
+  --fs-3xl: 2.5rem;        /* 40  the one number a page is about */
+
+  /* ------------------------------------------------------------ space */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 64px;
+  --in: clamp(1rem, 1.25vw, 1.625rem);         /* inside edge of a section */
+
+  /* ------------------------------------------------------------ one surface, parted by tone.
+     Nothing that has a fill has an outline. Two materials: a key (something you press) is a flat tone on the surface,
+     a well (something that holds: a field, a track, an empty box) is cut into it, darker than the surface in both modes.
+     A line is only drawn where two parts have the same tone. It is a real border, never a shadow spread: a border under
+     one pixel is drawn as one even device pixel, a spread is smeared over two and comes out brighter on one side.
+     --line and --rim are thinned by their strength on a 1x screen and by their width on a finer one. */
+  --hair: 0.5px;
+  --line: rgba(var(--rim-rgb), 0.1);           /* between parts of the table */
+  --rim: rgba(var(--rim-rgb), 0.18);           /* round something that has the tone of what is behind it */
+  --rim-strong: rgba(var(--rim-rgb), 0.4);
+  --seam: var(--hair) solid var(--rim);
+  --tint: rgba(var(--text-rgb), 0.04);
+  --tint-2: rgba(var(--text-rgb), 0.065);
+  --tint-3: rgba(var(--text-rgb), 0.11);
+  --key: var(--tint-2);
+  --key-on: var(--tint-3);                     /* under the pointer */
+  --well: rgba(var(--text-rgb), 0.075);
+  --sunk: inset 0 1px 3px rgba(var(--shade-rgb), 0.09);
+  --lift: 0 1px 3px rgba(var(--shade-rgb), 0.07), 0 10px 30px -18px rgba(var(--shade-rgb), 0.3);
+  --float: 0 0 1px rgba(var(--shade-rgb), 0.45), 0 4px 14px rgba(var(--shade-rgb), 0.12), 0 24px 56px -18px rgba(var(--shade-rgb), 0.45);
+  --r-sm: 5px; --r: 8px; --r-lg: 11px; --r-xl: 16px;
+
+  /* ------------------------------------------------------------ the mark: the yellow of a move just played. It always means "you are here" */
+  --mark: #f4d64b;
+  --mark-ink: #1f1b06;
+  --mark-soft: rgba(244, 214, 75, 0.3);
+
+  /* ------------------------------------------------------------ results and move quality, the only other colours */
+  --c-best: #4fcb8d;
+  --c-good: #9dbdaa;
+  --c-imprecise: #bfb596;
+  --c-inaccuracy: #e8a94f;
+  --c-mistake: #f0824c;
+  --c-blunder: #f2666a;
+  --c-hint: #dc98ca;
+  --hint-rgb: 214, 120, 190;
+  --c-win: var(--c-best);
+  --c-loss: var(--c-blunder);
+  --c-draw: var(--muted);
+  /* data marks (curves, bars) use their own steps: checked for colour-blind separation on both surfaces */
+  --d-win: #4ab487;
+  --d-loss: #d63f49;
+  --wash-ok: rgba(79, 203, 141, 0.13);
+  --wash-bad: rgba(242, 102, 106, 0.13);
+  --wash-warn: rgba(232, 169, 79, 0.14);
+
+  /* board overlays */
+  --sq-last: rgba(247, 222, 98, 0.5);
+  --sq-select: rgba(247, 222, 98, 0.68);
+
+  /* ------------------------------------------------------------ motion
+     Hover and state: in 190 ms, out 340 ms, soft. Things that travel use a spring (lib/motion.svelte.ts).
+     Things that arrive decelerate; things that leave go quickly and quietly. */
+  --soft: cubic-bezier(0.33, 0.1, 0.25, 1);
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+  --t-in: 190ms;
+  --t-out: 340ms;
+  --t-move: 420ms;
+  --t-data: 800ms;
+  --t-page: 440ms;
+  --m: 1;                  /* multiplier for fixed-length feedback (badge, flash) */
+  /* names the board uses */
+  --t: 240ms;
+  --ease: var(--out);
+  --ease-ui: var(--soft);
+
+  --rail-w: 5rem;
+}
+:root[data-mode='light'] {
+  --c-best: #0c7544;
+  --c-good: #4a7059;
+  --c-imprecise: #6d664b;
+  --c-inaccuracy: #8f5406;
+  --c-mistake: #ad420d;
+  --c-blunder: #bb2630;
+  --c-hint: #9c3a7d;
+  --hint-rgb: 176, 60, 140;
+  --d-win: #2fa872;
+  --d-loss: #b3232d;
+  --wash-ok: rgba(12, 117, 68, 0.09);
+  --wash-bad: rgba(187, 38, 48, 0.08);
+  --wash-warn: rgba(180, 110, 10, 0.12);
+}
+:root[data-mode='dark'] {
+  --line: rgba(var(--rim-rgb), 0.085);
+  --rim: rgba(var(--rim-rgb), 0.2);
+  --tint-2: rgba(var(--text-rgb), 0.075);
+  --tint-3: rgba(var(--text-rgb), 0.13);
+  --well: rgba(0, 0, 0, 0.3);
+  --sunk: inset 0 1px 3px rgba(0, 0, 0, 0.16);
+  --mark-soft: rgba(244, 214, 75, 0.17);
+}
+@media (min-resolution: 1.5dppx) { :root { --line: rgba(var(--rim-rgb), 0.18); --rim: rgba(var(--rim-rgb), 0.32); } }
+:root[data-serif='true'] { --prose: 'Literata Variable', Georgia, serif; }
+:root[data-anim='fast'] { --t-in: 120ms; --t-out: 200ms; --t-move: 250ms; --t-data: 450ms; --t-page: 260ms; --t: 150ms; --m: 0.6; }
+:root[data-anim='off'] { --t-in: 0ms; --t-out: 0ms; --t-move: 0ms; --t-data: 0ms; --t-page: 0ms; --t: 0ms; --m: 0; }
+
+/* the text size setting moves everything but the board; a 4K monitor at 100% gets one step more */
+html { font-size: calc(16px * var(--ts, 1)); }
+@media (min-width: 3000px) and (min-height: 1500px) { html { font-size: calc(18.5px * var(--ts, 1)); } }
+
+/* ---------------------------------------------------------------- base */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--ground); color: var(--text); font: 400 var(--fs-md)/1.5 var(--font);
+  -webkit-font-smoothing: antialiased; caret-color: var(--text);
+  transition: background-color var(--t-out) var(--soft), color var(--t-out) var(--soft);
+}
+#app { height: 100%; }
+::selection { background: var(--mark); color: var(--mark-ink); }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; }
+h1, h2, h3 { text-wrap: balance; }
+h1 { font-size: var(--fs-2xl); font-weight: 640; font-stretch: 104%; line-height: 1.18; letter-spacing: -0.02em; }
+h2 { font-size: var(--fs-xl); font-weight: 640; font-stretch: 103%; line-height: 1.25; letter-spacing: -0.012em; }
+h3 { font-size: var(--fs-md); font-weight: 650; line-height: 1.35; }
+a { color: inherit; text-decoration: underline; text-decoration-color: var(--rim-strong); text-underline-offset: 0.25em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-color: currentColor; }
+img { display: block; }
+
+/* everything that reacts to the pointer answers at the same pace. Zero specificity: components add their own */
+:where(button, a, label, summary, input, select, textarea, tr, .react) {
+  transition: filter var(--t-out) var(--soft), background-color var(--t-out) var(--soft), border-color var(--t-out) var(--soft), color var(--t-out) var(--soft),
+    box-shadow var(--t-out) var(--soft), opacity var(--t-out) var(--soft), text-decoration-color var(--t-out) var(--soft),
+    scale var(--t-out) var(--out), translate var(--t-out) var(--out), outline-color var(--t-out) var(--soft);
+}
+:where(button, a, label, summary, input, select, textarea, tr, .react):hover { transition-duration: var(--t-in); }
+
+/* ---------------------------------------------------------------- controls */
+/* Three ranks, and every screen has at most one of the first:
+     .primary  the next step. The only filled one, and it stands with what it acts on
+     (plain)   something else you can do here. A flat tone of the surface
+     .quiet    ways round or out. Words only, until the pointer is on them */
+button, .btn {
+  font: inherit; font-weight: 550; color: var(--text); background: var(--key); border: 0; border-radius: var(--r);
+  padding: 0 0.875rem; min-height: 2.25rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  gap: 0.45rem; line-height: 1.2; text-decoration: none; white-space: nowrap; -webkit-tap-highlight-color: transparent;
+}
+button:hover:not(:disabled), .btn:hover { background: var(--key-on); }
+button:active:not(:disabled), .btn:active { scale: 0.98; transition-duration: 90ms; }
+button:disabled { opacity: 0.42; cursor: default; }
+/* a row of buttons that only waits for a piece to land does not blink */
+.hold button:disabled { opacity: 1; }
+button.primary, .btn.primary {
+  color: var(--accent-ink); font-weight: 600; padding: 0 1.125rem; background: var(--accent);
+}
+button.primary:hover:not(:disabled), .btn.primary:hover { background-color: var(--accent); filter: brightness(1.14); }
+:root[data-mode='dark'] :is(button, .btn).primary:hover:not(:disabled) { filter: brightness(0.92); }
+button.quiet, .btn.quiet { background: transparent; color: var(--muted); }
+button.quiet:hover:not(:disabled), .btn.quiet:hover { background: var(--tint-2); color: var(--text); }
+button.icon, .btn.icon { padding: 0; width: 2.25rem; flex: none; }
+button.big, .btn.big { min-height: 2.5rem; padding: 0 1.375rem; font-size: var(--fs-lg); }
+button.small, .btn.small { min-height: 1.875rem; padding: 0 0.7rem; font-size: var(--fs-sm); border-radius: 7px; }
+button.small.icon { width: 1.875rem; padding: 0; }
+button.text { background: none; padding: 0; min-height: 0; color: var(--muted); font-weight: 500; border-radius: 3px; text-decoration: underline; text-decoration-color: var(--rim-strong); text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
+button.text:hover:not(:disabled) { background: none; color: var(--text); text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid rgba(var(--text-rgb), 0.6); outline-offset: 2px; }
+
+input, textarea {
+  font: inherit; color: var(--text); background: var(--well); border: 0; box-shadow: var(--sunk); border-radius: var(--r);
+  padding: 0 0.75rem; min-height: 2.25rem;
+}
+input:focus-visible, textarea:focus-visible { outline: var(--hair) solid var(--rim-strong); outline-offset: 0; }
+textarea { padding: 0.75rem 0.875rem; resize: vertical; line-height: 1.5; }
+input::placeholder, textarea::placeholder { color: var(--faint); opacity: 1; }
+input[type='search']::-webkit-search-cancel-button { display: none; }
+input[type='number'] { appearance: textfield; -moz-appearance: textfield; }
+input[type='number']::-webkit-inner-spin-button { display: none; }
+input[type='range'] { -webkit-appearance: none; appearance: none; background: none !important; box-shadow: none; padding: 0; min-height: 1.5rem; width: 11rem; cursor: pointer; }
+input[type='range']::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--text) var(--fill, 50%), var(--tint-3) var(--fill, 50%)); }
+input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--text); margin-top: -5px; border: 0; transition: scale var(--t-out) var(--out); }
+input[type='range']:focus-visible { box-shadow: none; outline: 2px solid rgba(var(--text-rgb), 0.6); outline-offset: 3px; border-radius: 6px; }
+input[type='range']:hover::-webkit-slider-thumb { scale: 1.15; }
+input[type='range']::-moz-range-track { height: 6px; border-radius: 3px; background: var(--tint-3); }
+input[type='range']::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--text); }
+input[type='range']::-moz-range-thumb { width: 14px; height: 14px; border: 3px solid var(--surface); border-radius: 50%; background: var(--text); }
+
+/* a key is a note beside the word, not a second button inside the button */
+kbd { font: 500 var(--fs-xs)/1 var(--font); color: inherit; opacity: 0.55; }
+@media (hover: none), (max-width: 600px) { button kbd, .btn kbd { display: none; } }
+
+/* ---------------------------------------------------------------- text helpers */
+.muted { color: var(--muted); }
+.faint { color: var(--faint); }
+.small { font-size: var(--fs-sm); }
+.lg { font-size: var(--fs-lg); }
+.prose { font-family: var(--prose); font-size: var(--fs-md); line-height: 1.62; max-width: 64ch; text-wrap: pretty; }
+.row { display: flex; gap: var(--s-2); align-items: center; }
+.spacer { flex: 1; }
+.cap { text-transform: capitalize; }
+.clip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.tag { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.15rem 0.5rem; border-radius: var(--r-sm); font-size: var(--fs-sm); font-weight: 550; background: var(--tint-2); color: var(--muted); }
+.tag.warn { background: var(--wash-warn); color: var(--c-inaccuracy); }
+.err { color: var(--c-blunder); }
+
+.cls-best { color: var(--c-best); }
+.cls-good { color: var(--c-good); }
+.cls-imprecise { color: var(--c-imprecise); }
+.cls-inaccuracy { color: var(--c-inaccuracy); }
+.cls-mistake { color: var(--c-mistake); }
+.cls-blunder { color: var(--c-blunder); }
+.res-win { color: var(--c-win); }
+.res-loss { color: var(--c-loss); }
+.res-draw { color: var(--c-draw); }
+
+/* the side someone plays, shown as the colour of their pieces */
+.side-dot { display: inline-block; width: 0.75em; height: 0.75em; border-radius: 50%; flex: none; border: var(--hair) solid rgba(128, 128, 128, 0.75); }
+.side-dot.w { background: #fafaf7; }
+.side-dot.b { background: #1c1b1a; }
+
+/* ---------------------------------------------------------------- the table.
+   The board and everything about it lie on one surface (.table in App.svelte). A page divides its side of the table
+   into sections with hairlines; it never lays separate cards next to each other, so there are no bottoms to line up.
+   In every arrangement exactly one part is elastic (.grow) and takes what the others leave: a list shows more rows,
+   the pictures of a session get larger, a chart gets taller. */
+.stack { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr); height: 100%; min-height: 0; grid-auto-rows: minmax(0, 1fr); }
+@container side (min-width: 740px) { .two { grid-template-columns: minmax(330px, 1.1fr) minmax(320px, 1fr); grid-auto-rows: 100%; } }
+@container side (max-width: 739px) { .two.even { grid-template-rows: minmax(0, 1.35fr) minmax(0, 1fr); } }
+.sec { position: relative; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+/* the hairline between two sections: above the later one, or on its left when they stand side by side */
+.stack > .sec + .sec::before, .two > * + .sec::before { content: ''; position: absolute; z-index: 3; top: 0; left: var(--in); right: var(--in); border: 0 solid var(--line); border-top-width: var(--hair); pointer-events: none; }
+@container side (min-width: 740px) { .two > * + .sec::before { left: 0; right: auto; top: var(--in); bottom: var(--in); border-width: 0 0 0 var(--hair); } }
+/* the columns of a page in the other order (Settings, Layout): the line moves to the other edge of the later one */
+@media (min-width: 821px) and (min-aspect-ratio: 1001/1000) {
+  .cols-r .two > :first-child { order: 2; }
+  .cols-r .two > * + .sec::before { top: auto; bottom: 0; }
+  @container side (min-width: 740px) {
+    .cols-r .two { grid-template-columns: minmax(320px, 1fr) minmax(330px, 1.1fr); }
+    .cols-r .two > * + .sec::before { left: auto; right: 0; top: var(--in); bottom: var(--in); border-width: 0 var(--hair) 0 0; }
+  }
+  @container side (max-width: 739px) { .cols-r .two.even { grid-template-rows: minmax(0, 1fr) minmax(0, 1.35fr); } }
+}
+.grow { flex: 1; min-height: 0; }
+.sec-head { padding: var(--in) var(--in) var(--s-3); display: flex; flex-direction: column; gap: var(--s-2); }
+.sec-body { container-type: inline-size; flex: 1; min-height: 0; overflow: auto; padding: 0 var(--in) var(--in); display: flex; flex-direction: column; gap: var(--s-4); overscroll-behavior: contain; }
+/* what you can do here, in order of rank: the next step first, the way out last */
+.acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+.sec-foot { padding: var(--s-3) var(--in) var(--in); }
+
+/* win, draw, loss as one bar */
+.wdl { display: flex; height: 6px; gap: 2px; border-radius: 3px; overflow: hidden; }
+.wdl > i { display: block; min-width: 0; transition: flex-grow var(--t-data) var(--out); }
+/* a result that never happened takes no room, not even its gap */
+.wdl > i[style*='flex-grow: 0;'] { display: none; }
+.wdl .w { background: var(--d-win); } .wdl .d { background: var(--tint-3); } .wdl .l { background: var(--d-loss); }
+.bar { display: block; position: relative; height: 5px; border-radius: 3px; background: var(--tint-2); overflow: hidden; }
+.bar > i { position: absolute; inset: 0; border-radius: 4px; background: var(--text); transform-origin: left; transition: scale var(--t-data) var(--out); }
+
+.empty { color: var(--muted); max-width: 52ch; padding: var(--s-2) 0; }
+/* what the board has to say about the move just tried */
+.msg { display: flex; align-items: flex-start; gap: 0.5rem; font-size: var(--fs-lg); font-weight: 550; line-height: 1.45; }
+.msg .icon { flex: none; margin-top: 0.14em; }
+.msg.ok { color: var(--c-best); } .msg.bad { color: var(--c-blunder); } .msg.warn { color: var(--c-inaccuracy); } .msg.hint { color: var(--c-hint); }
+.msg.warn, .msg.hint { font-size: var(--fs-md); font-weight: 500; }
+.msg > span:last-child { color: var(--text); }
+/* placeholders take the shape of what is coming, and only appear if loading is slow enough to notice */
+.skel { border-radius: var(--r-sm); background: var(--tint-2); min-height: 1rem; animation: skel 1.4s ease-in-out 200ms infinite alternate both; }
+@keyframes skel { from { opacity: 0; } to { opacity: 1; } }
+.thinking { animation: thinking 1.4s ease-in-out infinite alternate; }
+@keyframes thinking { to { opacity: 0.5; } }
+.spin { animation: spin 0.85s linear infinite; }
+@keyframes spin { to { rotate: 360deg; } }
+
+/* ---------------------------------------------------------------- floating layers (tooltips, menus, the jump list): they grow from what opened them */
+.tip {
+  z-index: 90; display: flex; gap: var(--s-2); align-items: center; padding: 0.4rem 0.6rem; border-radius: 8px; font-size: var(--fs-sm); font-weight: 500;
+  background: var(--text); color: var(--ground); box-shadow: var(--float); transform-origin: var(--bits-tooltip-content-transform-origin);
+  animation: pop-in var(--t-in) var(--out);
+}
+.tip[data-state='instant-open'] { animation: none; }
+.tip kbd { background: color-mix(in oklab, var(--ground) 22%, transparent); color: inherit; }
+.menu {
+  z-index: 80; background: var(--raised); border-radius: var(--r-lg); box-shadow: var(--float); padding: 6px; outline: 0;
+  min-width: var(--bits-select-anchor-width); max-height: min(24rem, var(--bits-select-content-available-height)); overflow: auto;
+  transform-origin: var(--bits-select-content-transform-origin); animation: pop-in var(--t-in) var(--out);
+}
+.menu [data-select-item] { display: flex; align-items: center; gap: var(--s-3); padding: 0.5rem 0.7rem; border-radius: 8px; cursor: pointer; outline: 0; transition: background-color var(--t-in) var(--soft); }
+.menu [data-select-item][data-highlighted] { background: var(--tint-2); }
+/* names a group inside a menu; quieter than anything that can be chosen */
+.menu-head { padding: 0.75rem 0.7rem 0.3rem 2.35rem; font-size: var(--fs-sm); font-weight: 500; color: var(--muted); }
+@keyframes pop-in { from { opacity: 0; scale: 0.95; } }
+
+/* entering and leaving focus mode: the board grows or shrinks in place, everything else fades over */
+.turning .bd { view-transition-name: board; }
+::view-transition-group(board) { animation-duration: var(--t-out); animation-timing-function: var(--out); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--t-in); animation-timing-function: var(--soft); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+}
+
+* { scrollbar-width: thin; scrollbar-color: rgba(var(--rim-rgb), 0.22) transparent; }
