@@ -12,7 +12,20 @@ curl -L https://github.com/gal1ce/chess-trainer/releases/latest/download/chess-t
 
 Then open **Chess Trainer** from your application menu. The first start asks for your name, your chess.com username and how it should look.
 
-- **Update:** run the same two lines again. Your games and settings stay.
+## Clearer explanations with Gemini or Claude (optional)
+
+Without this the app explains your mistakes in short sentences of its own. With a Google AI plan, Gemini can write them:
+
+```sh
+curl -fsSL https://antigravity.google/cli/install.sh | bash
+agy
+```
+
+Sign in with Google when `agy` asks, close it, and start Chess Trainer again. Claude works the same way with Claude Code. You choose in Settings, Explanations.
+
+## Update and remove
+
+- **Update:** run the two install lines again. Your games and settings stay.
 - **Remove:** `./chess-trainer/install.sh --remove`
 
 Stockfish and python-chess are GPLv3; the puzzles are from the Lichess database (CC0). More in the package's `README.txt`.
