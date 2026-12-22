@@ -30,8 +30,9 @@ if ! "$here/python/bin/python3" -c '' 2>/dev/null; then
 fi
 say "Installing Chess Trainer…"
 mkdir -p "$base/data" "$share/applications" "$(dirname "$bin")"
-rm -rf "$app.new"; mkdir "$app.new"
-cp -a "$here/." "$app.new/"
+rm -rf "$app.new"
+# CT_MOVE=1: the package was only unpacked for this, on the same disk
+if [ "${CT_MOVE:-}" = 1 ]; then mv "$here" "$app.new"; else mkdir "$app.new"; cp -a "$here/." "$app.new/"; fi
 stop_running
 rm -rf "$app"; mv "$app.new" "$app"
 ln -sf "$app/chess-trainer" "$bin"

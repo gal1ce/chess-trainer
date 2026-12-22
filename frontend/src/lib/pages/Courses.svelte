@@ -87,14 +87,14 @@
   top={them} bottom={c ? mePlayer(c.side) : null} />
 
 {#snippet shelf()}<Tip text={path ? 'Hide the path' : 'Show the path'} keys="P">{#snippet children(props)}<button {...props} class="small quiet" aria-expanded={path} onclick={toggle}><Icon name={path ? 'close' : 'path'} size={path ? 13 : 16} /> {path ? 'Hide' : 'Path'}</button>{/snippet}</Tip>{/snippet}
+{#snippet others()}{#if courses.list.length > 1}<Pick small label="Course" options={courses.list.map(x => ({ value: x.id, label: x.name }))} value={c?.id ?? ''} onchange={(x) => { if (run.kind) run.stop(); cid = x; picked = ''; loadCourse(x) }} />{/if}{/snippet}
 {#snippet review()}{#if due.length && !run.kind}<button class="small" onclick={() => run.start('test', due)}>Review {due.length} due</button>{/if}{/snippet}
 
 <div class="two pathpage" class:running={!!run.kind} class:solo={!path && !!c}>
   {#if path || !c}
   <section class="sec map" aria-label="The course">
     <div class="sec-head">
-      <div class="row"><h1>{c?.name ?? 'Courses'}</h1><span class="spacer"></span>
-        {#if courses.list.length > 1}<Pick small label="Course" options={courses.list.map(x => ({ value: x.id, label: x.name }))} value={c?.id ?? ''} onchange={(x) => { if (run.kind) run.stop(); cid = x; picked = ''; loadCourse(x) }} />{/if}
+      <div class="row"><h1 class:sr={courses.list.length > 1 && !!c}>{c?.name ?? 'Courses'}</h1>{#if c}<div class="which">{@render others()}</div>{/if}<span class="spacer"></span>
         {@render review()}{#if c}{@render shelf()}{/if}</div>
       {#if c}<p class="muted">{known ? `${known} of ${lines.length} lines known.` : `${c.variations.length} variations, ${lines.length} lines.`} Finish one and the next opens.</p>{/if}
     </div>
@@ -109,7 +109,7 @@
       <section class="sec var" aria-label="Variation">
         {#key v.id}
         <div class="sec-head" in:rise={{ y: 8, ms: 320 }}>
-          <div class="row"><h2 class="vn">{v.name}</h2>{#if !path}<span class="spacer"></span>{@render review()}{@render shelf()}{/if}</div>
+          <div class="row"><h2 class="vn">{v.name}</h2>{#if !path}<span class="spacer"></span>{@render others()}{@render review()}{@render shelf()}{/if}</div>
           <div class="says"><Coach key={v.id}><p>{v.about}{#if v.other}{' '}Here you play other moves than in the rest of the course.{/if}</p>
             <p>{#if v.met.n}You met this in <b>{v.met.n}</b> game{v.met.n === 1 ? '' : 's'} ({band(c)}) and won {v.met.w}.{:else}It has not come up in your games yet ({band(c)}).{/if}</p>
             {#if shut}<p>It opens after {c.variations[c.variations.indexOf(v) - 1].name}. Or show me that you know the way there: {asks} line{asks === 1 ? '' : 's'} from memory.</p>{/if}</Coach></div>
@@ -141,6 +141,9 @@
 
 <style>
   .map { overflow: hidden; }
+  /* the name of the course is where another one is chosen */
+  .which { min-width: 0; margin: -0.1875rem 0 -0.1875rem -0.625rem; } .which :global(.pick) { padding: 0 0.625rem; min-height: 2.25rem; background: none; box-shadow: none; font-size: var(--fs-2xl); font-weight: 640; font-stretch: 104%; letter-spacing: -0.02em; }
+  .which :global(.pick:hover), .which :global(.pick[aria-expanded='true']) { background: var(--tint-2); }
   .vn { font-size: var(--fs-2xl); } .says { padding-top: var(--s-2); }
   .sec-head .acts { padding-top: var(--s-2); }
   .cnt { font-weight: 400; margin-left: 0.6em; }

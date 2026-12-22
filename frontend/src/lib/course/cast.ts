@@ -7,7 +7,7 @@ export const COACH: Person = { name: 'Mira', face: 'Mira', title: 'WGM', elo: 23
 const HOSTS: Host[] = [
   { name: 'Olive', face: 'Vera2', title: 'WCM', elo: 1250, country: 'GB', hello: 'Olive plays it safe and copies what she has seen. A good first opponent.', beaten: 'Wait, you knew that already?' },
   { name: 'Bruno', face: 'Ines', title: 'CM', elo: 1600, country: 'BR', hello: 'Bruno plays what most people play against you, and he plays it fast.', beaten: 'That usually works against others.' },
-  { name: 'Ines', face: 'Ivan', title: 'WIM', elo: 2050, country: 'ES', hello: 'Ines has read the theory. She knows where the London hurts.', beaten: 'Good. Next time I bring something new.' },
+  { name: 'Ines', face: 'Ivan', title: 'WIM', elo: 2050, country: 'ES', hello: 'Ines has read the theory. She knows where this opening hurts.', beaten: 'Good. Next time I bring something new.' },
   { name: 'Otto', face: 'Vera3', title: 'FM', elo: 2300, country: 'DE', hello: 'Otto likes a mess on the board. Stay calm and take what he gives.', beaten: 'Ha! Nobody gets out of that one.' },
 ]
 export type { Person }

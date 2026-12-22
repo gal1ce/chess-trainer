@@ -8,7 +8,7 @@
   /** The game in numbers, the player on the left. A count opens the first of those moves, then the next one. */
   let { game, moves, rated, mine, player, cur, onjump, live = false }: {
     game: any; moves: any[]; rated: Rating[]; mine: 'w' | 'b'; player: (c: 'w' | 'b') => Player; cur: number; onjump: (i: number) => void
-    /** a game that is still being played: only what is known by now */ live?: boolean
+    /** the game that was just played: what the analysis says about it (`stats`) comes a little later */ live?: boolean
   } = $props()
   const sides = $derived([mine, mine === 'w' ? 'b' : 'w'] as ('w' | 'b')[])
   const ROWS: [string, Rating, Rating[]][] = [
@@ -23,6 +23,8 @@
   function open(at: number[]) { last = at.find(i => i > last) ?? at[0]; onjump(last) }
 
   const acc = $derived(sides.map(c => (c === mine ? game.stats?.me : game.stats?.opp)?.accuracy ?? null))
+  /** the analysis is still on its way */
+  const waits = $derived(live && !game.stats && game.status !== 'error')
   const won = $derived(sides.map(c => (game.result === 'win') === (c === mine) && game.result !== 'draw'))
 
   // How strong the play looked: the level of the two players, moved by how far the accuracy is from what is usual in games of
@@ -49,13 +51,14 @@
 
 <div class="rep">
   <div class="r head"><span></span>{#each sides as c, i}<span class="p" class:won={won[i]}><span class="clip nm">{c === mine ? 'You' : player(c).name}</span><span class="pic"><Face player={player(c)} size={3.25} /></span></span>{/each}</div>
-  {#if !live}<div class="r"><span>Accuracy</span>{#each sides as c, i}<b class="tile {c}">{acc[i]?.toFixed(1) ?? '–'}</b>{/each}</div>{/if}
+  {#snippet tiles(l: (string | number | null | undefined)[])}{#each sides as c, i}<b class="tile {c}">{#if waits}<span class="wait" role="img" aria-label="Being worked out"><i></i><i></i><i></i></span>{:else}{l[i] ?? '–'}{/if}</b>{/each}{/snippet}
+  <div class="r" aria-busy={waits}><span>Accuracy</span>{@render tiles(acc.map(a => a?.toFixed(1)))}</div>
   <div class="grp">
     {#each table as t (t.kind)}<div class="r n" title={TIP[t.kind]}><span>{t.name}</span>
       {#each t.at as at, i}{#if i}<span class="mid"><Mark kind={t.kind} size="1.3rem" /></span>{/if}
         {#if at.length}<button class="c" aria-label="{t.name}, {sides[i] === mine ? 'you' : player(sides[i]).name}: {at.length}. Show them" aria-current={at.includes(cur) ? 'true' : undefined} onclick={() => open(at)}><b class="q-{t.kind}">{at.length}</b></button>{:else}<span class="c none">0</span>{/if}{/each}</div>{/each}
   </div>
-  {#if !live && played.some(x => x != null)}<div class="grp"><div class="r" title="An estimate from the accuracy, the speed of the game and both ratings. One game says little."><span>Played like</span>{#each sides as c, i}<b class="tile {c}">{played[i] ?? '–'}</b>{/each}</div></div>{/if}
+  {#if waits ? moves.length >= 20 : played.some(x => x != null)}<div class="grp"><div class="r" title="An estimate from the accuracy, the speed of the game and both ratings. One game says little."><span>Played like</span>{@render tiles(played)}</div></div>{/if}
   <div class="grp">
     {#each live ? [] : parts as p (p.name)}<div class="r n"><span>{p.name}</span>{#each p.each as e}<span class="c" title={e?.tip}>{#if e}<Mark kind={e.kind} size="1.3rem" /><span class="sr">{e.kind}</span>{:else}<span class="none">–</span>{/if}</span>{/each}</div>{/each}
     {#if used.some(x => x != null)}<div class="r n"><span>Time used</span>{#each used as u}<span class="c time">{u == null ? '–' : clockText(Math.round(u), false)}</span>{/each}</div>{/if}
@@ -74,6 +77,9 @@
   .tile { width: 4rem; height: 2.125rem; display: grid; place-items: center; border-radius: var(--r); font-weight: 680; font-size: var(--fs-lg); }
   .tile.w { background: #fff; color: #1d1d1f; } .tile.b { background: #3a3a3e; color: #fff; }
   :global([data-mode='light']) .tile.w { box-shadow: 0 1px 3px rgba(var(--shade-rgb), 0.22); }
+  .wait { display: flex; gap: 4px; } .wait i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: 0.25; animation: wait 1.4s var(--soft) infinite; } .wait i:nth-child(2) { animation-delay: 0.18s; } .wait i:nth-child(3) { animation-delay: 0.36s; }
+  @keyframes wait { 35% { opacity: 0.85; } 70% { opacity: 0.25; } }
+  @media (prefers-reduced-motion: reduce) { .wait i { animation: none; } } :global([data-anim='off']) .wait i { animation: none; }
   .c { min-width: 3rem; min-height: 1.625rem; padding: 0; display: grid; place-items: center; } button.c { background: none; border-radius: 7px; }
   button.c:hover:not(:disabled) { background: var(--tint-2); } button.c b { color: rgb(var(--q)); font-weight: 700; font-size: var(--fs-lg); }
   :global([data-mode='light']) button.c b { color: color-mix(in oklab, rgb(var(--q)) 72%, black); }

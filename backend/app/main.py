@@ -9,7 +9,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
-from . import claude, coords, course, db, engine, explain, idle, importer, jobs, lichess, own, people, play, player, profile, shapes, srs, tasks, train, worker
+from . import claude, coords, course, db, engine, explain, idle, importer, jobs, lichess, own, people, play, player, profile, shapes, srs, tasks, train, updates, worker
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
 DIST = db.ROOT / "frontend" / "dist"
@@ -24,6 +24,7 @@ async def lifespan(app: FastAPI):
     tasks.queue_missing_items()
     lichess.startup()
     idle.start()
+    updates.cleanup()
     yield
     worker.stop()
 
@@ -441,6 +442,30 @@ def coord_stats(mode: str, orientation: str):
 @app.get("/api/coords/positions")
 def coord_positions(n: int = 40):
     return coords.positions(n)
+
+
+# ------------------------------------------------------------------ updates
+@app.get("/api/update")
+def update_info(fresh: bool = False):
+    return updates.check(force=fresh) | {"started": updates.STARTED}
+
+
+@app.post("/api/update/apply")
+def update_apply():
+    return updates.apply()
+
+
+@app.post("/api/update/restart")
+def update_restart():
+    return updates.start_again()
+
+
+@app.post("/api/update/{how}")
+async def update_not_now(how: str, request: Request):
+    if how not in ("later", "skip"):
+        raise HTTPException(404)
+    getattr(updates, how)(str((await request.json())["version"]))
+    return {"ok": True}
 
 
 # ------------------------------------------------------------------ frontend

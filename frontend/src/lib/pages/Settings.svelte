@@ -20,12 +20,14 @@
   import Title from '../ui/Title.svelte'
   import { lookUp, mePlayer, setTitle, siteCountry, titleOf, titles } from '../people.svelte'
   import Icon from '../Icon.svelte'
+  import { look, restart, update } from '../update.svelte'
+  import { timeAgo } from '../format'
   import { Chess } from 'chess.js'
 
-  /** Seven parts, by what the player came to change; one is on screen at a time, beside the board that shows the result.
+  /** Eight parts, by what the player came to change; one is on screen at a time, beside the board that shows the result.
    *  Everything stands on two edges: names on the left one, controls on the right one. Pictures to choose from use the
    *  whole width between them. */
-  const PARTS = [{ v: 'board', l: 'Board and pieces' }, { v: 'marks', l: 'On the board' }, { v: 'layout', l: 'Layout' }, { v: 'sound', l: 'Sounds' }, { v: 'look', l: 'App look' }, { v: 'games', l: 'You and your games' }, { v: 'claude', l: 'Explanations' }]
+  const PARTS = [{ v: 'board', l: 'Board and pieces' }, { v: 'marks', l: 'On the board' }, { v: 'layout', l: 'Layout' }, { v: 'sound', l: 'Sounds' }, { v: 'look', l: 'App look' }, { v: 'games', l: 'You and your games' }, { v: 'claude', l: 'Explanations' }, { v: 'updates', l: 'Updates' }]
   const part = $derived(PARTS.some(p => p.v === route.query.part) ? route.query.part : 'board')
   const COLORS: { key: keyof Palette; label: string }[] = [
     { key: 'ground', label: 'Background' }, { key: 'surface', label: 'Table' }, { key: 'text', label: 'Text' }, { key: 'accent', label: 'Main button' },
@@ -53,6 +55,10 @@
     try { settings.v.lichess_token = (await api.post('/api/lichess/key', { key })).lichess; keyText = '' } catch (e: any) { keyErr = e.message }
     keyBusy = false
   }
+
+  let asked = $state(false)      // only an answer to the button is worth saying
+  $effect(() => { if (part === 'updates') { asked = false; look() } })
+  async function check() { await look(true); asked = true; if (update.v?.available) update.open = true }
 
   type Flag = 'showLast' | 'showRating' | 'showDests' | 'showHover' | 'showCheck' | 'showArrows' | 'showDrawn' | 'showBar' | 'showTaken' | 'showClock' | 'premoves' | 'autoQueen' | 'whiteBottom' | 'listTimes' | 'listSigns' | 'confetti'
   const MARKS: { k: Flag; l: string; h?: string }[] = [
@@ -263,7 +269,7 @@
           {@render flags([{ k: 'listSigns', l: 'Signs in the list of moves', h: 'Such as !! and ??.' }, { k: 'listTimes', l: 'Time taken for each move' }])}
           <div class="r">{@render name('Notation')}<Seg label="Notation" options={[{ v: 'letters', l: 'Nf3' }, { v: 'figurines', l: '♘f3' }]} value={prefs.v.notation} onchange={(v) => setUi({ notation: v as 'letters' | 'figurines' })} /></div></div>
         </section>
-      {:else}
+      {:else if part === 'claude'}
         <section><h2>Who writes them</h2>
           <p class="help lead">Stockfish finds what went wrong, {NAME[who]} puts it into words. It uses your own {who === 'gemini' ? 'Google AI' : 'Claude'} plan.</p>
           <div class="rows"><div class="r">{@render name('Written by', !has || has[who] ? '' : who === 'gemini' ? 'Not installed here. Install the Antigravity CLI, type agy in a terminal once and sign in with Google.' : 'Not installed here. Install Claude Code and sign in.')}<Seg label="Written by" options={[{ v: 'claude', l: 'Claude' }, { v: 'gemini', l: 'Gemini' }]} value={who} onchange={(v) => setWho(v as Who)} /></div>
@@ -281,6 +287,20 @@
         <section><h2>In the background</h2>
           <div class="rows"><label class="r">{@render name('Explanations a day, at most', 'For your recent games. Moves you open yourself are always explained.')}<input type="number" min="0" step="10" class="narrow" value={settings.v.claude_daily_cap} onchange={(e) => { const v = Math.max(0, Math.round(+e.currentTarget.value || 0)); e.currentTarget.value = String(v); save({ claude_daily_cap: v }) }} /></label></div>
         </section>
+      {:else if part === 'updates'}
+        {@const u = update.v}
+        <section>{#if u && !u.current}
+          <div class="rows top"><div class="r">{@render name('Runs from the source', u.changed ? 'The code has changed since the app was started.' : 'The app runs the newest code in its folder.')}{#if u.changed && u.can_restart}<button class="primary" disabled={update.busy} onclick={restart}>{update.busy ? 'Starting again…' : 'Start again'}</button>{/if}</div></div>
+          {#if u.changed && !u.can_restart}<p class="help">Stop it and run ./run.sh once more.</p>{/if}
+        {:else if u}
+          <div class="rows top">
+            <div class="r">{@render name(`Chess Trainer ${u.current}`, u.available ? `Version ${u.latest?.version} is ready.` : asked && !u.error ? 'This is the newest version.' : u.checked ? `Checked ${timeAgo(u.checked)}` : '')}
+              {#if u.available}<button class="primary" onclick={() => (update.open = true)}>Update</button>{:else}<button disabled={update.busy} onclick={check}>{update.busy ? 'Checking…' : 'Check now'}</button>{/if}</div>
+            <div class="r">{@render name('Look for a new version when the app is opened', 'Asks GitHub, at most every six hours. Nothing about you is sent.')}<Switch label="Look for a new version when the app is opened" on={settings.v.update_check !== false} onchange={(v) => save({ update_check: v })} /></div>
+          </div>
+          {#if u.error}<p class="err small" role="alert">{u.error}</p>{/if}
+        {/if}
+        {#if update.err && !update.open}<p class="err small" role="alert">{update.err}</p>{/if}</section>
       {/if}
       </div>{/key}
     </div>

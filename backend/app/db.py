@@ -247,6 +247,7 @@ DEFAULTS = {
     "kid_enabled": False,
     "met_max": 3500,                 # and at most this; 3500: no limit
     "met_min": 500,                  # courses: only opponents rated at least this count for what they play
+    "update_check": True,            # the installed app asks GitHub for a newer version when it is opened
     "titles": {},                    # titles the player gave: "me", "u-<chess.com name>" or "n-<hash of a name>"
     "bots": [                        # who can be played against, see play.py
         {"id": "pip", "name": "Pip", "title": "", "elo": 400, "about": "Takes whatever is standing there."},

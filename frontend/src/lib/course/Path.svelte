@@ -12,7 +12,8 @@
    *  the way from easy to hard. What lies further on is locked and grey; my own picture stands where I am. All sizes are in units of a field 660 wide. */
   let { course, at, onpick, locked = false }: { course: Course; at: string; onpick: (id: string) => void; locked?: boolean } = $props()
 
-  const DX = 82, DY = 60, HEAD = 124
+  const DX = 82, DY = 60, HEAD = 176
+  // HEAD leaves room for my picture between a heading and the first block under it
   const SWAY = [0, 1, 0, -1]
   type Spot = { v: Variation; x: number; y: number; right: boolean; up: boolean }
   const plan = $derived.by(() => {
@@ -91,7 +92,7 @@
       {@const far = shut(plan.spots.find(s => s.v.stage === h.stage)!.v)}
       <div class="stage" class:far style:--y={h.y}><span class="pic"><Face player={seat(them, 'b')} size={2.75} />{#if far}<span class="lk"><Icon name="lock" size={11} /></span>{/if}</span><div><h2>{course.stages[h.stage - 1]}</h2><small>Against {them.title} {them.name}, {h.known ? `${h.known} of ${h.n} known` : `${h.n} variations`}</small></div></div>
     {/each}
-    {#each plan.spots as s (s.v.id)}
+    {#each plan.spots as s, i (s.v.id)}
       {@const v = s.v}
       {@const known = isKnown(v)}
       {@const locked_ = shut(v)}
@@ -109,7 +110,7 @@
         </svg>
         {#if known}<span class="ok"><Icon name="check" size={11} /></span>{:else if locked_}<span class="ok lk"><Icon name="lock" size={11} /></span>{/if}
       </button>
-      <span class="name" class:left={!s.right} class:up={s.up} class:on={v.id === at} style:--x={s.x} style:--y={s.y} aria-hidden="true"><b>{v.name}</b>{#if !locked_ && !known}<span class="dashes s{v.stage}">{#each v.lines as l (l.id)}<i style:--f={fill(v, l)}></i>{/each}</span>{/if}<small>{status(v)}</small></span>
+      <span class="name" class:left={!s.right} class:up={s.up} class:aside={s.up && plan.spots[i + 1]?.v.id === at} class:on={v.id === at} style:--x={s.x} style:--y={s.y} aria-hidden="true"><b>{v.name}</b>{#if !locked_ && !known}<span class="dashes s{v.stage}">{#each v.lines as l (l.id)}<i style:--f={fill(v, l)}></i>{/each}</span>{/if}<small>{status(v)}</small></span>
     {/each}
     {#if here}<span class="me" style:--x={here.x} style:--y={here.y} aria-hidden="true"><Face player={mePlayer(course.side)} size={2} /></span>{/if}
   </div>
@@ -162,6 +163,8 @@
     left: calc((var(--x) + 90) * var(--k)); width: calc((570 - var(--x)) * var(--k) - 0.25rem); }
   .name.left { left: 0.25rem; width: calc((var(--x) - 90) * var(--k) - 0.25rem); text-align: right; }
   .name.up { margin-top: calc(-14 * var(--k)); }
+  /* my picture stands beside it, on the next block */
+  .name { transition: transform var(--t-page) var(--out); } .name.aside { transform: translateX(calc(24 * var(--k))); } .name.left.aside { transform: translateX(calc(-24 * var(--k))); }
   .name b { font-weight: 600; text-wrap: balance; } .name.on b { font-weight: 680; }
   @container (max-width: 420px) { .me { scale: 0.65; transform-origin: 50% 100%; } .stage h2 { font-size: var(--fs-xl); } .dashes i { width: 8px; } .name { gap: 0; line-height: 1.15; } .name b { font-size: 0.72rem; } .name small { font-size: 0.68rem; } }
 </style>

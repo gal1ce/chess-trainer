@@ -15,7 +15,8 @@ FIRST_PORT = 8765
 
 
 def _free_port() -> int:
-    for port in range(FIRST_PORT, FIRST_PORT + 50):
+    told = os.environ.pop("CT_PORT", "")                # after an update: where the open page is waiting
+    for port in ([int(told)] if told.isdecimal() else []) + list(range(FIRST_PORT, FIRST_PORT + 50)):
         with socket.socket() as s:
             s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)      # as uvicorn does: a port just left is free
             try:
@@ -24,6 +25,16 @@ def _free_port() -> int:
             except OSError:
                 continue
     raise SystemExit("No free port for Chess Trainer.")
+
+
+def show(port: int) -> None:
+    if os.environ.get("NO_BROWSER") == "1":
+        return
+    url = f"http://127.0.0.1:{port}"
+    try:
+        subprocess.Popen(["xdg-open", url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    except OSError:
+        webbrowser.open(url)
 
 
 def _open(port: int) -> None:
@@ -37,12 +48,7 @@ def _open(port: int) -> None:
     else:
         print("Chess Trainer did not start.", file=sys.stderr)
         return
-    if os.environ.get("NO_BROWSER") == "1":
-        return
-    try:
-        subprocess.Popen(["xdg-open", url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
-    except OSError:
-        webbrowser.open(url)
+    show(port)
 
 
 def main() -> None:
@@ -64,6 +70,9 @@ def main() -> None:
     os.environ.setdefault("CT_IDLE_MINUTES", "20")
     threading.Thread(target=_open, args=(port,), daemon=True).start()
     import uvicorn
+
+    from . import updates
+    updates.port = port
     try:
         uvicorn.run("app.main:app", host="127.0.0.1", port=port, log_level="warning")
     finally:

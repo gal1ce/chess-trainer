@@ -38,6 +38,7 @@ for part in python engine pages puzzles; do ${part}_part & pids+=($!); done
 for p in "${pids[@]}"; do wait "$p"; done
 
 mkdir -p "$D/app/backend/app"; cp backend/app/*.py "$D/app/backend/app/"; cp -r backend/app/courses "$D/app/backend/app/"
+cp packaging/version.txt "$D/app/"
 cp packaging/{install.sh,chess-trainer,icon.svg,README.txt} "$D/"
 chmod +x "$D/install.sh" "$D/chess-trainer"
 "$D/python/bin/python3" -m compileall -q "$D/python/lib" "$D/app/backend/app" || true

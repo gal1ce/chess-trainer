@@ -72,6 +72,8 @@
   let tab = $state<'report' | 'moves'>('report')
   $effect(() => { if (!g.end) tab = 'report' })
   const report = $derived(!!g.end && prefs.v.ratePlay && tab === 'report')
+  /** the same game among the others: once it is analysed, it has the accuracy of both */
+  const filed = $derived(g.saved ? history.games.find(x => x.id === g.saved) : undefined)
   const pairs = $derived(Array.from({ length: Math.ceil(g.moves.length / 2) }, (_, i) => i * 2))
   let sheet: HTMLElement | undefined = $state()
   $effect(() => { g.at; requestAnimationFrame(() => {
@@ -151,7 +153,7 @@
   {#if report}
     <section class="sec grow" aria-label="Report"><div class="sec-body first">
       <GameChart w={chances} cur={g.at - 1} pos={g.at} onjump={(p) => (g.back = p >= g.moves.length ? null : p)} name={(i) => (i ? `After ${Math.ceil(i / 2)}${i % 2 ? '.' : '…'} ${fmtSan(g.moves[i - 1].san, prefs.v.notation)}` : 'The start')} />
-      <Report live game={{ result: g.end!.result }} moves={played} rated={g.moves.map((_, i) => g.rated(i) ?? 'forced')} mine={color} player={(c) => (c === color ? mePlayer(c) : botPlayer(them, c))} cur={g.at - 1} onjump={jump} />
+      <Report live game={{ ...filed, result: g.end!.result }} moves={played} rated={g.moves.map((_, i) => g.rated(i) ?? 'forced')} mine={color} player={(c) => (c === color ? mePlayer(c) : botPlayer(them, c))} cur={g.at - 1} onjump={jump} />
       <Past bot={them.id} name={them.name} />
     </div></section>
   {:else}

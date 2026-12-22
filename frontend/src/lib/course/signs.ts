@@ -28,7 +28,32 @@ import bird from '@phosphor-icons/core/assets/fill/bird-fill.svg?raw'
 import horse from '@phosphor-icons/core/assets/fill/horse-fill.svg?raw'
 import axe from '@phosphor-icons/core/assets/fill/axe-fill.svg?raw'
 import rocketLaunch from '@phosphor-icons/core/assets/fill/rocket-launch-fill.svg?raw'
+import sneakerMove from '@phosphor-icons/core/assets/fill/sneaker-move-fill.svg?raw'
+import eye from '@phosphor-icons/core/assets/fill/eye-fill.svg?raw'
+import coffee from '@phosphor-icons/core/assets/fill/coffee-fill.svg?raw'
+import footprints from '@phosphor-icons/core/assets/fill/footprints-fill.svg?raw'
+import compass from '@phosphor-icons/core/assets/fill/compass-fill.svg?raw'
+import bomb from '@phosphor-icons/core/assets/fill/bomb-fill.svg?raw'
+import target from '@phosphor-icons/core/assets/fill/target-fill.svg?raw'
+import cookie from '@phosphor-icons/core/assets/fill/cookie-fill.svg?raw'
+import musicNotes from '@phosphor-icons/core/assets/fill/music-notes-fill.svg?raw'
+import champagne from '@phosphor-icons/core/assets/fill/champagne-fill.svg?raw'
+import scroll from '@phosphor-icons/core/assets/fill/scroll-fill.svg?raw'
+import forkKnife from '@phosphor-icons/core/assets/fill/fork-knife-fill.svg?raw'
+import pianoKeys from '@phosphor-icons/core/assets/fill/piano-keys-fill.svg?raw'
+import anchor from '@phosphor-icons/core/assets/fill/anchor-fill.svg?raw'
+import mountains from '@phosphor-icons/core/assets/fill/mountains-fill.svg?raw'
+import campfire from '@phosphor-icons/core/assets/fill/campfire-fill.svg?raw'
+import clover from '@phosphor-icons/core/assets/fill/clover-fill.svg?raw'
+import scales from '@phosphor-icons/core/assets/fill/scales-fill.svg?raw'
+import sun from '@phosphor-icons/core/assets/fill/sun-fill.svg?raw'
+import lightning from '@phosphor-icons/core/assets/fill/lightning-fill.svg?raw'
+import ghost from '@phosphor-icons/core/assets/fill/ghost-fill.svg?raw'
+import alien from '@phosphor-icons/core/assets/fill/alien-fill.svg?raw'
+import hammer from '@phosphor-icons/core/assets/fill/hammer-fill.svg?raw'
+import flask from '@phosphor-icons/core/assets/fill/flask-fill.svg?raw'
 
-const RAW: Record<string, string> = { blueprint, 'flip-horizontal': flipHorizontal, copy, shield, handshake, 'hand-fist': handFist, crown, gift, baseball, 'cloud-lightning': cloudLightning, siren, wall, 'vinyl-record': vinylRecord, 'boxing-glove': boxingGlove, skull, 'road-horizon': roadHorizon, 'castle-turret': castleTurret, sword, binoculars, crosshair, 'caret-double-up': caretDoubleUp, windmill, flame, timer, 'hand-coins': handCoins, bird, horse, axe, 'rocket-launch': rocketLaunch }
+const RAW: Record<string, string> = { blueprint, 'flip-horizontal': flipHorizontal, copy, shield, handshake, 'hand-fist': handFist, crown, gift, baseball, 'cloud-lightning': cloudLightning, siren, wall, 'vinyl-record': vinylRecord, 'boxing-glove': boxingGlove, skull, 'road-horizon': roadHorizon, 'castle-turret': castleTurret, sword, binoculars, crosshair, 'caret-double-up': caretDoubleUp, windmill, flame, timer, 'hand-coins': handCoins, bird, horse, axe, 'rocket-launch': rocketLaunch,
+  'sneaker-move': sneakerMove, eye, coffee, footprints, compass, bomb, target, cookie, 'music-notes': musicNotes, champagne, scroll, 'fork-knife': forkKnife, 'piano-keys': pianoKeys, anchor, mountains, campfire, clover, scales, sun, lightning, ghost, alien, hammer, flask }
 /** the drawing alone, on a field of 256 */
 export const SIGNS = Object.fromEntries(Object.entries(RAW).map(([k, s]) => [k, [...s.matchAll(/ d="([^"]+)"/g)].map(m => m[1]).join('')]))

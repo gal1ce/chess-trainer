@@ -32,6 +32,7 @@
   import { run as lesson } from './lib/course/course.svelte'
   import Progress from './lib/pages/Progress.svelte'
   import Review from './lib/pages/Review.svelte'
+  import Update from './lib/ui/Update.svelte'
   import Settings from './lib/pages/Settings.svelte'
   import Setup from './lib/pages/Setup.svelte'
   import Profile from './lib/pages/Profile.svelte'
@@ -262,7 +263,7 @@
   </div>
   <Jump bind:open={jump} />
   <PlayerCard />
-  {#if !setup}<Notice />{/if}
+  {#if !setup}<Notice /><Update />{/if}
 </Tooltip.Provider>
 
 <style>

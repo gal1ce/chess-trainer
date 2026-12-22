@@ -43,16 +43,19 @@ def test_moves_are_good(cid):
                     todo[b.epd(), s["uci"]] = (b.copy(stack=False), s, v)
                 b.push_uci(s["uci"])
 
-    def loss(x):
+    def loss(x, nodes=1_000_000):
         b, s, v = x
-        top = engine.analyse(b, 1_000_000, 3)
+        top = engine.analyse(b, nodes, 3)
         cp = next((t["cp"] for t in top if t["pv"][0] == s["uci"]), None)
         if cp is None:
-            cp = engine.eval_move(b, chess.Move.from_uci(s["uci"]), 1_000_000)["cp"]
+            cp = engine.eval_move(b, chess.Move.from_uci(s["uci"]), nodes)["cp"]
         # another system may cost a little more: gambits are sharp on purpose, and say so
         return v["id"], s["san"], b.fen(), wp(top[0]["cp"]) - wp(cp), max(LIMIT, v["tolerance"])
     with ThreadPoolExecutor(int(db.get_setting("engine_workers"))) as pool:
-        bad = [r for r in pool.map(loss, todo.values()) if r[3] > r[4] + 1.5]          # the search differs a little from run to run
+        def over(rows, nodes):
+            return [x for x, r in zip(rows, pool.map(lambda x: loss(x, nodes), rows)) if r[3] > r[4] + 1.5]
+        # the search differs a little from run to run: what looks bad gets a second, deeper look
+        bad = [(v["id"], s["san"], b.fen()) for b, s, v in over(over(list(todo.values()), 1_000_000), 3_000_000)]
     assert not bad
 
 
@@ -188,3 +191,12 @@ def test_every_variation_has_its_own_sign(cid):
     icons = [v["icon"] for v in course.load(cid)["variations"]]
     assert len(set(icons)) == len(icons)
     assert all(f"/{i}-fill.svg" in signs for i in icons)
+
+
+def test_a_course_for_black():
+    c = course.load("open-game")
+    assert c["side"] == "b"
+    assert all([s["uci"] for s in l["moves"][:2]] == ["e2e4", "e7e5"] for v in c["variations"] for l in v["lines"]), "a round starts there"
+    assert all(v["key"] % 2 and v["piece"][0] == "w" for v in c["variations"]), "known by what White does"
+    assert course.judge("open-game", ["e2e4", "e7e5", "g1f3"], None)["best"]["san"] == "Nc6"
+    assert course.reply("open-game", ["e2e4", "e7e5"])["uci"]

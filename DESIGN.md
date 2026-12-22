@@ -171,7 +171,8 @@ The root is 16px, 18.5px from 3000px wide, times the text size chosen in Setting
 - A list of moves is made of `ui/MoveCell.svelte` (sign before the move, move in its colour, only where there is something to say) and
   `ui/MoveTimes.svelte` (time as bars). The result closes the list as a quiet row, never a pill.
 - The overview of a review is a report (`review/Report.svelte`): both players, the winner's picture with a green edge (the one outline on a picture,
-  asked for), accuracy on tiles in the colour of the pieces, a row for each sign, "Played like", the parts of the game, time used.
+  asked for), accuracy on tiles in the colour of the pieces, a row for each sign, "Played like", the parts of the game, time used. Right after a game
+  against a bot it stands on Play too; accuracy and "Played like" show three quiet dots until the analysis has them.
 
 The player may set the order (Settings, Layout): menu, board, win bar and the two columns of a page each change sides
 (`menuAt`, `boardAt`, `barAt`, `colsAt`; classes on `.shell`). It is CSS order only, so no page knows about it. A new page
@@ -275,6 +276,7 @@ system's reduced-motion setting cuts everything to 1 ms.
   player's own picture stands on the block at hand. Each part has a person who plays the other side (`course/cast.ts`), and in a round the seat is taken by whoever really played the move.
 - The path can be put away (Hide, key P) and stays away until asked for again (`coursePath`); its button then stands in the head of what is left. Board and panel then stand
   in the middle as on Play (`.paired`): a narrow text never lies at the left of a wide empty side.
+- The heading over the path is the name of the course and the menu of the others: never the name twice in a row. The course looked at last opens again.
 - **Coach** (`course/Coach.svelte`): everything a lesson has to say comes from one person in one bubble, right above the buttons: notes, hints, verdicts. She nods or shakes her head, the bubble
   turns green or red for a moment. Short, concrete sentences; no exclamation marks, no points or streaks.
 - Libraries: chessground (board), bits-ui (menus, dialog, tooltip), motion (springs), d3-shape and d3-scale (curves),

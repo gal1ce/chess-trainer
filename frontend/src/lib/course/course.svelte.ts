@@ -19,13 +19,14 @@ export type Reply = { uci: string | null; san: string; source: 'games' | 'liches
 type Judged = { ok: boolean; course: boolean; loss: number; best: { uci: string; san: string }; book: { uci: string; san: string } | null }
 
 export const courses = $state({ list: [] as Listed[], v: null as Course | null, err: '' })
+const LAST = 'ct-course'                                // the course looked at last opens again
 let asked = 0
 export async function loadCourse(id?: string) {
   try {
     if (!courses.list.length || !id) courses.list = await api.get('/api/courses')
-    const cid = courses.list.some(c => c.id === id) ? id! : courses.list[0]?.id
+    const cid = [id, localStorage.getItem(LAST)].find(x => courses.list.some(c => c.id === x)) ?? courses.list[0]?.id
     const mine = ++asked, got = cid ? await api.get(`/api/courses/${cid}`) : null
-    if (got && mine === asked) courses.v = got          // an older answer does not replace a newer one
+    if (got && mine === asked) { courses.v = got; localStorage.setItem(LAST, cid!) }          // an older answer does not replace a newer one
     courses.err = ''
   } catch (e) { courses.err = (e as Error).message }
 }
@@ -235,10 +236,13 @@ class Run {
   #round() {
     this.#turn++; this.rest = false; this.reply = null; this.first = this.asked = 0; this.misses = 0; this.#ask()
     this.moves = []
-    // the first move is always the same one, so it is made for the player
-    const first = courses.v!.variations[0].lines[0].moves[0]
-    if (this.side === 'w') this.#later(() => { this.moves = [first]; this.#answer() }, 450)
-    else this.#answer()
+    // what every line of the course begins with is made for the player, up to a move of their own: 1.d4, or 1.e4 e5
+    const [one, ...rest] = courses.v!.variations.flatMap(v => v.lines.map(l => l.moves))
+    let n = 0
+    while (one[n] && rest.every(l => l[n]?.uci === one[n].uci)) n++
+    if ((n % 2 ? 'w' : 'b') !== this.side) n--
+    const begin = (i: number) => { if (i > n) this.#answer(); else this.#later(() => { this.moves = one.slice(0, i); begin(i + 1) }, 450) }
+    begin(1)
   }
   async #answer() {
     const turn = this.#turn

@@ -59,7 +59,7 @@
     if (run.phase !== 'watch' && run.good && run.moves.length > run.task!.from + 1) return { key: 'y' + run.good, text: YES[run.good % YES.length], mood: 'yes' }
     // a move without a note is still named, so the coach does not go on about something older
     if (run.phase === 'watch' && last && run.moves.length > 1) return { key: at + 'mv', text: `${(run.moves.length % 2 ? 'w' : 'b') === run.side ? 'You play' : `${them.name} plays`} ${fmtSan(last.san, fig)}.` }
-    if (run.phase === 'watch') return { key: 'w' + run.i, text: run.i ? 'The next line starts where Black does something else.' : `Watch first. ${them.hello}` }
+    if (run.phase === 'watch') return { key: 'w' + run.i, text: run.i ? `The next line starts where ${run.side === 'w' ? 'Black' : 'White'} does something else.` : `Watch first. ${them.hello}` }
     return run.phase === 'help' ? { key: 'p' + run.i, text: 'Your turn. I marked the piece that moves, you find the square.' }
       : { key: 'm' + run.i, text: gate ? `Line ${run.i + 1}, from ${run.task!.v.name}. No help this time.` : 'Now without me. Take your time.' }
   })

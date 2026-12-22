@@ -6,11 +6,10 @@ exercises. It also has puzzles, bots and a squares drill. Everything runs on you
 ## Install (64-bit Linux, Ubuntu 22.04 or newer, or similar)
 
 ```sh
-curl -L https://github.com/gal1ce/chess-trainer/releases/latest/download/chess-trainer-linux-x86_64.tar.gz | tar xz
-./chess-trainer/install.sh
+curl -fsSL https://raw.githubusercontent.com/gal1ce/chess-trainer/main/install.sh | sh
 ```
 
-Then open **Chess Trainer** from your application menu. The first start asks for your name, your chess.com username and how it should look.
+It opens by itself. Later, open **Chess Trainer** from your application menu, or type `chess-trainer` in a terminal. The first start asks for your name, your chess.com username and how it should look.
 
 ## Clearer explanations with Gemini or Claude (optional)
 
@@ -25,8 +24,8 @@ Sign in with Google when `agy` asks, close it, and start Chess Trainer again. Cl
 
 ## Update and remove
 
-- **Update:** run the two install lines again. Your games and settings stay.
-- **Remove:** `./chess-trainer/install.sh --remove`
+- **Update:** the app tells you when there is a new version; press *Update now*. Your games and settings stay. (0.1.7 and older: run the install line once more.)
+- **Remove:** `~/.local/share/chess-trainer/program/install.sh --remove`
 
 ## Run it from the source
 
@@ -38,7 +37,7 @@ cd chess-trainer
 ./run.sh
 ```
 
-The first start fetches the dependencies and Stockfish. Then open http://127.0.0.1:8765, or start it with `./run.sh --open`. Python (FastAPI, SQLite) is in `backend/`, the pages (Svelte) are in `frontend/`. `packaging/build.sh` makes the Linux package.
+The first start fetches the dependencies and Stockfish. Then open http://127.0.0.1:8765, or start it with `./run.sh --open`. `./install.sh --source` puts this copy into the application menu. Python (FastAPI, SQLite) is in `backend/`, the pages (Svelte) are in `frontend/`. `packaging/build.sh` makes the Linux package.
 
 Tests: `cd backend && uv run pytest`, and `cd frontend && npm run check`.
 

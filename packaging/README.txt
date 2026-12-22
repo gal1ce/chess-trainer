@@ -11,7 +11,7 @@ Everything it needs is inside; nothing is installed system-wide and no password 
 It ends by itself about 20 minutes after you close its last browser tab.
 
 Your games and settings:  ~/.local/share/chess-trainer/data   (nobody else can see them)
-Update:                   unpack the new version and run ./install.sh again, your data stays
+Update:                   the app tells you about a new version when you open it: Update now. Your data stays
 Remove:                   ./install.sh --remove
 
 Clearer explanations are optional. They are written on your own plan, by one of:
