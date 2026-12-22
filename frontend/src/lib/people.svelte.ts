@@ -66,10 +66,11 @@ export const card = $state<{ v: Card | null }>({ v: null })
 export const canEdit = (p: Player) => !p.anon && (!p.bot || bots().some(b => b.id === p.bot))
 export const editPlayer = (p: Player) => { const b = p.bot && bots().find(x => x.id === p.bot); card.v = b ? { bot: b } : { player: p } }
 
-/** the player's rating now: after the last rated game, in the speed they play these days */
+/** the player's rating now: after the last rated game, in the speed they play these days.
+ *  An account without rated games has the number chess.com wrote beside its name in the last one */
 const myRating = $derived.by(() => {
   const main = settings.v.main_account || mainAccount(history.games), gs = history.games.filter(g => g.account === main), c = currentClass(gs)
-  return gs.find(g => g.time_class === c && g.rated && myElo(g))
+  return gs.find(g => g.time_class === c && g.rated && myElo(g)) ?? gs.find(g => g.rated && myElo(g)) ?? gs.find(g => myElo(g))
 })
 export const mePlayer = (color: 'w' | 'b', name = settings.v.player_name || settings.v.main_account || 'You'): Player => ({ color, name, me: true, rating: myRating && myElo(myRating), site: settings.v.main_account })
 export const botPlayer = (b: Bot, color: 'w' | 'b'): Player => ({ color, name: b.name, title: b.title, rating: b.elo, bot: b.id, face: b.face || FACES[b.id] })

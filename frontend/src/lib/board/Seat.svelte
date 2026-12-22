@@ -34,7 +34,8 @@
 <style>
   .seat { display: flex; align-items: center; gap: var(--s-2); min-width: 0; padding: calc(var(--in) - 0.375rem) var(--in) calc(var(--in) - 0.375rem) calc(var(--in) - 0.375rem); }
   .id { flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: 0.875rem; padding: 0.375rem; }
-  .tx { --tk: 1.25rem; display: flex; flex-direction: column; min-width: 0; }
+  /* from the top edge of the picture down, so both names stand alike whatever is under them */
+  .tx { --tk: 1.25rem; align-self: flex-start; display: flex; flex-direction: column; min-width: 0; }
   .line { display: flex; align-items: center; gap: 0.45rem; min-width: 0; font-size: var(--fs-lg); line-height: 1.45rem; }
   .sub { color: var(--muted); }
 </style>
