@@ -12,17 +12,17 @@ def check_setting(key: str, value) -> None:
         raise ValueError(f"A name has up to {LONGEST} characters.")
     if key == "accounts" and not (isinstance(value, list) and all(isinstance(a, str) and people.NAME.fullmatch(a.lower()) for a in value)):
         raise ValueError("A chess.com username has only letters, numbers, - and _.")
-    if key == "main_account" and value not in db.get_setting("accounts"):
-        raise ValueError("The main account is one of your accounts.")
+    if key == "main_account":
+        raise ValueError("The main account is the first one of your accounts.")
     if key == "country" and not (isinstance(value, str) and re.fullmatch(r"|none|[A-Z]{2}", value)):
         raise ValueError("A country is a code of two letters.")
     if key in ("setup_done", "claude_on") and not isinstance(value, bool):
         raise ValueError(f"{key} is true or false.")
 
 
-def accounts_changed() -> None:
-    """The main account is always one of them; their games are fetched right away."""
+def accounts_changed(before: list[str]) -> None:
+    """The first one is the main account. The games of a new one are fetched right away; another order alone fetches nothing."""
     names = db.get_setting("accounts")
-    if db.get_setting("main_account") not in names:
-        db.set_setting("main_account", names[0] if names else "")
-    tasks.sync_all()
+    db.set_setting("main_account", names[0] if names else "")
+    if set(names) != set(before):
+        tasks.sync_all()

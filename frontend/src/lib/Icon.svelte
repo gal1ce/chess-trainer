@@ -50,8 +50,10 @@
   import settingsF from '@phosphor-icons/core/assets/fill/gear-six-fill.svg?raw'
   import hintF from '@phosphor-icons/core/assets/fill/lightbulb-fill.svg?raw'
   import clockF from '@phosphor-icons/core/assets/fill/clock-fill.svg?raw'
+  import gripR from '@phosphor-icons/core/assets/bold/dots-six-vertical-bold.svg?raw'
+  import crownF from '@phosphor-icons/core/assets/fill/crown-fill.svg?raw'
   import warningF from '@phosphor-icons/core/assets/fill/warning-fill.svg?raw'
-  const ICONS = { person: personR, practice: practiceR, games: gamesR, openings: openingsR, progress: progressR, squares: squaresR, settings: settingsR, first: firstR, prev: prevR, next: nextR, last: lastR, up: upR, down: downR, flip: flipR, focus: focusR, close: closeR, check: checkR, hint: hintR, eye: eyeR, play: playR, pause: pauseR, sync: syncR, upload: uploadR, arrow: arrowR, sound: soundR, mute: muteR, sun: sunR, moon: moonR, link: linkR, reset: resetR, clock: clockR, search: searchR, retry: retryR, warning: warningR, bot: playbotR, edit: editR, flag: flagR, branch: branchR, plus: plusR, minus: minusR }
+  const ICONS = { grip: gripR, crown: crownF, person: personR, practice: practiceR, games: gamesR, openings: openingsR, progress: progressR, squares: squaresR, settings: settingsR, first: firstR, prev: prevR, next: nextR, last: lastR, up: upR, down: downR, flip: flipR, focus: focusR, close: closeR, check: checkR, hint: hintR, eye: eyeR, play: playR, pause: pauseR, sync: syncR, upload: uploadR, arrow: arrowR, sound: soundR, mute: muteR, sun: sunR, moon: moonR, link: linkR, reset: resetR, clock: clockR, search: searchR, retry: retryR, warning: warningR, bot: playbotR, edit: editR, flag: flagR, branch: branchR, plus: plusR, minus: minusR }
   const FILLED: Partial<Record<IconName, string>> = { person: personF, practice: practiceF, games: gamesF, openings: openingsF, progress: progressF, squares: squaresF, settings: settingsF, bot: playbotF, hint: hintF, clock: clockF, warning: warningF }
   export type IconName = keyof typeof ICONS
 </script>

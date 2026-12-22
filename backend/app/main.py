@@ -77,12 +77,13 @@ async def put_settings(request: Request):
         if k == "titles":
             people.check_titles(v)
     harder = body.get("puzzle_level", db.get_setting("puzzle_level")) != db.get_setting("puzzle_level")
+    before = db.get_setting("accounts")
     for k, v in body.items():
         db.set_setting(k, v)
     if harder:
         lichess.new_level()
     if "accounts" in body:
-        player.accounts_changed()
+        player.accounts_changed(before)
     if body.get("setup_done") or body.get("claude_on") or "writer" in body:
         await run_in_threadpool(tasks.queue_recent_explanations)
     return db.all_settings()

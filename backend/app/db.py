@@ -166,6 +166,9 @@ def init() -> None:
         ex("ALTER TABLE people ADD COLUMN country TEXT")
         ex("UPDATE people SET fetched=0")                    # known without it: asked for again when next seen
     _adopt()
+    names, main = get_setting("accounts"), get_setting("main_account")
+    if main in names[1:]:                                    # the first one is the main one; it was a choice of its own before
+        set_setting("accounts", [main, *(n for n in names if n != main)])
 
 
 def _adopt() -> None:
@@ -210,8 +213,8 @@ def ex(sql: str, *args) -> sqlite3.Cursor:
 DEFAULTS = {
     "setup_done": False,             # the first questions (who you are, which accounts) have been answered
     "player_name": "",               # what the app calls the player; empty: the main account
-    "accounts": [],                  # chess.com usernames
-    "main_account": "",
+    "accounts": [],                  # chess.com usernames, the main one first
+    "main_account": "",              # follows from accounts (player.accounts_changed)
     "country": "",                   # the player's flag: a two-letter code or none; empty: the one of the main account on chess.com
     "engine_path": "",               # empty: found by engine.find()
     "engine_workers": max(1, min(16, (os.cpu_count() or 4) - 2)),

@@ -237,7 +237,7 @@
           </div>{#if meErr}<p class="err small" role="alert">{meErr}</p>{/if}
         </section>
         <section><h2>Your chess.com accounts</h2>
-          <p class="help lead">Your photo, rating and flag come from the main one. Games are fetched from all of them, and stay when you remove an account.</p>
+          <p class="help lead">The first one is your main account: your photo, rating and flag come from it. Drag them into the order you want. Games are fetched from all of them, and stay when you remove an account.</p>
           <Accounts />
         </section>
         <section><h2>Puzzles</h2>
