@@ -107,7 +107,7 @@
     </div>
   </section>
   <section class="sec" aria-label="Bots">
-    <div class="sec-head"><div class="row"><h2>Bots</h2><span class="spacer"></span><button class="small" onclick={add}><Icon name="plus" size={12} /> Add a bot</button></div></div>
+    <div class="sec-head"><div class="row bh"><h2>Bots</h2><span class="spacer"></span><button class="small" onclick={add}><Icon name="plus" size={12} /> Add a bot</button></div></div>
     <div class="sec-body">
       <div class="bots">
         {#each bots() as b (b.id)}
@@ -186,6 +186,7 @@
   .who { flex: 1; min-width: 0; justify-content: flex-start; gap: var(--s-4); padding: 0.6rem 0.75rem; background: none !important; text-align: left; font-weight: 400; }
   .tx { min-width: 0; display: flex; flex-direction: column; gap: 3px; } .nm { display: flex; gap: 0.45rem; align-items: center; font-size: var(--fs-lg); min-width: 0; } .nm b { font-weight: 640; }
   /* the corner belongs to the board's own buttons */
+  .bh { padding-right: 4.5rem; }
   .say { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-right: 4.5rem; } .say h1 { font-size: var(--fs-xl); }
   .ctl { display: flex; flex-direction: column; gap: var(--s-2); } .ctl > .btn, .ctl > .big { width: 100%; }
   .keys { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; } .keys button { padding-inline: 0; min-width: 0; }

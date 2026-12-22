@@ -11,12 +11,12 @@
   $effect(() => { const n = player?.site; if (!n) return; const t = setTimeout(() => lookUp(n), 180); return () => clearTimeout(t) })
   // the drawings are loaded with the first bot that needs one
   let drawn = $state('')
-  $effect(() => { const s = player.bot && !src ? player.face || player.bot : ''; if (!s) { drawn = ''; return } let on = true; import('./faces').then(m => { if (on) drawn = m.face(s) }, () => {}); return () => { on = false } })
+  $effect(() => { const s = player?.bot && !src ? player.face || player.bot : ''; if (!s) { drawn = ''; return } let on = true; import('./faces').then(m => { if (on) drawn = m.face(s) }, () => {}); return () => { on = false } })
 </script>
 
 <span class="face" style:width="{size}rem" style:height="{size}rem" style:border-radius="{Math.min(0.75, size * 0.17)}rem" aria-hidden="true">
   {#if src && bad !== src}{#key src}<img class="ph" {src} alt="" onerror={() => (bad = src)} />{/key}
-  {:else if player.bot}{#if drawn}<img class="ph" src={drawn} alt="" />{/if}
+  {:else if player?.bot}{#if drawn}<img class="ph" src={drawn} alt="" />{/if}
   {:else}<span class="no">{@html person}</span>{/if}
 </span>
 
