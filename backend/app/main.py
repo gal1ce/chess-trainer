@@ -9,7 +9,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
-from . import claude, coords, db, engine, explain, idle, importer, jobs, lichess, own, people, play, player, profile, shapes, srs, tasks, train, worker
+from . import claude, coords, course, db, engine, explain, idle, importer, jobs, lichess, own, people, play, player, profile, shapes, srs, tasks, train, worker
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
 DIST = db.ROOT / "frontend" / "dist"
@@ -58,9 +58,15 @@ def status():
     return {"games": games, "latest_game": latest, "jobs": jobs.counts(), "workers": worker.state, "accounts": accounts}
 
 
+def _settings() -> dict:
+    """The Lichess key stays here: the page only learns whether there is one."""
+    s = db.all_settings()
+    return s | {"lichess_token": bool(s.get("lichess_token"))}
+
+
 @app.get("/api/settings")
 def get_settings():
-    return db.all_settings()
+    return _settings()
 
 
 @app.put("/api/settings")
@@ -74,8 +80,12 @@ async def put_settings(request: Request):
         profile.check_setting(k, v)
         if k == "bots":
             play.check_bots(v)
+        if k in ("met_min", "met_max") and (type(v) is not int or not 0 <= v <= 3500):
+            raise HTTPException(400, "A rating is between 0 and 3500.")
         if k == "titles":
             people.check_titles(v)
+    if body.get("met_min", db.get_setting("met_min")) > body.get("met_max", db.get_setting("met_max")):
+        raise HTTPException(400, "The lowest rating is above the highest.")
     harder = body.get("puzzle_level", db.get_setting("puzzle_level")) != db.get_setting("puzzle_level")
     before = db.get_setting("accounts")
     for k, v in body.items():
@@ -86,7 +96,7 @@ async def put_settings(request: Request):
         player.accounts_changed(before)
     if body.get("setup_done") or body.get("claude_on") or "writer" in body:
         await run_in_threadpool(tasks.queue_recent_explanations)
-    return db.all_settings()
+    return _settings()
 
 
 @app.get("/api/setup")
@@ -170,8 +180,8 @@ def profile_countries(find: bool = False):
 
 
 @app.get("/api/profile/site")
-def profile_site():
-    return profile.mine()
+def profile_site(name: str = ""):
+    return profile.mine(name)
 
 
 @app.get("/api/profile/finds")
@@ -350,6 +360,66 @@ def explain_by_key(key: str):
     if r is None:                 # not built yet (it is built in the background after a wrong move)
         return {"key": key, "template": None, "prose": None, "status": "building"}
     return r
+
+
+# ------------------------------------------------------------------ opening courses
+@app.get("/api/opponents")
+def opponents(side: str = ""):
+    """The ratings of the people I have played, lowest first."""
+    return course.opponents(side)
+
+
+@app.get("/api/courses")
+def courses():
+    return course.listing()
+
+
+@app.get("/api/courses/{cid}")
+def course_one(cid: str):
+    try:
+        return course.get(cid)
+    except KeyError:
+        raise HTTPException(404, "no such course")
+
+
+@app.post("/api/courses/{cid}/line")
+async def course_line(cid: str, request: Request):
+    b = await request.json()
+    try:
+        return course.record(cid, b["variation"], b["line"], bool(b["clean"]))
+    except KeyError:
+        raise HTTPException(404, "no such line")
+
+
+@app.post("/api/courses/{cid}/open")
+async def course_open(cid: str, request: Request):
+    try:
+        return course.unlock(cid, (await request.json())["variation"])
+    except KeyError:
+        raise HTTPException(404, "no such variation")
+
+
+@app.post("/api/courses/{cid}/judge")
+async def course_judge(cid: str, request: Request):
+    b = await request.json()
+    try:
+        return await run_in_threadpool(course.judge, cid, b["moves"], b.get("uci"))
+    except KeyError:
+        raise HTTPException(404, "no such course")
+
+
+@app.post("/api/courses/{cid}/reply")
+async def course_reply(cid: str, request: Request):
+    b = await request.json()
+    try:
+        return await run_in_threadpool(course.reply, cid, b["moves"])
+    except KeyError:
+        raise HTTPException(404, "no such course")
+
+
+@app.post("/api/lichess/key")
+async def lichess_key(request: Request):
+    return await run_in_threadpool(course.set_token, str((await request.json()).get("key", "")))
 
 
 # ------------------------------------------------------------------ coordinates

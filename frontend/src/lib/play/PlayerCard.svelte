@@ -3,6 +3,7 @@
   import { own } from '../art.svelte'
   import { bots, botPlayer, card, dropFace, keyOf, photoOf, putFace, setTitle, siteCountry, titleOf, titles, type Bot } from '../people.svelte'
   import { saveSetting, saveSettings, settings } from '../stores.svelte'
+  import { game } from './game.svelte'
   import Face from '../ui/Face.svelte'
   import Land from '../ui/Land.svelte'
   import Title, { TITLES } from '../ui/Title.svelte'
@@ -36,7 +37,7 @@
       return
     }
     const v = { ...bot, name: bot.name.trim(), title: title.trim(), about: bot.about.trim() }
-    if (await run(() => saveSetting('bots', what!.fresh ? [...bots(), v] : bots().map(x => (x.id === v.id ? v : x))))) close(v.id)
+    if (await run(() => saveSetting('bots', what!.fresh ? [...bots(), v] : bots().map(x => (x.id === v.id ? v : x))))) { game.changed(v); close(v.id) }
   }
   async function remove() {
     if (!sure) { sure = true; return }
@@ -70,6 +71,7 @@
             <div class="f"><label><span class="small muted">Title</span><input name="title" bind:value={title} maxlength="8" placeholder={given || 'None'} spellcheck="false" autocomplete="off" /></label>
               <div class="quick" role="group" aria-label="Titles">{#each TITLES as t}<button type="button" aria-pressed={title.trim().toUpperCase() === t} aria-label={t} onclick={() => (title = title.trim().toUpperCase() === t ? '' : t)}><Title title={t} /></button>{/each}</div></div>
             {#if bot}
+              <div class="f"><span class="small muted">Flag</span><Land bot align="start" value={bot.country ?? ''} onchange={(v) => (bot!.country = v)} /></div>
               <label><span class="small muted">About</span><input bind:value={bot.about} maxlength="120" placeholder="A line about them" autocomplete="off" /></label>
               <label><span class="row small"><span class="muted">Strength</span><b>{bot.elo}</b><span class="muted">{says}</span></span>
                 <input type="range" min={MIN} max={MAX} step="50" bind:value={bot.elo} style:--fill="{((bot.elo - MIN) / (MAX - MIN)) * 100}%" /></label>

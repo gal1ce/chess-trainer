@@ -28,6 +28,8 @@
   import Practice from './lib/pages/Practice.svelte'
   import Games from './lib/pages/Games.svelte'
   import Openings from './lib/pages/Openings.svelte'
+  import Courses from './lib/pages/Courses.svelte'
+  import { run as lesson } from './lib/course/course.svelte'
   import Progress from './lib/pages/Progress.svelte'
   import Review from './lib/pages/Review.svelte'
   import Settings from './lib/pages/Settings.svelte'
@@ -43,6 +45,7 @@
     { path: '/play', label: 'Play', icon: 'bot' },
     { path: '/games', label: 'Games', icon: 'games' },
     { path: '/openings', label: 'Openings', icon: 'openings' },
+    { path: '/courses', label: 'Courses', icon: 'path' },
     { path: '/progress', label: 'Progress', icon: 'progress' },
     { path: '/coords', label: 'Squares', icon: 'squares' },
   ]
@@ -107,7 +110,7 @@
   // Progress is about all the games at once, so it has no position to show
   const wide = $derived(section === '/progress')
   // on a phone these pages start with their list, not with the board
-  const listFirst = $derived(['/games', '/openings', '/profile', '/settings'].includes(section))
+  const listFirst = $derived(['/games', '/openings', '/profile', '/settings'].includes(section) || (section === '/courses' && !lesson.kind))
 
   const left = $derived.by(() => {
     const g = status.v?.games ?? {}
@@ -152,14 +155,20 @@
   // going to another page moves the board to its new place; a new window size, the first page and focus mode (which brings its own
   // movement) take effect at once
   const came = untrack(() => section)
-  let arena = $state(false), had = '', moved = false
+  // a panel with little in it is as high as the board and no wider than its text, and the two stand in the middle: a game, and a
+  // course whose path is put away
+  const paired = $derived(section === '/play' ? roomy : section === '/courses' && !prefs.v.coursePath && vw > 820 && vw - vh >= 480)
+  let arena = $state(false), pair = $state(false), had = '', moved = false, was = came
   $effect.pre(() => {
-    const on = roomy, now = `${vw} ${vh} ${ui.theatre}`, first = section
+    const on = roomy, two = paired, now = `${vw} ${vh} ${ui.theatre}`, first = section
     untrack(() => {
       if (first !== came) moved = true
       const still = had === now; had = now
-      if (on === arena) return
-      if (still && moved) turn(() => (arena = roomy)); else arena = on
+      const other = first !== was; was = first
+      if (on === arena && two === pair) return
+      const set = () => { arena = roomy; pair = paired }
+      // putting the path away brings its own movement
+      if (still && moved && (on !== arena || other)) turn(set); else set()
     })
   })
 </script>
@@ -186,7 +195,7 @@
 {/snippet}
 
 <Tooltip.Provider delayDuration={450} skipDelayDuration={250}>
-  <div class="shell" class:focus={ui.theatre} class:arena class:playing={arena && section === '/play'} class:setup class:wide class:listFirst class:menu-r={prefs.v.menuAt === 'r'} class:board-r={prefs.v.boardAt === 'r'} class:bar-r={prefs.v.barAt === 'r'} class:cols-r={prefs.v.colsAt === 'r'}>
+  <div class="shell" class:focus={ui.theatre} class:arena class:paired={pair} class:barred={!!p.bar && prefs.v.showBar} class:setup class:wide class:listFirst class:menu-r={prefs.v.menuAt === 'r'} class:board-r={prefs.v.boardAt === 'r'} class:bar-r={prefs.v.barAt === 'r'} class:cols-r={prefs.v.colsAt === 'r'}>
     <nav class="rail" aria-label="Main" bind:this={rail} inert={ui.theatre || setup}>
       <span class="mark" bind:this={mark} aria-hidden="true"></span>
       <!-- who is playing, not one more page: a picture among the icons and inside the yellow square looks out of place -->
@@ -237,6 +246,7 @@
             {:else if section === '/games'}<Games />
             {:else if section === '/game'}<Review id={route.parts[1]} />
             {:else if section === '/openings'}<Openings />
+            {:else if section === '/courses'}<Courses />
             {:else if section === '/progress'}<Progress />
             {:else if section === '/coords'}<Squares />
             {:else if section === '/profile'}<Profile />
@@ -274,13 +284,13 @@
   /* focus mode: no rail, no margin round the table, and the names stand beside the board instead of above and below it; the size setting is for the normal view */
   .shell.focus { --rail-w: 0px; --pad: 0px; --edge-in: 8px; --strip: 0px; --bs: 1; }
 
-  /* the players sit in the panel, so the board has the whole height. While playing the panel is as high as the board, and the two
-     stand in the middle of the table */
+  /* the players sit in the panel, so the board has the whole height */
   .shell.arena { --strip: 0px; --side-min: 21rem; }
   .arena .strip { display: none; }
-  .shell.playing { --gut: 0px; --gutgap: 0px; }
-  .playing .table { grid-template-columns: auto minmax(0, 36rem); justify-content: center; }
-  .playing main { align-self: center; height: var(--b); margin: 0 var(--edge-in) 0 var(--gap); padding: 0; background: var(--tint); border-radius: var(--r-xl); overflow: hidden; }
+  /* the panel is as high as the board, and the two stand in the middle of the table */
+  .shell.paired:not(.barred) { --gut: 0px; --gutgap: 0px; }
+  .paired .table { grid-template-columns: auto minmax(0, 36rem); justify-content: center; }
+  .paired main { align-self: center; height: var(--b); margin: 0 var(--edge-in) 0 var(--gap); padding: 0; background: var(--tint); border-radius: var(--r-xl); overflow: hidden; }
   .corner { grid-area: 2 / 1; z-index: 2; place-self: start end; display: flex; padding: calc(var(--in) - 0.25rem) calc(var(--in) - 0.4rem) 0 0; }
 
   /* ------------------------------------------------ rail */
@@ -318,8 +328,8 @@
     .menu-r { grid-template-columns: minmax(0, 1fr) var(--rail-w); } .menu-r .rail { order: 2; } .menu-r .table { margin: var(--pad) 0 var(--pad) var(--pad); }
     .board-r .table { grid-template-columns: minmax(0, 1fr) auto; }
     .board-r .boardcol { order: 2; padding: var(--edge-in) var(--edge-in) var(--edge-in) 0; }
-    .board-r:not(.wide):not(.playing) main { padding: 0 var(--gap) 0 0; }
-    .playing.board-r .table { grid-template-columns: minmax(0, 36rem) auto; } .playing.board-r main { margin: 0 var(--gap) 0 var(--edge-in); }
+    .board-r:not(.wide):not(.paired) main { padding: 0 var(--gap) 0 0; }
+    .paired.board-r .table { grid-template-columns: minmax(0, 36rem) auto; } .paired.board-r main { margin: 0 var(--gap) 0 var(--edge-in); }
   }
 
   main { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); min-width: 0; min-height: 0; padding-left: var(--gap); }
@@ -356,6 +366,8 @@
     .me i { justify-self: center; width: 1.375rem; height: 3px; margin: 0; } .me span { display: block; } .me[aria-current] { color: var(--text); }
     .me :global(.face) { width: 1.3125rem !important; height: 1.3125rem !important; }
     .to[href='#/settings'] { order: 2; }
+    /* nine names do not fit a phone: only the page you are on says its name */
+    @media (max-width: 520px) { .to:not([aria-current]) span, .me:not([aria-current]) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
     .run { right: calc(50% - 18px); }
     .table { display: block; margin: 0; border-radius: 0; box-shadow: none; overflow: visible; min-height: calc(100dvh - var(--tabs)); }
     .boardcol { margin: 0 auto; padding: var(--s-1) 0; width: calc(var(--gut) + var(--gutgap) + var(--b)); }

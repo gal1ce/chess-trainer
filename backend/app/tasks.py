@@ -1,5 +1,5 @@
 """Job handlers."""
-from . import analysis, db, explain, importer, items, jobs
+from . import analysis, db, explain, importer, items, jobs, profile
 from .worker import handler
 
 
@@ -7,6 +7,7 @@ from .worker import handler
 def sync(account, payload, progress):
     importer.sync_account(account, lambda i, n: progress(i / n))
     importer.queue_pending_analysis()
+    profile.find_lands()
 
 
 @handler("analyse")

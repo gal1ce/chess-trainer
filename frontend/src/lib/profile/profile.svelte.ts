@@ -15,6 +15,8 @@ class Profile {
   site = $state.raw<Site>({})
   lands = $state.raw<Record<string, string>>({})
   landsLeft = $state(0)
+  /** all opponents met on chess.com */
+  landsOf = $state(0)
   finds = $state.raw<Find[]>([])
   /** every analysed game has been gone through */
   searched = $state(false)
@@ -55,23 +57,29 @@ async function search() {
   } finally { searching = false }
 }
 
-/** `find`: also look up the opponents nobody has asked about yet, one a second, in the background */
+/** `find`: also look up the opponents nobody has asked about yet, one after another, in the background */
 async function lands(find = false) {
-  const r = await api.get<{ lands: Record<string, string>; left: number }>(`/api/profile/countries${find ? '?find=1' : ''}`)
-  profile.lands = r.lands; profile.landsLeft = r.left
+  const r = await api.get<{ lands: Record<string, string>; left: number; of?: number }>(`/api/profile/countries${find ? '?find=1' : ''}`)
+  profile.lands = r.lands; profile.landsLeft = r.left; profile.landsOf = r.of ?? 0
 }
 
+/** the public profile of one of the player's accounts; none for all of them together */
+let asked = ''
+export function loadSite(account: string) {
+  if (asked !== account) profile.site = {}
+  asked = account
+  if (account) api.get<Site>(`/api/profile/site?name=${encodeURIComponent(account)}`).then(v => { if (asked === account) profile.site = v }).catch(() => {})
+}
 /** called when the page opens, and again when games have arrived. Countries come in one by one, so they are asked for again. */
 export function loadProfile() {
   profile.finds = kept.finds
   api.get<About>('/api/profile').then(v => { profile.about = v; profile.err = '' })
     .catch((e: any) => (profile.err = e.status === 404 || e.status === 405 || e instanceof SyntaxError ? 'The server is older than this page. Start the app again (run.sh).' : e.message))
-  api.get<Site>('/api/profile/site').then(v => (profile.site = v)).catch(() => {})
   search().catch(() => {}); lands().catch(() => {})
 }
 export function followLands() {
   lands(true).catch(() => {})
-  const t = setInterval(() => { if (profile.landsLeft) lands(true).catch(() => {}) }, 6000)
+  const t = setInterval(() => { if (profile.landsLeft) lands(true).catch(() => {}) }, 3000)
   return () => clearInterval(t)
 }
 export const gameOf = (id: string) => history.games.find(g => g.id === id)

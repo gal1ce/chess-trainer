@@ -10,7 +10,7 @@
 
 {#snippet id()}
   <Face {player} size={2.375} />
-  <span class="who">
+  <span class="who" class:kept={tray}>
     <span class="line"><Name {player} />{#if player.rating}<span class="elo">{player.rating}</span>{/if}</span>
     {#if tray}<Taken color={player.color} {fen} />{/if}
   </span>
@@ -23,7 +23,8 @@
   .who { display: flex; flex-direction: column; min-width: 0; }
   .line { display: flex; align-items: center; gap: 0.4rem; min-width: 0; font-size: var(--fs-lg); line-height: 1.25rem; }
   .elo { color: var(--muted); }
-  /* nothing captured yet: the name stands in the middle of the picture, and moves up when the first piece falls */
+  /* the name always stands at the top: the line under it is kept for captured pieces, also while there are none */
+  .kept { min-height: 2.5rem; }
   /* on a phone the captured pieces stay in one line, closer together */
   @media (max-width: 480px) { .who { --tk: 0.8rem; } .who :global(.tray) { flex-wrap: nowrap; column-gap: 0.15rem; } .who :global(.tray i + i) { margin-left: -0.15rem; } }
   .note { margin-left: auto; }

@@ -43,11 +43,26 @@ def test_site_is_kept_for_a_day_without_a_connection(monkeypatch):
     assert profile.site("../x") == {}
 
 
+def test_site_only_of_own_accounts(monkeypatch):
+    monkeypatch.setattr(db, "get_setting", lambda k: {"main_account": "Me", "accounts": ["Me", "Second"]}.get(k))
+    monkeypatch.setattr(profile, "site", lambda n: {"url": n})
+    assert profile.mine() == {"url": "Me"} and profile.mine("second") == {"url": "second"}
+    assert profile.mine("stranger") == {}
+
+
 def test_countries(games, monkeypatch):
     names = profile._missing()
     assert names and names == [n.lower() for n in names]
     monkeypatch.setattr(profile, "PAUSE", 0)
-    monkeypatch.setattr(httpx, "get", lambda url, **k: R({"country": "https://api.chess.com/pub/country/TR"}) if names[0] in url else R({}, 404))
+    monkeypatch.setattr(profile, "BUSY", 0)
+    asked = []
+
+    def get(self, url):
+        asked.append(url)
+        if len(asked) < 3:
+            return R({}, 429)            # too many: asked again, not given up
+        return R({"country": "https://api.chess.com/pub/country/TR"}) if url.endswith("/" + names[0]) else R({}, 404)
+    monkeypatch.setattr(httpx.Client, "get", get)
     profile.find_lands()
     for _ in range(100):
         if not profile._missing():
@@ -55,6 +70,7 @@ def test_countries(games, monkeypatch):
         time.sleep(0.02)
     assert profile._missing() == []
     assert profile.lands()[names[0]] == "TR" and len(profile.lands()) == 1
+    assert len(asked) == len(names) + 2 and profile.countries()["left"] == 0
 
 
 def test_finds(analysed):

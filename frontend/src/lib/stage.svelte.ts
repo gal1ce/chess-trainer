@@ -5,6 +5,8 @@ import type { BoardProps } from './board/Board.svelte'
 export type Player = { face?: string; name: string; rating?: number | string | null; color: 'w' | 'b'; note?: string; title?: string
   /** whose picture it is: the player's own, a bot's (its id), or the one of a chess.com name */
   me?: boolean; bot?: string; site?: string
+  /** the flag of someone the app made up; everybody else's is looked up */
+  country?: string
   /** nobody in particular, as in a Lichess puzzle */
   anon?: boolean }
 export type Bar = {

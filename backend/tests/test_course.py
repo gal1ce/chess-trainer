@@ -1,0 +1,190 @@
+"""The course files are sound, progress is kept, and opponents answer the way they do in my games."""
+import random
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import chess
+import httpx
+import pytest
+
+from app import course, db, engine
+from app.chesscore import wp
+
+LIMIT = 5.0                    # win% a course move may lose against the best one
+
+
+@pytest.mark.parametrize("cid", course.ids())
+def test_file(cid):
+    c = course.load(cid)
+    vs = c["variations"]
+    assert len({v["id"] for v in vs}) == len(vs)
+    assert [v["stage"] for v in vs] == sorted(v["stage"] for v in vs), "from easy to hard"
+    for v in vs:
+        assert 1 <= v["stage"] <= len(course.STAGES) and v["piece"] and v["about"]
+        assert all(len(l["moves"]) >= v["key"] - 1 for l in v["lines"][:1])
+        if v["other"]:
+            continue
+        for l in v["lines"]:                                # one answer to every position, or training contradicts itself
+            b = chess.Board()
+            for s in l["moves"]:
+                if ("w" if b.turn else "b") == c["side"]:
+                    assert c["book"][b.epd()] == s["uci"], f"{v['id']}: {s['san']} in {b.fen()}"
+                b.push_uci(s["uci"])
+
+
+@pytest.mark.parametrize("cid", course.ids())
+def test_moves_are_good(cid):
+    c, todo = course.load(cid), {}
+    for v in c["variations"]:
+        for l in v["lines"]:
+            b = chess.Board()
+            for s in l["moves"]:
+                if ("w" if b.turn else "b") == c["side"]:
+                    todo[b.epd(), s["uci"]] = (b.copy(stack=False), s, v)
+                b.push_uci(s["uci"])
+
+    def loss(x):
+        b, s, v = x
+        top = engine.analyse(b, 1_000_000, 3)
+        cp = next((t["cp"] for t in top if t["pv"][0] == s["uci"]), None)
+        if cp is None:
+            cp = engine.eval_move(b, chess.Move.from_uci(s["uci"]), 1_000_000)["cp"]
+        # another system may cost a little more: gambits are sharp on purpose, and say so
+        return v["id"], s["san"], b.fen(), wp(top[0]["cp"]) - wp(cp), max(LIMIT, v["tolerance"])
+    with ThreadPoolExecutor(int(db.get_setting("engine_workers"))) as pool:
+        bad = [r for r in pool.map(loss, todo.values()) if r[3] > r[4] + 1.5]          # the search differs a little from run to run
+    assert not bad
+
+
+def test_progress():
+    v = course.load("london")["variations"][0]
+    line, t = v["lines"][0]["id"], 1_800_000_000.0
+    assert course.record("london", v["id"], line, False, t)["due"] == t
+    first = course.record("london", v["id"], line, True, t)
+    assert first["known"] and first["due"] == t + course.DAY
+    assert course.record("london", v["id"], line, True, t + 60)["due"] == first["due"], "too early to count again"
+    assert course.record("london", v["id"], line, True, first["due"])["box"] == 2
+    assert not course.record("london", v["id"], line, False, first["due"])["known"]
+    with pytest.raises(KeyError):
+        course.record("london", v["id"], "e2e4", True)
+    got = next(x for x in course.get("london")["variations"] if x["id"] == v["id"])
+    assert got["lines"][0]["tried"] and not got["lines"][0]["known"]
+
+
+@pytest.fixture
+def met():
+    def add(i, moves, elo, color="w"):
+        db.ex("""INSERT OR REPLACE INTO games(id, source, pgn, my_color, result, white_elo, black_elo, status)
+                 VALUES(?, 'pgn', ?, ?, 'win', ?, ?, 'done')""", f"met-{i}", f'[Event "x"]\n[White "a (b) 1. c4"]\n\n{moves} 1-0\n', color, elo, elo)
+    for i in range(6):
+        add(i, "1. d4 {[%clk 0:10:00]} 1... d5 {[%clk 0:09:58]} 2. Bf4 Nc6 3. e3", 640)
+    add(6, "1. d4 d5 2. Bf4 Bf5 3. e3", 350)
+    yield
+    db.ex("DELETE FROM games WHERE id LIKE 'met-%'")
+
+
+def test_reply_is_what_they_played(met):
+    moves = ["d2d4", "d7d5", "c1f4"]
+    for seed in range(8):
+        r = course.reply("london", moves, random.Random(seed))
+        assert (r["san"], r["source"], r["n"]) == ("Nc6", "games", 6), "the 350 is below the limit"
+        assert r["who"]["elo"] == 640 and r["who"]["result"] == "win" and not r["who"]["site"], "someone who really played it"
+    assert course.get("london")["variations"][1]["met"]["n"] == 6
+    db.set_setting("met_min", 0)
+    try:
+        assert course.reply("london", moves)["total"] == 7
+        db.set_setting("met_max", 400)
+        r = course.reply("london", moves)
+        assert (r["san"], r["total"]) == ("Bf5", 1), "only the 350 is left"
+        db.set_setting("met_max", 640)
+        assert course.reply("london", moves)["total"] == 7, "the limit itself counts"
+    finally:
+        db.set_setting("met_max", 3500)
+        db.set_setting("met_min", 500)
+
+
+def test_reply_falls_back(monkeypatch):
+    moves = ["d2d4", "g8f6", "c1f4", "c7c5", "e2e3"]
+    assert course.reply("london", moves)["source"] == "course"
+    assert course.reply("london", ["a2a3", "a7a6", "h2h3"])["uci"] is None
+    db.set_setting("lichess_token", "lip_test12345")
+    asked = []
+
+    def ask(epd, groups, token):
+        asked.append(groups)
+        return {"moves": [{"san": "Qb6", "white": 10, "draws": 1, "black": 9}, {"san": "Qh9", "white": 1, "draws": 0, "black": 0}]}
+    monkeypatch.setattr(course, "_ask", ask)
+    try:
+        r = course.reply("london", moves)
+        assert (r["source"], r["san"], r["n"]) == ("lichess", "Qb6", 20)
+        course.reply("london", moves)
+        assert len(asked) == 1, "kept, not asked twice"
+        monkeypatch.setattr(course, "_ask", lambda *a: (_ for _ in ()).throw(httpx.ConnectError("no")))
+        assert course.reply("london", [*moves[:4], "c2c3"])["uci"] is None
+    finally:
+        course.set_token("")
+        db.ex("DELETE FROM explorer")
+
+
+def test_key(monkeypatch):
+    from fastapi.testclient import TestClient
+    from app.main import app
+    web = TestClient(app)                                   # without `with`: no workers
+    with pytest.raises(ValueError):
+        course.set_token("two words")
+
+    def no(*a):
+        raise httpx.HTTPStatusError("", request=httpx.Request("GET", "https://x"), response=httpx.Response(401))
+    monkeypatch.setattr(course, "_ask", no)
+    assert web.post("/api/lichess/key", json={"key": "lip_test12345"}).status_code == 400
+    assert web.get("/api/settings").json()["lichess_token"] is False
+    monkeypatch.setattr(course, "_ask", lambda *a: {})
+    assert web.post("/api/lichess/key", json={"key": "lip_test12345"}).json() == {"lichess": True}
+    assert "lip_test12345" not in web.get("/api/settings").text
+    assert web.post("/api/lichess/key", json={"key": ""}).json() == {"lichess": False}
+    assert web.put("/api/settings", json={"lichess_token": "x"}).status_code == 400
+    assert web.put("/api/settings", json={"met_min": "x"}).status_code == 400
+    assert web.put("/api/settings", json={"met_min": 900, "met_max": 600}).status_code == 400
+    assert web.put("/api/settings", json={"met_max": 499}).status_code == 400, "below the lowest one"
+    assert web.put("/api/settings", json={"met_min": 300, "met_max": 600}).json()["met_max"] == 600
+    web.put("/api/settings", json={"met_min": 500, "met_max": 3500})
+    assert web.get("/api/opponents?side=w").json() == sorted(web.get("/api/opponents?side=w").json())
+
+
+def test_lichess_groups():
+    assert course.ratings(500) == [0, 1000], "no upper limit: the two nearest"
+    assert course.ratings(500, 1000) == [0, 1000, 1200]
+    assert course.ratings(300, 400) == [0], "a narrow range still asks for one group"
+    assert course.ratings(0, 3499)[-1] == 2500
+    assert course._span([1000, 1200]) == [1000, 1400] and course._span([2500]) == [2500, None]
+
+
+def test_unlock():
+    try:
+        assert course.unlock("london", "queen") == ["queen"]
+        assert course.unlock("london", "queen") == ["queen"], "once is enough"
+        assert course.get("london")["opened"] == ["queen"]
+        with pytest.raises(KeyError):
+            course.unlock("london", "nothing")
+    finally:
+        db.ex("DELETE FROM settings WHERE key='course_open'")
+
+
+def test_judge():
+    start = ["d2d4", "d7d5"]
+    assert course.judge("london", start, "c1f4")["course"]
+    other = course.judge("london", start, "c2c4")
+    assert other["ok"] and not other["course"] and other["book"]["san"] == "Bf4"
+    assert not course.judge("london", start, "g2g4")["ok"]
+    assert course.judge("london", start, None)["best"]["san"] == "Bf4"
+    assert course.judge("london", ["a2a3", "a7a6"], None)["book"] is None
+    with pytest.raises(ValueError):
+        course.judge("london", start, "e1e5")
+
+
+@pytest.mark.parametrize("cid", course.ids())
+def test_every_variation_has_its_own_sign(cid):
+    signs = (Path(__file__).parents[2] / "frontend/src/lib/course/signs.ts").read_text()
+    icons = [v["icon"] for v in course.load(cid)["variations"]]
+    assert len(set(icons)) == len(icons)
+    assert all(f"/{i}-fill.svg" in signs for i in icons)

@@ -178,8 +178,8 @@ The player may set the order (Settings, Layout): menu, board, win bar and the tw
 must not assume that the board is on its left. Upright windows only follow the win bar.
 
 Every player has a face (`ui/Face.svelte`): their own file, else the chess.com picture, else a drawn face for a bot (`ui/faces.ts`, DiceBear Lorelei, CC0) and a plain outline for a person. The face is always the
-same one for a name. Beside the board stand picture, title, name, rating and flag, with the captured pieces under them; the name stands in the
-middle until something is captured. A title is a small filled badge (`ui/Title.svelte`): one colour per rank, grey for anything made up.
+same one for a name. Beside the board stand picture, title, name, rating and flag, with the captured pieces under them; the name always
+stands at the top, also while nothing is captured. A title is a small filled badge (`ui/Title.svelte`): one colour per rank, grey for anything made up.
 Who someone is gets changed in a window (`play/PlayerCard.svelte`), opened from the name beside the board or a bot's pencil;
 forms do not unfold inside a list. In a review any move can be tried for both sides (`review/explore.svelte.ts`). What was tried
 stands in the move list under the move it replaces; there is no button for it, a move on the board starts it. Stockfish's best moves for whatever position is on the board
@@ -268,13 +268,23 @@ system's reduced-motion setting cuts everything to 1 ms.
   an answer is shown.
 - **Jump list** (`Ctrl K` or `/`): any page or game by opponent or opening.
 - **Openings** are recognised by position: the most played moves, followed for as long as 35% of the games go along.
+- **Path** (`course/Path.svelte`): an opening course is a stairway of thick blocks, easy at the top, sharp at the bottom. Every variation has a sign of its own (`[Icon]` in the
+  course file, drawings in `course/signs.ts`), standing on the block; never the same sign twice in a course, and never a plain chess piece for all of them. Each of the four parts has
+  its own colour (green, orange, red, plum): the only place where colour means "part". Yellow and raised is the variation at hand, a green check is known. A block rises under the pointer and sinks when pressed.
+  What lies further on is grey with a lock and lights up when it opens; the next one to do breathes. The dashes under a name are its lines and fill while they are played, and the
+  player's own picture stands on the block at hand. Each part has a person who plays the other side (`course/cast.ts`), and in a round the seat is taken by whoever really played the move.
+- The path can be put away (Hide, key P) and stays away until asked for again (`coursePath`); its button then stands in the head of what is left. Board and panel then stand
+  in the middle as on Play (`.paired`): a narrow text never lies at the left of a wide empty side.
+- **Coach** (`course/Coach.svelte`): everything a lesson has to say comes from one person in one bubble, right above the buttons: notes, hints, verdicts. She nods or shakes her head, the bubble
+  turns green or red for a moment. Short, concrete sentences; no exclamation marks, no points or streaks.
 - Libraries: chessground (board), bits-ui (menus, dialog, tooltip), motion (springs), d3-shape and d3-scale (curves),
   Phosphor (icons, copied into `Icon.svelte`).
 
 **The player's picture** opens the profile from the top of the rail, without a word, apart from the pages. On it the yellow mark is a short line at its side:
 a photo inside the yellow square looks pasted in. On a phone it stands in the row before Settings, with its word, the line above it.
 
-**Profile.** Who the player is and what they have done; how the play develops stays on Progress, which the rating cells open. The board shows the best move at hand with its
+**Profile.** One account at a time, the main one first, chosen at the end of the tab row; all of them together only when asked for. Practice belongs to
+the player, not to an account. Who the player is and what they have done; how the play develops stays on Progress, which the rating cells open. The board shows the best move at hand with its
 sign. Ratings stand in one line, told apart by hairlines. An award is a piece on a square of the player's own board: a pawn for the first step, a king for the last, faint
 when nothing is reached yet. Countries never beaten are faint. Confetti belongs to a won game against a bot and to nothing else.
 

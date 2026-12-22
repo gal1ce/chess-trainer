@@ -13,7 +13,8 @@ from .importer import UA
 
 log = logging.getLogger("profile")
 SITE_TTL = 3600
-PAUSE = 1.0                      # between two questions about opponents: chess.com asks for no parallel requests
+PAUSE = 0.1                      # between two questions about opponents. chess.com asks for no parallel requests; one after another is fine
+BUSY = 10.0                      # how long to wait when it says there were too many; twice as long each time in a row
 _site: dict[str, tuple[float, dict]] = {}
 _busy = threading.Lock()
 _rest = 0.0                      # after trouble with chess.com nothing is asked before this time
@@ -76,8 +77,12 @@ def _missing() -> list[str]:
     return [n for n in opponents() if n not in have and people.NAME.fullmatch(n)]
 
 
-def _ask(name: str) -> str | None:
-    r = httpx.get(people.API.format(name), headers=UA, timeout=8, follow_redirects=True)
+def _ask(site: httpx.Client, name: str) -> str | None:
+    for again in range(5):
+        r = site.get(people.API.format(name))
+        if r.status_code != 429:
+            break
+        time.sleep(BUSY * 2 ** again)
     if r.status_code in (404, 410):
         return None
     r.raise_for_status()
@@ -86,16 +91,18 @@ def _ask(name: str) -> str | None:
 
 
 def find_lands() -> None:
-    """Fills in the countries one by one in the background. Any trouble ends it; it goes on from there when asked again two minutes later."""
+    """Fills in the countries one by one in the background, after every sync and while the page is open. Each opponent is asked about
+    once. Any trouble ends it; it goes on from there when asked again two minutes later."""
     if time.time() < _rest or not _busy.acquire(blocking=False):
         return
 
     def run():
         global _rest
         try:
-            for n in _missing():
-                db.ex("INSERT OR REPLACE INTO lands(name, country) VALUES(?,?)", n, _ask(n))
-                time.sleep(PAUSE)
+            with httpx.Client(headers=UA, timeout=8, follow_redirects=True) as c:
+                for n in _missing():
+                    db.ex("INSERT OR REPLACE INTO lands(name, country) VALUES(?,?)", n, _ask(c, n))
+                    time.sleep(PAUSE)
         except (httpx.HTTPError, ValueError) as e:
             _rest = time.time() + 120
             log.info("countries: stopped for now, %s", type(e).__name__)
@@ -123,16 +130,19 @@ def about() -> dict:
             "solved": solved, "squares": squares}
 
 
-def mine() -> dict:
-    main = db.get_setting("main_account")
-    return site(main) if main else {}
+def mine(name: str = "") -> dict:
+    """The public profile of one of the player's own accounts, the main one unless another is named; nobody else's."""
+    main = db.get_setting("main_account") or ""
+    own = {a.lower() for a in [main, *(db.get_setting("accounts") or [])]}
+    name = name or main
+    return site(name) if name and name.lower() in own else {}
 
 
 def countries(find: bool = False) -> dict:
     left = len(_missing())
     if left and find:
         find_lands()
-    return {"lands": lands(), "left": left}
+    return {"lands": lands(), "left": left, "of": len(opponents())}
 
 
 def finds(after: float) -> dict:

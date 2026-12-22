@@ -137,6 +137,14 @@ CREATE TABLE IF NOT EXISTS people (                 -- public chess.com profiles
 CREATE TABLE IF NOT EXISTS lands (                  -- where opponents come from, see profile.py; NULL: not known on chess.com
   name TEXT PRIMARY KEY, country TEXT
 );
+CREATE TABLE IF NOT EXISTS course_lines (           -- lines of the opening courses played from memory, see course.py
+  course TEXT NOT NULL, variation TEXT NOT NULL, line TEXT NOT NULL,
+  known INTEGER NOT NULL, box INTEGER NOT NULL, due REAL NOT NULL, seen REAL NOT NULL,
+  PRIMARY KEY (course, variation, line)
+);
+CREATE TABLE IF NOT EXISTS explorer (               -- what is played in a position on Lichess: {san: games}
+  key TEXT PRIMARY KEY, data TEXT NOT NULL, fetched REAL NOT NULL
+);
 CREATE TABLE IF NOT EXISTS lp_used (                -- Lichess puzzles already turned into items (or rejected)
   id TEXT NOT NULL, kind TEXT NOT NULL, item_id INTEGER, PRIMARY KEY (id, kind)
 );
@@ -237,6 +245,8 @@ DEFAULTS = {
     "puzzle_level": "normal",        # easier | normal | harder than the puzzle rating
     "primary_white": "london",       # london | vienna
     "kid_enabled": False,
+    "met_max": 3500,                 # and at most this; 3500: no limit
+    "met_min": 500,                  # courses: only opponents rated at least this count for what they play
     "titles": {},                    # titles the player gave: "me", "u-<chess.com name>" or "n-<hash of a name>"
     "bots": [                        # who can be played against, see play.py
         {"id": "pip", "name": "Pip", "title": "", "elo": 400, "about": "Takes whatever is standing there."},

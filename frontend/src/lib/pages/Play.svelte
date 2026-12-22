@@ -9,6 +9,8 @@
   import Tip from '../ui/Tip.svelte'
   import Icon from '../Icon.svelte'
   import Face from '../ui/Face.svelte'
+  import Flag from '../ui/Flag.svelte'
+  import Colour from '../play/Colour.svelte'
   import Seg from '../ui/Seg.svelte'
   import Title from '../ui/Title.svelte'
   import { game as g, tcOf, tcText } from '../play/game.svelte'
@@ -26,7 +28,8 @@
   const bot = $derived(bots().find(b => b.id === picked) ?? bots()[Math.min(1, bots().length - 1)])
   let side = $state<'w' | 'b' | 'r'>('w')
   // the time control: the one used last, at first the one played most on chess.com
-  const TCS = ['', '60', '180', '180+2', '300', '600', '900+10'], LT = 'ct-tc'
+  // a row each for bullet, blitz and rapid
+  const TCS = ['', '60', '60+1', '120+1', '180', '180+2', '300', '300+5', '600', '900+10', '1800'], LT = 'ct-tc'
   let tcPick = $state<string | null>(localStorage.getItem(LT)), own = $state(false)
   const most = $derived.by(() => { const c = new Map<string, number>(); for (const x of history.games) if (!x.bot && x.time_control && tcOf(x.time_control)) c.set(x.time_control, (c.get(x.time_control) ?? 0) + 1); return [...c].sort((a, b) => b[1] - a[1])[0]?.[0] ?? '600' })
   const tcs = $derived(tcPick ?? most), tc = $derived(tcOf(tcs)), custom = $derived(own || !TCS.includes(tcs))
@@ -37,6 +40,13 @@
     setTc(tcText({ base: Math.round(m * 60), inc: i })); own = true
   }
   function openOwn() { if (tc) { mins = tc.base / 60; plus = tc.inc } setOwn() }
+  /** each can be switched on and off at any time, also in the middle of a game */
+  const HELP = [{ k: 'ratePlay', l: 'Move signs', t: 'Every move gets a sign, such as !! or ??' }, { k: 'playBar', l: 'Win chance', t: 'The bar beside the board' }, { k: 'playBest', l: 'Best move', t: 'An arrow shows the best move all the time' }] as const
+  function aid(k: (typeof HELP)[number]['k']) {
+    const on = !prefs.v[k]
+    // the bar can be switched off for the whole app; whoever asks for it here wants to see it
+    setUi({ [k]: on, ...(k === 'playBar' && on ? { showBar: true } : {}) }); g.watch()
+  }
   const name = (v: string) => (v ? timeControl(v) : 'None')
   function choose(id: string) { picked = id; localStorage.setItem(PICK, id) }
   const add = () => (card.v = { bot: { id: 'b' + Date.now().toString(36), name: '', title: '', elo: 700, about: '' }, fresh: true, done: choose })
@@ -46,7 +56,7 @@
     return x.length ? [n('win') && `${n('win')} won`, n('draw') && `${n('draw')} drawn`, n('loss') && `${n('loss')} lost`].filter(Boolean).join(', ') : ''
   }
 
-  /** the one being played, under the name it has now and at the strength it started with */
+  /** the one being played, under the name it has now; once it is over, at the strength it was played at */
   const them = $derived(g.bot && { ...g.bot, ...bots().find(b => b.id === g.bot!.id), elo: g.bot.elo })
   const color = $derived(g.bot ? g.color : side === 'b' ? 'b' : 'w')
   const other = $derived(color === 'w' ? 'b' as const : 'w' as const)
@@ -76,6 +86,7 @@
     else if (g.bot && e.key === 'ArrowRight') g.look(1)
     else if (g.bot && e.key === 'Home') g.look(-9999)
     else if (g.bot && e.key === 'End') g.back = null
+    else if (g.mine && e.key.toLowerCase() === 'h') g.help()
     else if (e.key === 'Enter' && !onControl(e)) { if (!g.bot) { if (!bot) return; start() } else if (g.saved) go('/game/' + g.saved); else return }
     else return
     e.preventDefault()
@@ -84,12 +95,16 @@
 
 <svelte:window onkeydown={onkey} />
 
+{#snippet help()}<div class="pick aids" role="group" aria-label="Help while you play">{#each HELP as h (h.k)}<button aria-pressed={prefs.v[h.k]} title={h.t} onclick={() => aid(h.k)}>{h.l}</button>{/each}</div>{/snippet}
+
 {#if them}
   <OnBoard fen={g.fens[g.at]} orientation={color} lastMove={last ? [last.from, last.to] : null} rating={g.rated(g.at - 1)} movable={g.back == null && g.mine ? color : 'none'} premove={g.back == null && !g.end && !g.mine ? color : null}
+           marks={g.hint ? [{ sq: g.hint.uci.slice(0, 2), kind: 'hint' }] : []} arrows={g.hint?.all ? [{ from: g.hint.uci.slice(0, 2), to: g.hint.uci.slice(2, 4), kind: 'hint' }] : g.best ? [{ from: g.best.slice(0, 2), to: g.best.slice(2, 4), kind: 'best' }] : []}
+           bar={prefs.v.playBar ? { now: chances[g.at], was: g.at ? chances[g.at - 1] : undefined } : null}
            onmove={(m) => g.play(m.san)} top={botPlayer(them, other)} bottom={mePlayer(color)} clocks={g.tc ? { base: g.tc.base, left: g.clock, turn: g.back == null ? g.running : null, low: g.low } : null} />
 {:else}
   <!-- the first move may be made at once: it starts the game -->
-  <OnBoard fen={START} orientation={color} movable={side === 'w' && bot ? 'w' : 'none'} onmove={(m) => { start(bot, 'w'); return g.play(m.san) }} top={bot ? botPlayer(bot, other) : null} bottom={mePlayer(color)} clocks={tc ? { base: tc.base, left: () => tc.base, turn: null } : null} />
+  <OnBoard fen={START} orientation={color} bar={prefs.v.playBar ? { now: 50 } : null} movable={side === 'w' && bot ? 'w' : 'none'} onmove={(m) => { start(bot, 'w'); return g.play(m.san) }} top={bot ? botPlayer(bot, other) : null} bottom={mePlayer(color)} clocks={tc ? { base: tc.base, left: () => tc?.base ?? null, turn: null } : null} />
 {/if}
 
 <div class="stack">
@@ -99,11 +114,11 @@
   <div class="two">
   <section class="sec" aria-label="Play a bot">
     <div class="sec-body first">
-      {#if bot}<div class="one"><div class="tx"><h1 class="nm"><span class="clip">Play {bot.name}</span></h1><p class="muted">{bot.about}</p></div></div>{/if}
+      {#if bot}<div class="one"><div class="tx"><h1 class="nm"><span class="clip">Play {bot.name}</span></h1><p class="muted">{bot.about}</p></div><span class="spacer"></span><Colour value={side} onchange={(v) => (side = v)} /></div>{/if}
       <div class="set"><span class="muted">Time</span><div class="tcs"><div class="pick" role="group" aria-label="Time">{#each [...TCS, 'own'] as v}{@const on = v === 'own' ? custom : !custom && v === tcs}<button aria-pressed={on} onclick={() => (v === 'own' ? openOwn() : setTc(v))}>{v === 'own' ? 'Other' : name(v)}</button>{/each}</div>
           {#if custom}<div class="own" transition:unfold><label><input type="number" min="0.5" max="180" step="0.5" bind:value={mins} onchange={setOwn} /> minutes</label><label><input type="number" min="0" max="60" bind:value={plus} onchange={setOwn} /> seconds more for each move</label></div>{/if}</div>
-        <span class="muted">Colour</span><div class="row"><Seg label="Your colour" options={[{ v: 'w', l: 'White' }, { v: 'b', l: 'Black' }, { v: 'r', l: 'Either' }]} value={side} onchange={(v) => (side = v as typeof side)} /></div></div>
-      <div class="acts"><button class="primary" onclick={() => start()}>Start <kbd>↵</kbd></button></div>
+        <span class="muted">Help</span>{@render help()}</div>
+      <div class="ctl"><button class="primary big" onclick={() => start()}>Start <kbd>↵</kbd></button></div>
     </div>
   </section>
   <section class="sec" aria-label="Bots">
@@ -114,7 +129,7 @@
           <div class="bot" class:on={b.id === bot?.id}>
             <button class="who" aria-pressed={b.id === bot?.id} onclick={() => choose(b.id)} ondblclick={() => start(b)}>
               <Face player={botPlayer(b, 'b')} size={3} />
-              <span class="tx"><span class="nm"><Title title={b.title} /><b class="clip">{b.name}</b><span class="muted">{b.elo}</span></span><span class="muted small clip">{b.about}</span></span><span class="spacer"></span><span class="muted small">{score(b.id)}</span>
+              <span class="tx"><span class="nm"><Title title={b.title} /><b class="clip">{b.name}</b>{#if b.country}<Flag country={b.country} />{/if}<span class="muted">{b.elo}</span></span><span class="muted small clip">{b.about}</span></span><span class="spacer"></span><span class="muted small">{score(b.id)}</span>
             </button>
             <button class="quiet icon" aria-label="Change {b.name}" onclick={() => { choose(b.id); card.v = { bot: b } }}><Icon name="edit" size={18} /></button>
           </div>
@@ -162,12 +177,13 @@
         <button class="quiet" onclick={() => (sure = null)}>Play on</button><button class="primary" onclick={() => (sure === 'abort' ? g.abort() : g.resign())}>{sure === 'abort' ? 'Abort' : 'Resign'}</button></div>
     {:else}
       <div class="keys words">
-        {#if g.err && !g.mine}<button class="primary" onclick={() => g.reply()}>Ask again</button>{/if}
+        {#if g.err && !g.mine}<button class="primary wide" onclick={() => g.reply()}>Ask again</button>{/if}
+        <button class="quiet" onclick={() => g.help()} disabled={!g.mine || g.back != null || g.hinting || g.hint?.all}><Icon name="hint" size={16} /> {g.hint ? 'Show the move' : 'Hint'} <kbd>H</kbd></button>
         <button class="quiet" onclick={() => g.takeBack()} disabled={!g.canTakeBack}><Icon name="retry" size={16} /> Take back</button>
         <button class="quiet" onclick={() => (g.moves.length < 2 ? g.abort() : (sure = 'abort'))}><Icon name="close" size={15} /> Abort</button>
         <button class="quiet" onclick={() => (sure = 'resign')} disabled={g.moves.length < 2}><Icon name="flag" size={16} /> Resign</button></div>
     {/if}
-    {#if !g.end}<label class="askme small"><input type="checkbox" checked={prefs.v.ratePlay} onchange={(e) => { setUi({ ratePlay: e.currentTarget.checked }); g.watch() }} /> Rate the moves as we play</label>{/if}
+    {#if !g.end}{@render help()}{/if}
   </div></section>
 {/if}
 </div>
@@ -175,12 +191,14 @@
 <style>
   .set { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-3) var(--s-4); align-items: center; } .set > span { align-self: start; line-height: 2.25rem; } .tcs { min-width: 0; }
   .pick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; } .pick button { padding: 0; font-weight: 550; } .pick button[aria-pressed='true'], .pick button[aria-pressed='true']:hover { background: var(--text); color: var(--surface); }
+  .aids { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .own { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); padding-top: var(--s-2); } .own label { display: flex; align-items: center; gap: var(--s-2); color: var(--muted); } .own input { width: 4.5rem; }
   .bots { display: flex; flex-direction: column; gap: 2px; margin: 0 -0.75rem; }
   .first { padding-top: var(--in); gap: var(--s-5, 1.5rem); } .one { display: flex; align-items: center; gap: var(--s-4); min-width: 0; } .one .nm { gap: 0.6rem; } .one h1.nm { font-size: var(--fs-2xl, 1.625rem); } .one .nm .muted { font-weight: 400; }
   .past { display: flex; flex-direction: column; gap: var(--s-4); padding-top: var(--s-6); }
   @media (max-width: 820px), (max-aspect-ratio: 1/1) { .moves { max-height: 24rem; } }
-  @container side (max-width: 739px) { .two { grid-auto-rows: auto; height: auto; } .bots { max-width: none; } }
+  /* one under the other: what starts a game is seen whole, the bots get the rest and scroll */
+  @container side (max-width: 739px) { .two { height: 100%; grid-template-rows: auto minmax(8.5rem, 1fr); } :global(.cols-r) .two { grid-template-rows: minmax(8.5rem, 1fr) auto; } .bots { max-width: none; } }
   .bot { display: flex; align-items: center; border-radius: var(--r-lg); padding-right: var(--s-2); transition: background-color var(--t-out) var(--soft); }
   .bot:hover { background: var(--tint); transition-duration: var(--t-in); } .bot.on { background: var(--mark-soft); }
   .who { flex: 1; min-width: 0; justify-content: flex-start; gap: var(--s-4); padding: 0.6rem 0.75rem; background: none !important; text-align: left; font-weight: 400; }
@@ -190,7 +208,8 @@
   .say { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-right: 4.5rem; } .say h1 { font-size: var(--fs-xl); }
   .ctl { display: flex; flex-direction: column; gap: var(--s-2); } .ctl > .btn, .ctl > .big { width: 100%; }
   .keys { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; } .keys button { padding-inline: 0; min-width: 0; }
-  .sure { display: flex; align-items: center; gap: var(--s-2); min-height: 2.25rem; } .ctl .askme { align-self: center; padding-top: var(--s-1); }
+  .words { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); } .wide { grid-column: 1 / -1; }
+  .sure { display: flex; align-items: center; gap: var(--s-2); min-height: 2.25rem; }
   .moves { flex: 1; min-height: 0; overflow: auto; padding: var(--in); }
   .pair { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr) minmax(0, 1fr) auto; align-items: center; gap: 2px; }
 </style>

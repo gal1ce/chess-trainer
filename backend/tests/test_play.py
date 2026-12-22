@@ -52,9 +52,9 @@ def test_finished_game_is_filed():
 def test_strongest():
     r = client.post("/api/play/move", json={"moves": ["e2e4", "e7e5", "d1h5", "b8c6", "f1c4", "a7a6"], "elo": 3600, "think": 0.3})
     assert r.status_code == 200 and r.json()["san"] == "Qxf7#"
-    bot = {"id": "x1", "name": "X", "title": "", "elo": 3600, "about": "", "face": "abc1"}
+    bot = {"id": "x1", "name": "X", "title": "", "elo": 3600, "about": "", "face": "abc1", "country": "US"}
     play.check_bots([bot])
-    for bad in ({"elo": 3601}, {"face": "<svg>"}):
+    for bad in ({"elo": 3601}, {"face": "<svg>"}, {"country": "usa"}):
         with pytest.raises(ValueError):
             play.check_bots([{**bot, **bad}])
 

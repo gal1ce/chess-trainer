@@ -7,7 +7,9 @@ import { currentClass, history, mainAccount, myElo, type Game } from './history.
 /** Everyone who can sit at the board: the player, the bots, and the people met on chess.com. */
 export type Bot = { id: string; name: string; title: string; elo: number; about: string
   /** what its drawn face is made from; the ones that came with the app have theirs below */
-  face?: string }
+  face?: string
+  /** its flag, a two-letter code */
+  country?: string }
 export const bots = (): Bot[] => settings.v.bots ?? []
 
 type Profile = { title: string | null; photo: string | null; country?: string; later?: boolean }
@@ -35,7 +37,8 @@ export function photoOf(p: Player): string | null {
 export const siteCountry = (p: Player) => profile(p)?.country
 /** the player's own choice of a flag stands before the one from chess.com */
 export function countryOf(p: Player): string | undefined {
-  if (p.anon || p.bot) return
+  if (p.anon) return
+  if (p.bot) return bots().find(b => b.id === p.bot)?.country || p.country
   const own = p.me && settings.v.country
   return own === 'none' ? undefined : own || siteCountry(p)
 }

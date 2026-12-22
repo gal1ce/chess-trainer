@@ -41,6 +41,8 @@ def check_bots(v) -> None:
             raise ValueError("The line about a bot has up to 120 letters.")
         if not re.fullmatch(r"[a-z0-9]{0,16}", str(b.get("face", ""))):
             raise ValueError("That is no face.")
+        if not re.fullmatch(r"|[A-Z]{2}", str(b.get("country", ""))):
+            raise ValueError("A country is a code of two letters.")
         if type(b.get("elo")) is not int or not ELO[0] <= b["elo"] <= ELO[1]:
             raise ValueError(f"A bot's rating is between {ELO[0]} and {ELO[1]}.")
     if len({b["id"] for b in v}) != len(v):

@@ -53,8 +53,11 @@
   import gripR from '@phosphor-icons/core/assets/bold/dots-six-vertical-bold.svg?raw'
   import crownF from '@phosphor-icons/core/assets/fill/crown-fill.svg?raw'
   import warningF from '@phosphor-icons/core/assets/fill/warning-fill.svg?raw'
-  const ICONS = { grip: gripR, crown: crownF, person: personR, practice: practiceR, games: gamesR, openings: openingsR, progress: progressR, squares: squaresR, settings: settingsR, first: firstR, prev: prevR, next: nextR, last: lastR, up: upR, down: downR, flip: flipR, focus: focusR, close: closeR, check: checkR, hint: hintR, eye: eyeR, play: playR, pause: pauseR, sync: syncR, upload: uploadR, arrow: arrowR, sound: soundR, mute: muteR, sun: sunR, moon: moonR, link: linkR, reset: resetR, clock: clockR, search: searchR, retry: retryR, warning: warningR, bot: playbotR, edit: editR, flag: flagR, branch: branchR, plus: plusR, minus: minusR }
-  const FILLED: Partial<Record<IconName, string>> = { person: personF, practice: practiceF, games: gamesF, openings: openingsF, progress: progressF, squares: squaresF, settings: settingsF, bot: playbotF, hint: hintF, clock: clockF, warning: warningF }
+  import pathR from '@phosphor-icons/core/assets/regular/path.svg?raw'
+  import pathF from '@phosphor-icons/core/assets/fill/path-fill.svg?raw'
+  import lockF from '@phosphor-icons/core/assets/fill/lock-simple-fill.svg?raw'
+  const ICONS = { lock: lockF, path: pathR, grip: gripR, crown: crownF, person: personR, practice: practiceR, games: gamesR, openings: openingsR, progress: progressR, squares: squaresR, settings: settingsR, first: firstR, prev: prevR, next: nextR, last: lastR, up: upR, down: downR, flip: flipR, focus: focusR, close: closeR, check: checkR, hint: hintR, eye: eyeR, play: playR, pause: pauseR, sync: syncR, upload: uploadR, arrow: arrowR, sound: soundR, mute: muteR, sun: sunR, moon: moonR, link: linkR, reset: resetR, clock: clockR, search: searchR, retry: retryR, warning: warningR, bot: playbotR, edit: editR, flag: flagR, branch: branchR, plus: plusR, minus: minusR }
+  const FILLED: Partial<Record<IconName, string>> = { path: pathF, person: personF, practice: practiceF, games: gamesF, openings: openingsF, progress: progressF, squares: squaresF, settings: settingsF, bot: playbotF, hint: hintF, clock: clockF, warning: warningF }
   export type IconName = keyof typeof ICONS
 </script>
 

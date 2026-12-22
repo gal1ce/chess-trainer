@@ -6,6 +6,7 @@
   import OnBoard from '../board/OnBoard.svelte'
   import Seg from '../ui/Seg.svelte'
   import Pick from '../ui/Pick.svelte'
+  import Range from '../ui/Range.svelte'
   import { saveSetting, saveSettings, settings } from '../stores.svelte'
   import { own, uploadOwn } from '../art.svelte'
   import { MIN_SIZE, THEMES, apply, isCustom, palette, prefs, resetColors, setColor, setUi, type Palette, type UiPrefs } from '../theme.svelte'
@@ -44,6 +45,14 @@
   $effect(() => { if (part === 'games' && myself.site) lookUp(myself.site) })
   let meErr = $state('')
   const me = (patch: Record<string, unknown>) => { meErr = ''; saveSettings(patch).catch((e: any) => (meErr = e.message)) }
+
+  // the key goes to the server and never comes back: the page only learns whether there is one
+  let keyText = $state(''), keyErr = $state(''), keyBusy = $state(false)
+  async function setKey(key: string) {
+    keyBusy = true; keyErr = ''
+    try { settings.v.lichess_token = (await api.post('/api/lichess/key', { key })).lichess; keyText = '' } catch (e: any) { keyErr = e.message }
+    keyBusy = false
+  }
 
   type Flag = 'showLast' | 'showRating' | 'showDests' | 'showHover' | 'showCheck' | 'showArrows' | 'showDrawn' | 'showBar' | 'showTaken' | 'showClock' | 'premoves' | 'autoQueen' | 'whiteBottom' | 'listTimes' | 'listSigns' | 'confetti'
   const MARKS: { k: Flag; l: string; h?: string }[] = [
@@ -243,6 +252,12 @@
         <section><h2>Puzzles</h2>
           <div class="rows"><div class="r">{@render name('Difficulty', { easier: 'About 200 points below your puzzle rating.', harder: 'About 200 points above your puzzle rating.' }[settings.v.puzzle_level as string] ?? 'Around your puzzle rating.')}<Seg label="Difficulty" options={[{ v: 'easier', l: 'Easier' }, { v: 'normal', l: 'My level' }, { v: 'harder', l: 'Harder' }]} value={settings.v.puzzle_level ?? 'normal'} onchange={(v) => me({ puzzle_level: v })} /></div></div>
         </section>
+        <section><h2>Opening courses</h2>
+          <div class="rows"><div class="r tall">{@render name('Your opponents', 'Only games against people in this range count for what they play against you.')}<Range min={settings.v.met_min ?? 500} max={settings.v.met_max ?? 3500} onchange={(met_min, met_max) => { settings.v = { ...settings.v, met_min, met_max }; me({ met_min, met_max }) }} /></div>
+          {#if settings.v.lichess_token}<div class="r">{@render name('Lichess key', 'Saved on this computer. Where you have few games of your own, players of that level on Lichess answer.')}<button onclick={() => setKey('')} disabled={keyBusy}>Remove</button></div>
+          {:else}<div class="r tall">{@render name('Lichess key', 'Fills in where you have few games of your own. Tick no boxes on that page, just create the key and paste it here.')}<form class="row" onsubmit={(e) => { e.preventDefault(); setKey(keyText) }}><a href="https://lichess.org/account/oauth/token/create?description=Chess+Trainer" target="_blank" rel="noreferrer">Make a free key</a><input type="password" autocomplete="off" aria-label="Lichess key" placeholder="lip_…" bind:value={keyText} /><button disabled={keyBusy || !keyText.trim()}>{keyBusy ? 'Checking…' : 'Save'}</button></form></div>{/if}</div>
+          {#if keyErr}<p class="err small" role="alert">{keyErr}</p>{/if}
+        </section>
         <section><h2>Going through a game</h2>
           <div class="rows"><div class="r">{@render name('Quiz me on my mistakes', prefs.v.ask ? 'At a costly move you look for a better one first.' : 'The game just goes on. The better move is shown when you ask for it.')}<Switch label="Quiz me on my mistakes" on={prefs.v.ask} onchange={(v) => setUi({ ask: v })} /></div>
           {@render flags([{ k: 'listSigns', l: 'Signs in the list of moves', h: 'Such as !! and ??.' }, { k: 'listTimes', l: 'Time taken for each move' }])}
@@ -301,9 +316,10 @@
 
   /* a row: its name on the left edge, its control on the right one, a hairline to the next */
   .rows { display: flex; flex-direction: column; }
+  .r.tall { flex-direction: column; align-items: stretch; gap: var(--s-3); padding: var(--s-3) 0 var(--s-4); }
   .r { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2) var(--s-5); min-height: 3.25rem; padding: var(--s-2) 0; }
   .rows > :global(* + *) { border-top: var(--hair) solid var(--line); }
-  .r > :global(*) { flex: none; max-width: 100%; } .r > .n { flex: 1 1 9rem; min-width: 0; } .r .row { gap: var(--s-2) var(--s-3); justify-content: flex-end; }
+  .r > :global(*) { flex: none; max-width: 100%; } .r > .n { flex: 1 1 9rem; min-width: 0; } .r.tall > .n { flex: none; } .r.tall > .row { justify-content: flex-start; } .r .row { gap: var(--s-2) var(--s-3); justify-content: flex-end; }
   @container (max-width: 479px) { .r:not(.size) { flex-wrap: wrap; } }
   /* the value beside the slider has a fixed place, so the slider stays under the pointer whatever it says */
   .size .row { flex-wrap: nowrap; } .size .row > span { width: 3.25rem; text-align: right; }

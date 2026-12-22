@@ -2,7 +2,7 @@ import { celebrate } from './celebrate'
 import { Chess } from 'chess.js'
 import { api } from '../api'
 import { loadHistory } from '../history.svelte'
-import type { Bot } from '../people.svelte'
+import { bots, type Bot } from '../people.svelte'
 import { play } from '../sound'
 import { START } from '../stage.svelte'
 import { judge, type Rating } from '../rating'
@@ -117,7 +117,7 @@ class BotGame {
     if (this.#looking) return
     this.#looking = true
     try {
-      for (let fen; prefs.v.ratePlay && this.bot && (fen = this.fens.findLast(f => !this.looks[f])); ) {
+      for (let fen; (prefs.v.ratePlay || prefs.v.playBar || prefs.v.playBest) && this.bot && (fen = this.fens.findLast(f => !this.looks[f])); ) {
         const r = await api.post<Look>('/api/look', { fen, deep: true })
         this.looks = { ...this.looks, [fen]: r }
         this.keep()
@@ -174,7 +174,7 @@ class BotGame {
       this.looks = s.looks ?? {}; this.opening = s.opening ?? ''
       this.#c = c; this.color = s.color; this.tc = s.tc ?? null
       if (this.tc) { this.#left = s.left; this.#after = s.after; this.#from = this.#now = Date.now(); this.#warned = s.left[s.color] < this.low }
-      this.bot = s.bot
+      this.bot = bots().find(b => b.id === s.bot.id) ?? s.bot
       this.#read()
       this.#run()
       if (!this.#over()) this.reply()
@@ -225,6 +225,26 @@ class BotGame {
     const how = c.isCheckmate() ? 'by checkmate' : c.isStalemate() ? 'by stalemate' : c.isInsufficientMaterial() ? 'with too little left to mate' : c.isThreefoldRepetition() ? 'by repetition' : 'by the 50-move rule'
     this.#finish({ result: won, how, resigned: false })
     return true
+  }
+  /** the best move here, for the arrow that stands there all the time; null until Stockfish has looked */
+  get best() { return prefs.v.playBest && this.mine && this.back == null ? this.looks[this.fens.at(-1)!]?.lines[0]?.uci ?? null : null }
+
+  /** the bot was edited: it plays on at its new strength from its next move. A finished game keeps the one it was played at */
+  changed(b: Bot) { if (this.bot?.id === b.id && !this.end) { this.bot = b; this.keep() } }
+
+  /** help with the move to make: first the piece, asked again also where it goes. It is gone with the position */
+  #hint = $state.raw<{ fen: string; uci: string; all: boolean } | null>(null)
+  hinting = $state(false)
+  get hint() { return this.mine && this.back == null && this.#hint?.fen === this.fens.at(-1) ? this.#hint : null }
+  async help() {
+    if (!this.mine || this.back != null || this.hinting || this.hint?.all) return
+    if (this.hint) { this.#hint = { ...this.hint, all: true }; play('hint'); return }
+    const fen = this.fens.at(-1)!
+    this.hinting = true; this.err = ''
+    try {
+      const l = this.looks[fen] ?? await api.post<Look>('/api/look', { fen })
+      if (this.mine && fen === this.fens.at(-1) && l.lines[0]) { this.#hint = { fen, uci: l.lines[0].uci, all: false }; play('hint') }
+    } catch (e: any) { this.err = `No hint: ${e.message}` } finally { this.hinting = false }
   }
   takeBack() {
     if (!this.canTakeBack) return

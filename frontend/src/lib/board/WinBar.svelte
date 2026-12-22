@@ -4,7 +4,10 @@
 
   /** Win chance of the side at the bottom, as a column of their colour. When a move costs something the
    *  column drops and the lost part stays in red with its size. While you are still thinking it shows nothing. */
-  let { bar, color }: { bar: Bar; color: 'w' | 'b' } = $props()
+  let { bar: given, color }: { bar: Bar | null | undefined; color: 'w' | 'b' } = $props()
+  // it is taken away while the bar still fades: it keeps what it showed
+  let last: Bar = { now: null }
+  const bar = $derived(given ? (last = given) : last)
   const known = $derived(bar.now != null)
   const now = $derived(bar.now ?? 50)
   const lost = $derived(bar.now != null && bar.was != null ? Math.max(0, bar.was - bar.now) : 0)

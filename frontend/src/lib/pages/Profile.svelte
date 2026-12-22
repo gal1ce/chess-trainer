@@ -8,6 +8,7 @@
   import Mark from '../ui/Mark.svelte'
   import Mini from '../ui/Mini.svelte'
   import Num from '../ui/Num.svelte'
+  import Pick from '../ui/Pick.svelte'
   import Seg from '../ui/Seg.svelte'
   import Title from '../ui/Title.svelte'
   import { piece } from '../art.svelte'
@@ -16,7 +17,7 @@
   import { rise } from '../motion.svelte'
   import { countryOf, editPlayer, lookUp, mePlayer, playerOf, titleOf } from '../people.svelte'
   import { PIECES, awards, dayKey, days, streaks } from '../profile/awards'
-  import { followLands, gameOf, loadProfile, profile, type Find } from '../profile/profile.svelte'
+  import { followLands, gameOf, loadProfile, loadSite, profile, type Find } from '../profile/profile.svelte'
   import { route, setQuery } from '../router.svelte'
   import { settings } from '../stores.svelte'
   import { totals, train } from '../train/counts.svelte'
@@ -29,12 +30,22 @@
   $effect(() => { history.games.length; if (history.loaded) loadProfile() })
   $effect(() => { if (tab === 'lands' || tab === 'awards') return followLands() })
 
-  const me = $derived(mePlayer('w'))
+  // one account at a time, the main one first: numbers of several accounts in one sum are nobody's. All of them only when asked for
+  const ALL = '*'
+  const everyone = $derived(history.games.filter(g => !g.bot))
+  const main = $derived(settings.v.main_account || mainAccount(everyone))
+  const accounts = $derived([...new Set([main, ...((settings.v.accounts ?? []) as string[]), ...everyone.map(g => g.account)])].filter(Boolean))
+  const acc = $derived(route.query.a === ALL || accounts.includes(route.query.a) ? route.query.a : main)
+  const together = $derived(acc === ALL)
+  const show = (q: { tab?: string; a?: string }) => { const t = q.tab ?? tab, a = q.a ?? acc; setQuery({ tab: t === 'overview' ? '' : t, a: a === main ? '' : a }) }
+  $effect(() => loadSite(together ? '' : acc))
+
+  const me = $derived(together || acc === main ? mePlayer('w') : { ...mePlayer('w', acc), site: acc })
   $effect(() => { if (me.site) lookUp(me.site) })
   const land = $derived(countryOf(me))
-  const people = $derived(history.games.filter(g => !g.bot))
-  const main = $derived(settings.v.main_account || mainAccount(history.games))
-  const ofMain = $derived(people.filter(g => g.account === main))
+  const people = $derived(together ? everyone : everyone.filter(g => g.account === acc))
+  // a rating belongs to one account: with all of them together it is the main one's, and says so
+  const ofMain = $derived(everyone.filter(g => g.account === (together ? main : acc)))
   const all = $derived(aggregate(people))
   const month = (t: number) => new Date(t * 1000).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
 
@@ -49,7 +60,7 @@
       const span = gs.filter(g => g.end_time >= from), use = span.length > 1 ? span : gs, v = use.map(g => myElo(g)!)
       // measured from the end of the first day, as chess.com does: the first games of an account jump about
       const first = use.filter(g => dayKey(g.end_time * 1000) === dayKey(use[0].end_time * 1000)).at(-1)!
-      return [{ k, name: k[0].toUpperCase() + k.slice(1), now: v.at(-1)!, then: myElo(first)!, best: Math.max(profile.site.best?.[k] ?? 0, ...gs.map(g => myElo(g)!)), line: v, href: `#/progress?tc=${k}`, since: shortDate(first.end_time) }]
+      return [{ k, name: k[0].toUpperCase() + k.slice(1) + (together ? `, ${main}` : ''), now: v.at(-1)!, then: myElo(first)!, best: Math.max(profile.site.best?.[k] ?? 0, ...gs.map(g => myElo(g)!)), line: v, href: `#/progress?tc=${k}${together || acc === main ? '' : `&a=${encodeURIComponent(acc)}`}`, since: shortDate(first.end_time) }]
     })
     const p = profile.about?.puzzles ?? []
     if (p.length) out.push({ k: 'puzzles', name: 'Puzzles here', now: p.at(-1)!, then: p[0], best: Math.max(...p), line: p, href: '#/', since: 'the first one' })
@@ -61,7 +72,8 @@
   }
 
   // ---------------------------------------------------------------- days
-  const active = $derived(days(history.games, profile.about?.practice ?? {}))
+  // practice and games against bots are the player's, whichever account is shown
+  const active = $derived(days(history.games.filter(g => g.bot || together || g.account === acc), profile.about?.practice ?? {}))
   const run = $derived(streaks(active))
   let wide = $state(600)
   const weeks = $derived.by(() => {
@@ -81,18 +93,22 @@
   type Shown = Find & { game: Game }
   let kind = $state<'brilliant' | 'great'>('brilliant'), pick = $state(''), room = $state(60)
   const id = (f: Find) => `${f.g}:${f.ply}`
-  const finds = $derived(profile.finds.flatMap((f): Shown[] => { const game = gameOf(f.g); return game && !game.bot ? [{ ...f, game }] : [] }).sort((a, b) => b.game.end_time - a.game.end_time || b.ply - a.ply))
+  const finds = $derived(profile.finds.flatMap((f): Shown[] => { const game = gameOf(f.g); return game && !game.bot && (together || game.account === acc) ? [{ ...f, game }] : [] }).sort((a, b) => b.game.end_time - a.game.end_time || b.ply - a.ply))
   const brilliant = $derived(finds.filter(f => f.kind === 'brilliant')), great = $derived(finds.filter(f => f.kind === 'great'))
   const list = $derived(kind === 'brilliant' ? brilliant : great)
   const shown = $derived((tab === 'moves' ? list.find(f => id(f) === pick) ?? list[0] : brilliant[0] ?? great[0]) ?? null)
-  // under Best moves the move is played, not just shown: first the position it was found in, then the move with its sign and
-  // sound. Choosing the same one again plays it again
-  let again = $state(0), done = $state('')
-  const turn = $derived(tab === 'moves' && shown ? `${id(shown)}/${again}` : '')
-  const waiting = $derived(!!turn && done !== turn)
-  $effect(() => { const t = turn; if (!t) { done = ''; return } const w = setTimeout(() => (done = t), 650); return () => clearTimeout(w) })
+  // a move chosen from the list is played, not just shown: first the position it was found in, then the move with its sign and
+  // sound. Choosing the same one again plays it again. Going from tab to tab plays nothing
+  let played = $state(''), waiting = $state(false), timer: ReturnType<typeof setTimeout> | undefined
+  function choose(f: Find) {
+    clearTimeout(timer)
+    pick = played = id(f); waiting = true
+    timer = setTimeout(() => (waiting = false), 650)
+  }
+  $effect(() => { if (tab !== 'moves') { clearTimeout(timer); waiting = false; played = '' } })
+  $effect(() => () => clearTimeout(timer))
   const moveNo = (f: Find) => `${Math.floor(f.ply / 2) + 1}${f.ply % 2 ? '…' : '.'} ${fmtSan(f.san, prefs.v.notation)}`
-  const last = $derived(ofMain[0] ?? people[0])
+  const last = $derived(people[0])
 
   // ---------------------------------------------------------------- countries
   type Land = { code: string; name: string; games: Game[]; won: number }
@@ -101,14 +117,15 @@
     for (const g of people) { const c = g.source === 'chesscom' ? profile.lands[opp(g).toLowerCase()] : ''; if (c && landName(c)) by.set(c, [...(by.get(c) ?? []), g]) }
     return [...by].map(([code, games]) => ({ code, name: landName(code), games, won: games.filter(g => g.result === 'win').length })).sort((a, b) => b.games.length - a.games.length || a.name.localeCompare(b.name))
   })
-  const got = $derived(awards(history.games, { brilliant: brilliant.length, streak: run.best, learned: totals().learned, squares: profile.about?.squares ?? 0, countries: lands.filter(l => l.won).length }))
+  const got = $derived(awards(people, { brilliant: brilliant.length, streak: run.best, learned: totals().learned, squares: profile.about?.squares ?? 0, countries: lands.filter(l => l.won).length }))
   const reached = $derived(got.reduce((n, a) => n + a.step, 0)), steps = $derived(got.reduce((n, a) => n + a.steps.length, 0))
   const ready = $derived(history.loaded && !!profile.about && train.loaded)
 </script>
 
-{#if shown}<OnBoard fen={waiting ? shown.was : shown.fen} lastMove={waiting ? null : [shown.from, shown.to]} rating={prefs.v.showRating && !waiting ? shown.kind : null} orientation={shown.game.my_color} sound={!!turn && !waiting} tray={false}
+{#if shown}<OnBoard fen={waiting ? shown.was : shown.fen} lastMove={waiting ? null : [shown.from, shown.to]} rating={prefs.v.showRating && !waiting ? shown.kind : null} orientation={shown.game.my_color} sound={!waiting && played === id(shown)}
   top={playerOf(shown.game, shown.game.my_color === 'w' ? 'b' : 'w')} bottom={playerOf(shown.game, shown.game.my_color)} />
-{:else if last}<OnBoard fen={shapes.v[last.id]?.fen ?? '8/8/8/8/8/8/8/8 w - - 0 1'} orientation={last.my_color} sound={false} tray={false} />
+{:else if last}<OnBoard fen={shapes.v[last.id]?.fen ?? '8/8/8/8/8/8/8/8 w - - 0 1'} orientation={last.my_color} sound={false} tray={!!shapes.v[last.id]?.fen}
+  top={playerOf(last, last.my_color === 'w' ? 'b' : 'w')} bottom={playerOf(last, last.my_color)} />
 {:else}<OnBoard fen="8/8/8/8/8/8/8/8 w - - 0 1" tray={false} />{/if}
 
 {#snippet about(f: Shown)}
@@ -122,13 +139,14 @@
       <div class="id">
         <h1><Title title={titleOf(me)} /><span class="clip">{me.name}</span>{#if land}<Flag country={land} />{/if}</h1>
         {#if settings.v.motto}<p class="motto">{settings.v.motto}</p>{/if}
-        <p class="muted">{[profile.site.joined && `On chess.com since ${month(profile.site.joined)}`, profile.site.league && `${profile.site.league} league`].filter(Boolean).join(', ') || (main && main !== me.name ? main : '')}</p>
+        <p class="muted">{together ? `${accounts.length} accounts: ${accounts.join(', ')}` : [profile.site.joined && `On chess.com since ${month(profile.site.joined)}`, profile.site.league && `${profile.site.league} league`].filter(Boolean).join(', ') || (acc !== me.name ? acc : '')}</p>
         {#if all.n}<div class="rec"><span><b>{all.n}</b> games, <span class="muted">{all.w} won, {all.d} drawn, {all.l} lost</span></span><span class="wdl" aria-hidden="true"><i class="w" style:flex-grow={all.w}></i><i class="d" style:flex-grow={all.d}></i><i class="l" style:flex-grow={all.l}></i></span></div>{/if}
       </div>
       <div class="row todo"><button aria-label="Edit your profile" onclick={() => editPlayer(me)}><Icon name="edit" size={16} /><span class="word">Edit</span></button>
         {#if profile.site.url}<a class="btn quiet icon site" href={profile.site.url} target="_blank" rel="noreferrer" aria-label="Your profile on chess.com" title="On chess.com"><Icon name="link" size={18} /></a>{/if}</div>
     </div>
-    <div class="tabs"><Seg label="Part of the profile" options={TABS} value={tab} onchange={(v) => setQuery({ tab: v === 'overview' ? '' : v })} /></div>
+    <div class="tabs"><Seg label="Part of the profile" options={TABS} value={tab} onchange={(v) => show({ tab: v })} />
+      {#if accounts.length > 1}<Pick label="Account" align="end" options={[...accounts.map(a => ({ value: a, label: a })), { value: ALL, label: 'All accounts' }]} value={acc} onchange={(a) => show({ a })} />{/if}</div>
   </section>
 
   {#key tab}<section class="sec grow" aria-label={TABS.find(t => t.v === tab)?.l}>
@@ -142,7 +160,8 @@
           <span class="v"><Num value={c.now} />{#if c.now !== c.then}<span class="d {c.now > c.then ? 'res-win' : 'res-loss'}">{c.now > c.then ? '+' : '−'}{Math.abs(c.now - c.then)}</span>{/if}</span>
           <svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path d={path(c.line)} /></svg>
           <span class="muted small">Best {c.best}</span>
-        </a>{/each}</div>{:else if !people.length}<p class="empty">No games yet. They arrive on their own once you have played on chess.com.</p>{/if}
+        </a>{/each}</div>{/if}
+      {#if !people.length}<p class="empty">No games yet. They arrive on their own once you have played on chess.com.</p>{/if}
 
       <div class="act">
         <div class="streak"><h2>{run.now ? `${run.now} day${run.now === 1 ? '' : 's'} in a row` : 'No streak now'}</h2>
@@ -153,8 +172,8 @@
         </div>
       </div>
 
-      {#if shown}<div class="part"><div class="row"><h2>Your last {shown.kind} move</h2><span class="spacer"></span><button class="quiet small" onclick={() => setQuery({ tab: 'moves' })}>All {finds.length}</button></div>{@render about(shown)}</div>{/if}
-      {#if people.length}<div class="part"><div class="row"><h2>Last games</h2><span class="spacer"></span><a class="btn quiet small" href="#/games">All games</a></div>
+      {#if shown}<div class="part"><div class="row"><h2>Your last {shown.kind} move</h2><span class="spacer"></span><button class="quiet small" onclick={() => show({ tab: 'moves' })}>All {finds.length}</button></div>{@render about(shown)}</div>{/if}
+      {#if people.length}<div class="part"><div class="row"><h2>Last games</h2><span class="spacer"></span><a class="btn quiet small" href="#/games{together ? '' : `?a=${encodeURIComponent(acc)}`}">All games</a></div>
         <div>{#each people.slice(0, 6) as g (g.id)}<GameRow game={g} when={timeAgo(g.end_time)} />{/each}</div></div>{/if}
 
     {:else if tab === 'moves'}
@@ -163,7 +182,7 @@
         {:else}<span class="muted">{kind === 'brilliant' ? 'You gave up material, and it was right.' : 'The only good move there was, and you found it.'}</span>{/if}</div>
       {#if shown && list.length}{@render about(shown)}
         <div class="tiles">{#each list.slice(0, room) as f (id(f))}
-          <button class="tile" aria-pressed={id(f) === id(shown)} onclick={() => { if (id(f) === id(shown)) again++; pick = id(f) }}><Mini fen={f.fen} orientation={f.game.my_color} last={f.from + f.to} /><span class="nm">{moveNo(f)}</span><span class="muted small clip">{opp(f.game)}</span></button>
+          <button class="tile" aria-pressed={id(f) === id(shown)} onclick={() => choose(f)}><Mini fen={f.fen} orientation={f.game.my_color} last={f.from + f.to} /><span class="nm">{moveNo(f)}</span><span class="muted small clip">{opp(f.game)}</span></button>
         {/each}</div>
         {#if list.length > room}<button class="more" onclick={() => (room += 60)}>Show {Math.min(60, list.length - room)} more</button>{/if}
       {:else if profile.searched}<p class="empty">None yet in the games analysed so far.</p>{/if}
@@ -182,7 +201,8 @@
         </svelte:element>{/each}</div>
 
     {:else}
-      <p class="muted"><b>{lands.length}</b> {lands.length === 1 ? 'country' : 'countries'} met, <b>{lands.filter(l => l.won).length}</b> beaten.{#if profile.landsLeft}{' '}<span role="status">{profile.landsLeft} opponents are still being looked up, about one a second.</span>{/if}</p>
+      <p class="muted"><b>{lands.length}</b> {lands.length === 1 ? 'country' : 'countries'} met, <b>{lands.filter(l => l.won).length}</b> beaten.{#if profile.landsLeft}{' '}{profile.landsOf - profile.landsLeft} of {profile.landsOf} opponents looked up so far. This is done once.{/if}</p>
+      {#if profile.landsLeft && profile.landsOf}<span class="bar" role="progressbar" aria-label="Opponents looked up" aria-valuemin="0" aria-valuemax={profile.landsOf} aria-valuenow={profile.landsOf - profile.landsLeft}><i style:scale="{1 - profile.landsLeft / profile.landsOf} 1"></i></span>{/if}
       {#if lands.length}<div class="lands">{#each lands as l (l.code)}
         <div class="land" class:none={!l.won}><span class="fl"><Flag country={l.code} /></span><span class="at"><b class="clip">{l.name}</b><span class="muted small">{l.games.length} game{l.games.length === 1 ? '' : 's'}, {fmtPct(aggregate(l.games).score)}%</span></span></div>{/each}</div>
       {:else if !profile.landsLeft}<p class="empty">Nobody whose country is known yet.</p>{/if}
@@ -199,7 +219,7 @@
   .motto { font-size: var(--fs-lg); overflow-wrap: anywhere; }
   .rec { display: flex; flex-direction: column; gap: var(--s-2); margin-top: var(--s-2); max-width: 26rem; }
   .todo { flex: none; }
-  .tabs { padding: 0 var(--in) var(--s-4); }
+  .tabs { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2) var(--s-3); padding: 0 var(--in) var(--s-4); }
   .body { gap: var(--s-6); padding-top: var(--s-4); }
   .body.tight { gap: var(--s-4); }
   .part { display: flex; flex-direction: column; gap: var(--s-2); }
@@ -235,7 +255,7 @@
   .medal img { width: 100%; height: 100%; }
   .none .medal { background: var(--tint-2); } .none img { opacity: 0.35; }
   .at { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; line-height: 1.4; } .l { display: flex; justify-content: space-between; gap: var(--s-2); } .at b { font-weight: 640; }
-  .bar { margin: 4px 0 2px; }
+  .bar { flex: none; margin: 4px 0 2px; }
 
   .lands { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: var(--s-4) var(--s-4); }
   .land { display: flex; align-items: center; gap: var(--s-3); min-width: 0; } .land.none .fl { opacity: 0.45; }
