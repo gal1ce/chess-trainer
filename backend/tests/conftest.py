@@ -1,4 +1,5 @@
 """Each test session gets its own data dir (fresh DB). Fixtures are real games from two accounts."""
+import gzip
 import json
 import os
 import shutil
@@ -23,6 +24,10 @@ def _db():
     db.set_setting("accounts", ACCOUNTS)
     db.set_setting("main_account", ACCOUNTS[0])
     db.set_setting("setup_done", True)
+    # what Stockfish said about the positions of these games: some moves are so close that another search would call them differently
+    for table, rows in json.loads(gzip.decompress((FIX / "evals.json.gz").read_bytes())).items():
+        for r in rows:
+            db.ex(f"INSERT OR IGNORE INTO {table} VALUES({','.join('?' * len(r))})", *r)
     # reuse the real engine cache when present, so tests don't re-run Stockfish on positions already analysed
     if REAL_DB.exists():
         con = db.connect()

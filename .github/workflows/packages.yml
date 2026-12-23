@@ -70,7 +70,7 @@ jobs:
   tests:
     strategy:
       fail-fast: false
-      matrix: { os: [ubuntu-24.04, macos-15, windows-2025] }
+      matrix: { os: [ubuntu-24.04, macos-15, windows-2025], part: ["tests/test_course.py", "tests --ignore=tests/test_course.py"] }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -79,6 +79,6 @@ jobs:
         working-directory: backend
       - run: uv run python -m app.get_engine
         working-directory: backend
-      - run: uv run pytest -q -x --maxfail=20
+      - run: uv run pytest -q --maxfail=20 ${{ matrix.part }}
         working-directory: backend
         env: { PYTHONUTF8: "1" }

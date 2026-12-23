@@ -107,7 +107,7 @@ def test_engine_is_found(fresh, monkeypatch):
     monkeypatch.setattr(db, "ROOT", fresh)
     monkeypatch.setattr(engine.shutil, "which", lambda n: None)
     assert engine.find() is None
-    own = fresh / "engine" / "stockfish"
+    own = fresh / "engine" / ("stockfish.exe" if engine.system.WINDOWS else "stockfish")
     own.parent.mkdir()
     own.write_text("")
     db.set_setting("engine_path", "/not/there")
@@ -117,6 +117,7 @@ def test_engine_is_found(fresh, monkeypatch):
 def test_idle(monkeypatch):
     killed = []
     monkeypatch.setattr(idle.os, "kill", lambda *a: killed.append(a))
+    monkeypatch.setattr(idle.signal, "raise_signal", lambda *a: killed.append(a))      # Windows: for real it would end the tests
     idle.start()
     assert not killed          # off unless asked for
     monkeypatch.setenv("CT_IDLE_MINUTES", "0.002")
