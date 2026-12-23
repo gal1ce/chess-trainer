@@ -23,6 +23,7 @@ python_part() {      # python_part <target> <folder>
   esac
   UV_PYTHON_INSTALL_DIR="$W/python" uv python install -q --no-bin "cpython-$PY-$key"
   cp -a "$(find "$W/python" -maxdepth 1 -type d -name "cpython-$PY.*-$key" | sort -V | tail -1)" "$2/python"
+  find "${2:?}/python" -type l -lname '/*' -delete      # uv adds links to where it keeps Python on this computer
   if [ "$1" = windows-x86_64 ]; then
     site="$2/python/Lib/site-packages"
     rm -rf "${2:?}"/python/{include,libs,tcl,Scripts} "${2:?}"/python/Lib/{test,idlelib,tkinter,ensurepip,turtledemo} "${2:?}"/python/DLLs/{tcl*,tk*,_tkinter*}

@@ -58,7 +58,8 @@ jobs:
         run: |
           mkdir un | Out-Null; & "$env:SystemRoot\System32\tar.exe" -xzf got\lossless-windows-x86_64.tar.gz -C un
           if (-not (Get-Command iscc -ErrorAction SilentlyContinue) -and -not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress | Out-Null }
-          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Qp "/DVersion=$((Get-Content packaging\version.txt).Trim())" "/DSource=$pwd\un\lossless" "/O$pwd\out" packaging\windows\setup.iss
+          mkdir out | Out-Null
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DVersion=$((Get-Content packaging\version.txt).Trim())" "/DSource=$pwd\un\lossless" "/O$pwd\out" packaging\windows\setup.iss | Select-Object -Last 25
           if ($LASTEXITCODE) { throw 'iscc' }
       - name: Try it
         shell: powershell

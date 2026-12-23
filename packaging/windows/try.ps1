@@ -10,7 +10,8 @@ function Ask($more) {
 function First { (Get-Content $run).Split(' ')[0] }
 
 '--- Setup.exe'
-$p = Start-Process $Setup '/VERYSILENT /SUPPRESSMSGBOXES /LOG=setup.log' -Wait -PassThru
+$p = Start-Process $Setup '/VERYSILENT /SUPPRESSMSGBOXES /LOG=setup.log' -PassThru; $null = $p.Handle      # -Wait would also wait for the app that it opens
+if (-not $p.WaitForExit(300000)) { Get-Content setup.log -Tail 40; throw 'Setup.exe did not finish.' }
 if ($p.ExitCode) { Get-Content setup.log -Tail 40; throw "Setup.exe: $($p.ExitCode)" }
 Ask @('analyse'); $a = First
 
