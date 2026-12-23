@@ -52,6 +52,8 @@ class Pool:
         self._made = 0
         self._ifree: queue.Queue = queue.Queue()
         self._imade = 0
+        self._all: list[chess.engine.SimpleEngine] = []
+        self.closed = False
         self._lock = threading.Lock()
         self.executor = ThreadPoolExecutor(size, thread_name_prefix="sf")
 
@@ -81,7 +83,10 @@ class Pool:
             self._ifree.put(e)
 
     def _new(self):
+        if self.closed:
+            raise RuntimeError("Lossless is closing.")
         e = chess.engine.SimpleEngine.popen_uci(self.path, **system.HIDDEN)
+        self._all.append(e)
         e.configure({"Threads": 1, "Hash": self.hash_mb})
         return e
 
@@ -120,12 +125,13 @@ class Pool:
                 self._free.put(e)
 
     def close(self):
-        for q in (self._free, self._ifree):
-            while not q.empty():
-                try:
-                    q.get_nowait().quit()
-                except Exception:
-                    pass
+        """All of them, also one that is thinking: an engine left behind would keep the app from ending."""
+        self.closed = True
+        for e in self._all:
+            try:
+                e.close()
+            except Exception:
+                pass
 
 
 def find() -> str | None:
@@ -144,7 +150,7 @@ _pool_lock = threading.Lock()
 def pool() -> Pool:
     global _pool
     with _pool_lock:
-        if _pool is None:
+        if _pool is None or _pool.closed:
             path = find()
             if not path:
                 raise RuntimeError("Stockfish was not found on this computer.")

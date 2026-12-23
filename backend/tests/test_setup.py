@@ -1,4 +1,7 @@
 """The first start: what is asked, what is accepted, and that a database from before it is left as it was."""
+import os
+import subprocess
+import sys
 import time
 
 import httpx
@@ -124,3 +127,20 @@ def test_idle(monkeypatch):
     idle.start()
     time.sleep(0.4)
     assert len(killed) == 1
+
+
+def test_closing_while_an_engine_thinks(tmp_path):
+    """The app has to end even when a search is running: a process left behind holds the lock, and Lossless would not start again."""
+    code = """if 1:
+        import threading, time, chess
+        from app import db, engine, worker
+        db.init()
+        engine.analyse(chess.Board(), 1000, 1)
+        threading.Thread(target=lambda: engine.analyse(chess.Board(), 500_000_000, 3), daemon=True).start()
+        time.sleep(1.5)
+        worker.stop()
+    """
+    env = {**os.environ, "CT_DATA": str(tmp_path)}
+    exe = engine.find()
+    code = code.replace("db.init()", f"db.init(); db.set_setting('engine_path', {exe!r})")
+    assert subprocess.run([sys.executable, "-c", code], cwd=db.ROOT / "backend", env=env, timeout=60).returncode == 0

@@ -52,6 +52,8 @@ def _loop(name: str, kinds: tuple[str, ...]):
                 continue
             jobs.finish(job["id"])
         except Exception as e:
+            if _stop.is_set():                               # the app is closing: the job goes on at the next start
+                return
             log.error("job %s %s failed: %s", job["kind"], job["key"], traceback.format_exc())
             jobs.finish(job["id"], f"{type(e).__name__}: {e}")
             on_error = _handlers.get(job["kind"] + ":error")
