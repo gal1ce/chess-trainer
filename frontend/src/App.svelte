@@ -176,7 +176,7 @@
 </script>
 
 <svelte:window onkeydown={onkey} bind:innerWidth={vw} bind:innerHeight={vh} />
-<svelte:head><title>{session.phase === 'run' ? `${session.done} of ${session.slots.length} · Chess Trainer` : 'Chess Trainer'}</title></svelte:head>
+<svelte:head><title>{session.phase === 'run' ? `${session.done} of ${session.slots.length} · Lossless` : 'Lossless'}</title></svelte:head>
 
 {#snippet flipper()}
   {#if !p.fixed && !wide}<Tip text="Flip the board" keys="F">{#snippet children(props)}

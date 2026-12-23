@@ -521,7 +521,7 @@
   .board :global(square.mark-good) { background: rgba(60, 190, 120, 0.45); }
   .board :global(square.mark-bad) { background: rgba(232, 60, 70, 0.42); }
   .board :global(square.mark-focus) { box-shadow: inset 0 0 0 0.5cqw rgba(255, 255, 255, 0.75); }
-  .board :global(square.mark-select) { background: rgba(247, 222, 98, 0.62); }
+  .board :global(square.mark-select) { background: rgba(var(--sq-rgb), 0.62); }
   .board :global(square.mark-hint) { box-shadow: inset 0 0 0 0.5cqw rgba(var(--hint-rgb), 0.85); background: rgba(var(--hint-rgb), 0.2); animation: hint-in calc(0.5s * var(--m)) var(--ease); }
   @keyframes -global-hint-in { from { box-shadow: inset 0 0 0 3cqw rgba(var(--hint-rgb), 0); } }
   .flash { position: absolute; width: 12.5%; height: 12.5%; z-index: 1; pointer-events: none; opacity: 0; animation: flash calc(0.7s * var(--m)) ease-out; }

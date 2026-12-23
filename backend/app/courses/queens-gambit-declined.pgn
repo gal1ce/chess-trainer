@@ -1,0 +1,476 @@
+[Event "Queen's Gambit Declined"]
+[Side "b"]
+[Colour "#7b4a72"]
+[Cover "tartakower"]
+[Blurb "Answer 1.d4 with a pawn of your own and build one solid house: ...Nf6, ...e6, castle, then ...c5. From the London to the Tartakower."]
+[Id "london"]
+[Name "The London"]
+[Icon "tent"]
+[Stage "1"]
+[Key "3"]
+[About "The bishop comes to f4 before the c-pawn has said anything. You will meet this more than the Queen's Gambit itself."]
+
+1. d4 {White takes the centre.} d5 {You stop the pawn on e4 before it gets there.} 2. Bf4 Nf6 3. e3 (3. Nf3 c5
+4. e3 Nc6) (3. c4 e6 {This is a Queen's Gambit now. You know the house: ...Be7 and castle.}) c5 {Asks White a
+question. With the bishop on f4, b2 has lost its guard.} 4. c3 (4. Bxb8 {White gives a good bishop for a
+knight that has not moved.} Rxb8 5. Bb5+ Bd7) Nc6 5. Nf3 (5. Bb5 e6 {Makes room for the bishop on f8.}) e6 6.
+Nbd2 Bd6 {Offer the trade. White's bishop is the pride of this opening.} 7. Bg3 (7. Bxd6 Qxd6 {Your queen
+looks at e5, and ...e5 is the next plan.} 8. Bd3 O-O 9. O-O e5) O-O 8. Bd3 b6 {The other bishop goes to b7.}
+9. O-O Bb7 10. Qe2 Ne7 {The knight heads for g6 or f5, and the bishop on b7 now guards d5.} *
+
+[Event "Queen's Gambit Declined"]
+[Id "twoknights"]
+[Name "Two knights first"]
+[Icon "horse"]
+[Stage "1"]
+[Key "5"]
+[About "Knights to f3 and c3, and the c-pawn stays at home behind one of them. You play ...c5 with ease."]
+
+1. d4 d5 2. Nf3 Nf6 3. Nc3 {This knight stands in front of its own c-pawn.} e6 4. Bg5 (4. e3 c5 5. Bb5+ (5.
+Bd3 Nc6 6. O-O Be7) Bd7 {Blocks and develops.}) (4. Bf4 a6 {Keeps the knight out of b5, where it would look at
+c7.} 5. e3 c5) Be7 {The answer to every bishop on g5: the pin on your knight is gone.} 5. e3 (5. e4 {Now this
+costs a pawn.} Nxe4 6. Nxe4 dxe4 7. Bxe7 Qxe7) O-O {First the king.} 6. Bd3 c5 {Then the c-pawn. White's own
+c-pawn cannot answer.} 7. O-O Nc6 8. dxc5 Bxc5 9. h3 (9. e4 d4 {Past the pawn, and hitting the knight.}) h6
+10. Bh4 Be7 {Out of the pin again. You have two pawns in the centre, White has one.} *
+
+[Event "Queen's Gambit Declined"]
+[Id "knight"]
+[Name "The modest knight"]
+[Icon "chair"]
+[Stage "1"]
+[Key "3"]
+[About "2.Nf3 promises nothing yet. You put the knight on f6 and see what comes."]
+
+1. d4 d5 2. Nf3 Nf6 {The same first two moves against almost everything.} 3. h3 {A careful move that costs
+time.} (3. Ne5 {A knight alone in the middle.} Nbd7 {Offers a trade.} 4. Nxd7 Bxd7) (3. g3 e6 4. Bg2 Be7 5.
+O-O O-O 6. Nbd2 c5) c5 {You have the time, so you take the space.} 4. e3 (4. dxc5 e6 {Now the bishop on f8
+looks at c5.} 5. b4 a5 {And the pawn that guards c5 is attacked.}) Nc6 5. c3 e6 6. Bd3 Bd6 {From here the
+bishop looks at h2.} 7. O-O O-O 8. Nbd2 e5 {White has played slowly, so you can open the centre yourself.} *
+
+[Event "Queen's Gambit Declined"]
+[Id "pawn"]
+[Name "The small pawn move"]
+[Icon "footprints"]
+[Stage "1"]
+[Key "3"]
+[About "2.e3 shuts in White's own bishop on c1. You lose nothing by building calmly."]
+
+1. d4 d5 2. e3 Nf6 3. Nc3 (3. Bb5+ c6 {Hits the bishop, and it has to move again.}) (3. Be2 c5) (3. Bd3 c5 4.
+dxc5 (4. Nf3 Nc6 5. c3 e6) e6 {The bishop on f8 will take the pawn back.}) e6 {The house again: pawns on d5
+and e6, knight on f6.} 4. Bd3 c5 5. Nf3 Nc6 6. O-O Be7 7. b3 O-O 8. Bb2 b6 {Both sides look the same, but your
+c-pawn is on c5 and White's is stuck behind the knight.} *
+
+[Event "Queen's Gambit Declined"]
+[Id "knightc"]
+[Name "The knight before the pawn"]
+[Icon "road-horizon"]
+[Stage "1"]
+[Key "3"]
+[About "2.Nc3 wants e4. With ...Nf6 and ...e6 you are ready for it."]
+
+1. d4 d5 2. Nc3 Nf6 {Guards e4 a second time.} 3. h3 (3. f3 {White really wants e4.} e6 4. e4 c5 {White has a
+big centre and an open king. Hit it at once.}) (3. Nb5 {One piece alone, with an eye on c7.} a6 {It has to go
+back.} 4. Nc3 e6) e6 4. Nf3 (4. Bf4 c5 5. Nb5 Qa5+ {Check first, and from a5 the queen guards c7 as well.}) c5
+5. e3 Nc6 6. Bd3 Be7 7. O-O O-O 8. dxc5 Bxc5 9. e4 {White hopes to push on to e5.} d4 {Push first. The knight
+has to move.} 10. Ne2 e5 {Now you have the bigger centre.} *
+
+[Event "Queen's Gambit Declined"]
+[Id "queen"]
+[Name "The early queen"]
+[Icon "crown-simple"]
+[Stage "1"]
+[Key "3"]
+[About "White's queen comes out to look for something. Hit her with moves you want to play anyway."]
+
+1. d4 d5 2. Qd3 (2. Qd2 Nf6 3. Qg5 Ne4 {Hits the queen. She has to move a third time.}) (2. e3 Nf6 3. Qf3 Bg4
+{Hits her at once.} 4. Qg3 e6) Nf6 3. Bf4 (3. e4 {The queen guards it, but not well enough.} dxe4 4. Qb3 Qxd4
+{Two pawns.}) (3. Nc3 c5 4. e3 e6) c5 {A pawn left on purpose.} 4. Qb5+ (4. e3 Nc6 5. c3 c4 {Hits the queen
+and takes space.}) Nc6 {Blocks with a developing move.} 5. Qxc5 (5. dxc5 a6 6. Qb3 e5 {Hits the bishop.}) (5.
+Qxb7 Bxb7 {The bishop on c8 was watching.}) e5 {Two threats: the pawn hits f4, and the bishop on f8 now sees
+the queen.} 6. Qb5 exf4 {A bishop for a pawn.} *
+
+[Event "Queen's Gambit Declined"]
+[Id "grab"]
+[Name "The grabbed pawn"]
+[Icon "hand-grabbing"]
+[Stage "2"]
+[Key "7"]
+[About "White takes on c5 and tries to keep it. The pawns that hold it can be pulled apart with ...a5."]
+
+1. d4 d5 2. Bf4 Nf6 3. e3 c5 4. dxc5 e6 {No hurry. The bishop looks at c5 now.} 5. b4 {The greedy way.} (5.
+Nf3 Bxc5 6. Bd3 O-O) a5 {Pull at the pawn that holds the other one.} 6. a3 {Looks natural, and loses a rook.}
+(6. c3 axb4 7. cxb4 Nc6 {Hits b4.} 8. b5 (8. Bb5 Bd7 9. Bxc6 Bxc6 {You are a pawn down for now. With ...b6 you
+open lines for the two bishops.}) e5 {Your knight is attacked, so attack the bishop.} 9. bxc6 exf4 {A piece
+for a piece, and White's pawns have come apart.}) (6. b5 Bxc5 {The pawn is back.}) axb4 7. axb4 {The a-file is
+open and nothing guards the rook on a1.} Rxa1 {White can take the knight on b8 for it, but a rook is worth
+more, and c5 is still weak.} *
+
+[Event "Queen's Gambit Declined"]
+[Id "jump"]
+[Name "The knight jumps to e5"]
+[Icon "rocket"]
+[Stage "2"]
+[Key "17"]
+[About "The London's attacking plan: a knight on e5 and a pawn on f4. Answer with ...Ne7 and ...Nf5."]
+
+1. d4 d5 2. Bf4 Nf6 3. e3 c5 4. c3 Nc6 5. Nf3 e6 6. Nbd2 (6. Ne5 {Too early to be a danger.} Bd6) Bd6 7. Bg3
+(7. Ne5 O-O {Castle. Nothing is hanging.}) O-O 8. Bd3 b6 9. Ne5 Bb7 {Guards the knight on c6.} 10. f4 (10.
+Nxc6 Bxc6 11. Bxd6 Qxd6) (10. h4 Qc7 {Queen, bishop and knight all look at e5.}) Ne7 {The knight goes round to
+f5, where it hits the bishop on g3.} 11. Qf3 (11. O-O Ne4 {Your own knight in the middle. It hits g3 and d2.})
+Nf5 12. Bf2 Be7 {Makes room on d6 for the knight, in case g4 comes.} 13. g4 Nd6 {From here it guards e4.
+White's king will not find a quiet place behind those pawns.} *
+
+[Event "Queen's Gambit Declined"]
+[Id "sacrifice"]
+[Name "The bishop on h7"]
+[Icon "axe"]
+[Stage "2"]
+[Key "19"]
+[About "Bxh7+ and Ng5+ is one of the most famous attacks in chess. As long as your knight stands on f6 it does not work."]
+
+1. d4 d5 2. Bf4 Nf6 3. e3 c5 4. c3 Nc6 5. Nf3 e6 6. Nbd2 Bd6 7. Bg3 O-O 8. Bd3 b6 9. O-O (9. e4 {The sound way
+to attack.} Be7 {Steps away before a pawn on e5 hits two pieces.} 10. e5 Nh5) Bb7 10. Bxh7+ {White has seen
+this in a video.} Kxh7 {Take it.} 11. Ng5+ Kg8 {The queen wants to go to h5, and your knight on f6 guards that
+square. That is the whole secret.} 12. Qf3 (12. h4 cxd4 13. exd4 e5) e5 {Takes the centre. White has no quick
+threat.} 13. dxe5 Nxe5 {With tempo on the queen.} 14. Bxe5 Bxe5 {A piece up for one pawn. Trade pieces and win
+slowly.} *
+
+[Event "Queen's Gambit Declined"]
+[Id "blackmar"]
+[Name "The Blackmar-Diemer Gambit"]
+[Icon "fire"]
+[Stage "2"]
+[Key "3"]
+[About "2.e4 gives a pawn for open lines. Take it, build the same house, and White has to prove something."]
+
+1. d4 d5 2. e4 dxe4 {Take it.} 3. Nc3 (3. f3 e5 {Hit back at once.} 4. dxe5 Qxd1+ 5. Kxd1 Nc6 {White cannot
+castle, and e5 is weak.}) (3. d5 Nf6 4. Nc3 e6) Nf6 {Guards the pawn and develops.} 4. f3 (4. Nxe4 {Forgets
+that your knight guards this square.} Nxe4) (4. Bg5 Bf5 {A second guard for e4.}) exf3 5. Nxf3 (5. Qxf3 {The
+Ryder Gambit: a second pawn.} Qxd4 {Take this one too.} 6. Be3 Qg4 {Offer the queens. Without them the attack
+loses its teeth.} 7. Qf2 e5) e6 {Solid. The bishop goes to e7 and the king castles.} 6. Bg5 (6. Bd3 Be7) (6.
+Bc4 Be7 7. O-O O-O) Be7 7. Bd3 Nc6 {Looks at d4. The bishop on d3 stands between White's queen and that pawn.}
+8. O-O Nxd4 {A second pawn.} 9. Nxd4 Qxd4+ {With check.} 10. Kh1 Bd7 {Next ...Bc6, and your bishop looks down
+the long line at g2.} *
+
+[Event "Queen's Gambit Declined"]
+[Id "veresov"]
+[Name "The Veresov"]
+[Icon "binoculars"]
+[Stage "2"]
+[Key "5"]
+[About "Knight on c3, bishop on g5, and White dreams of e4. Your answer to the pin never changes."]
+
+1. d4 d5 2. Nc3 Nf6 3. Bg5 e6 {Opens the way for the bishop to e7.} 4. e4 {White gets the push.} (4. e3 Be7 5.
+Bxf6 Bxf6 {You have both bishops.} 6. Nf3 O-O) (4. f3 Be7 {Now e4 allows a trick.} 5. e4 Nxe4 {Your bishop
+hits g5 as well.} 6. Bxe7 Nxc3 {Hits the queen.} 7. Bxd8 Nxd1 8. Bxc7 Nxb2 {When it is over you are a pawn
+up.}) (4. Bxf6 Qxf6 5. e4 Bb4) dxe4 5. Nxe4 Be7 6. Bxf6 Bxf6 7. Nf3 Nd7 {Gets ready for ...c5.} 8. Bd3 c5 {The
+move you play in almost every line.} 9. Nxf6+ Nxf6 10. dxc5 Qa5+ {With check, and the queen takes on c5 next.}
+*
+
+[Event "Queen's Gambit Declined"]
+[Id "jobava"]
+[Name "The Jobava London"]
+[Icon "lasso"]
+[Stage "2"]
+[Key "5"]
+[About "The bishop on f4 looks at c7, and the knight wants to help from b5. One small pawn move takes the poison out."]
+
+1. d4 d5 2. Nc3 Nf6 3. Bf4 e6 4. e3 (4. Nb5 {The threat is to take on c7 with check.} Na6 {Guards c7. The
+knight is not pretty there, but White's has to go back soon.} 5. e3 Be7 6. Nf3 O-O 7. c3 c6 {Sends it back.})
+(4. e4 dxe4 {A pawn for very little.}) a6 {No knight comes to b5 now.} 5. Nf3 (5. g4 {A pawn storm before the
+pieces are out.} Bd6) (5. Bd3 c5 6. dxc5 Bxc5) c5 6. Be2 Nc6 7. O-O Be7 8. Ne5 Nxe5 {Trade the piece White is
+proud of.} 9. Bxe5 O-O {With ...b5 and ...Bb7 you have an easy game.} *
+
+[Event "Queen's Gambit Declined"]
+[Id "torre"]
+[Name "The Torre Attack"]
+[Icon "tipi"]
+[Stage "2"]
+[Key "5"]
+[About "The bishop goes to g5 without a pawn on c4. You unpin, castle and push the c-pawn."]
+
+1. d4 d5 2. Nf3 Nf6 3. Bg5 e6 4. e3 (4. e4 {Looks bold.} dxe4 {Hits the knight on f3.} 5. Ne5 (5. Bxf6 gxf6
+{The knight is still attacked.}) Be7 {A pawn up, and the pin is gone.}) (4. Bxf6 Qxf6) (4. c4 Be7 {A Queen's
+Gambit after all.}) c5 5. c3 Nc6 6. Nbd2 Be7 7. Bd3 O-O 8. O-O h6 9. Bh4 (9. Bxf6 Bxf6 {The two bishops are
+yours.}) b6 10. Qe2 Bb7 {The same picture as against the London, with the bishop on e7.} *
+
+[Event "Queen's Gambit Declined"]
+[Id "colle"]
+[Name "The Colle"]
+[Icon "umbrella"]
+[Stage "2"]
+[Key "5"]
+[About "White hides behind c3 and e3 and waits for one push: e4. When it comes, your pieces are already out."]
+
+1. d4 d5 2. Nf3 Nf6 3. e3 {The bishop on c1 is shut in, for now.} c5 4. c3 (4. b3 {The other set-up: the
+bishop goes to b2.} Nc6 5. Bb2 e6 6. Bd3 Bd6 7. O-O O-O) (4. c4 e6 5. Nc3 Nc6) (4. dxc5 e6) e6 5. Bd3 Nc6 6.
+Nbd2 Bd6 7. O-O O-O 8. dxc5 {Clears the way for e4.} (8. e4 cxd4 9. cxd4 e5 {The centre opens, and you are not
+behind.}) Bxc5 9. e4 Qc7 {Looks down the line at h2 and guards e5.} 10. Qe2 (10. exd5 exd5 {Your bishop on c8
+is free now.}) h6 {No piece comes to g5.} 11. e5 Ng4 {Three pieces hit e5, and f2 is attacked twice.} *
+
+[Event "Queen's Gambit Declined"]
+[Id "stonewall"]
+[Name "The Stonewall"]
+[Icon "wall"]
+[Stage "2"]
+[Key "9"]
+[About "Pawns on d4, e3 and f4 make a wall. Behind it sits a bad bishop, so trade off the good one."]
+
+1. d4 d5 2. e3 Nf6 3. Bd3 (3. f4 c5 4. Nf3 Nc6) c5 4. c3 Nc6 5. f4 {The wall. No white pawn can guard e4 any
+more.} Bg4 {Out before ...e6 shuts the door.} 6. Nf3 (6. Qb3 {Hits b7 and forgets d3.} c4 {A pawn attacks
+queen and bishop.}) e6 {Only now, with the bishop outside.} 7. O-O Bd6 8. Nbd2 (8. dxc5 Bxc5 {Hits e3, and the
+king stands behind it.}) O-O 9. h3 Bf5 {Trade White's best bishop, the one that looks at h7.} 10. Bxf5 exf5
+{No white pawn and no light-squared bishop can fight for e4. Put a knight there.} *
+
+[Event "Queen's Gambit Declined"]
+[Id "trade"]
+[Name "The early trade"]
+[Icon "storefront"]
+[Stage "2"]
+[Key "5"]
+[About "White takes on d5 at once. It frees your bishop on c8, and you should be happy."]
+
+1. d4 d5 2. c4 {The Queen's Gambit. The pawn wants to pull yours away from the centre.} e6 {Declined. If White
+takes, a pawn takes back.} 3. cxd5 exd5 {With the pawn, of course. The bishop on c8 can see again.} 4. Nc3 (4.
+e4 {A gambit in one move.} dxe4 5. Bc4 Nf6) (4. Bf4 Bd6 5. Bxd6 Qxd6) Nf6 5. e3 (5. Nf3 Be7 6. Bf4 O-O 7. e3
+c6) (5. Bf4 Bd6 {Offers the trade.} 6. Bg3 O-O) Bd6 6. Bd3 (6. Nb5 {Chases the bishop.} Be7) O-O 7. Nf3 Bg4 8.
+O-O c6 {Holds d5. No knight comes to b5.} 9. h3 Bh5 {Keep the pin.} 10. Qc2 Nbd7 {Rook to e8 next. Your pieces
+all have good squares.} *
+
+[Event "Queen's Gambit Declined"]
+[Id "runaway"]
+[Name "The pawn that runs past"]
+[Icon "person-simple-run"]
+[Stage "2"]
+[Key "5"]
+[About "3.c5 takes space and lets the centre go. Break the chain from the side with ...b6."]
+
+1. d4 d5 2. c4 e6 3. c5 {The pressure on d5 is gone.} b6 {Hit the front pawn.} 4. b4 (4. Nf3 bxc5 5. dxc5 Bxc5
+{A pawn up.}) (4. cxb6 axb6 {Your rook has a file to work on.} 5. Nc3 Nf6) (4. Qa4+ Bd7 {Hits her.} 5. Qc2 bxc5) a5
+{And now the pawn behind it.} 5. a3 {The same mistake as in the London.} (5. b5 bxc5 6. dxc5 Qf6 {The long
+line is open, and the rook on a1 is attacked.}) (5. bxa5 bxc5 6. dxc5 Qf6 {Hits the rook on a1.}) (5. cxb6
+Bxb4+ {With check.} 6. Bd2 cxb6) axb4 6. axb4 Rxa1 {The a-file opened, and nothing guarded the rook.} *
+
+[Event "Queen's Gambit Declined"]
+[Id "quiet"]
+[Name "The quiet Queen's Gambit"]
+[Icon "tea-bag"]
+[Stage "2"]
+[Key "7"]
+[About "White plays e3 and leaves the bishop on c1 behind the pawns. Wait for Bd3, then take on c4."]
+
+1. d4 d5 2. c4 e6 3. Nc3 (3. e3 Nf6 4. Nf3 Be7 5. Bd3 O-O 6. O-O dxc4 7. Bxc4 c5) Nf6 4. e3 Be7 5. Nf3 O-O 6.
+Bd3 (6. b3 b6 7. Bb2 Bb7) dxc4 {Now, not earlier. The bishop has to move a second time.} 7. Bxc4 c5 {The
+c-pawn again, and White's centre has to decide.} 8. O-O a6 {Prepares ...b5 with tempo on the bishop.} 9. Qe2
+(9. a4 {Stops ...b5, and leaves a hole on b4.} Nc6) b5 10. Bb3 Bb7 {Your problem bishop has the best line on
+the board.} 11. Rd1 Nbd7 {All your light pieces have a place.} *
+
+[Event "Queen's Gambit Declined"]
+[Id "pin"]
+[Name "The bishop on g5"]
+[Icon "push-pin"]
+[Stage "2"]
+[Key "7"]
+[About "4.Bg5 pins your knight. ...Be7 ends the pin, and White has several ways to go wrong."]
+
+1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Be7 {The pin is over before it starts.} 5. Bxf6 {White gives a bishop for
+a knight.} (5. Nf3 O-O 6. Qc2 h6) (5. e3 O-O 6. Qc2 h6 7. Bh4 b6) (5. e4 {Forgets that your knight guards e4.}
+dxe4 6. Nxe4 Nxe4 {Now your bishop hits the one on g5.} 7. Bxe7 Qxe7 {A knight up.}) Bxf6 6. e4 {Looks
+strong.} (6. e3 O-O 7. Nf3 c5) dxe4 {Take. Only White's queen guards d4 now.} 7. Nxe4 Bxd4 {A free pawn, and
+the bishop hits b2.} 8. Nf3 Bxb2 {And another. If the queens come off you are still two pawns up.} *
+
+[Event "Queen's Gambit Declined"]
+[Id "tartakower"]
+[Name "The Tartakower"]
+[Icon "castle-turret"]
+[Stage "3"]
+[Key "13"]
+[About "The main road of this course. With ...b6 the bishop on c8 finds a good home."]
+
+1. d4 d5 2. c4 {The Queen's Gambit.} e6 {You hold d5 with a pawn.} 3. Nc3 Nf6 4. Bg5 Be7 5. e3 O-O 6. Nf3 h6
+{Ask the bishop now. The hole on h7 will also be useful for the king.} 7. Bh4 (7. Bxf6 Bxf6 8. Rc1 c6 9. Bd3
+Nd7 10. O-O dxc4 11. Bxc4 e5 {The way out for the bishop on c8.}) (7. Bf4 c5) b6 {Tartakower's move. The
+bishop goes to b7.} 8. cxd5 {White wants a pawn on d5, in the way of that bishop.} (8. Bd3 Bb7 9. O-O Nbd7 10.
+Qe2 c5) (8. Be2 Bb7 9. Bxf6 Bxf6 10. cxd5 exd5 {You have both bishops and a firm pawn on d5.}) (8. Rc1 Bb7 9.
+cxd5 Nxd5 {With the knight, and the bishop on b7 keeps its view.}) Nxd5 {With the knight, so that pieces come
+off.} 9. Bxe7 Qxe7 10. Nxd5 exd5 11. Rc1 Be6 {With a pawn on d5 this is the better square.} 12. Qa4 c5 {The
+pawns on c5 and d5 stand side by side. They take space, and White has to keep watching them.} *
+
+[Event "Queen's Gambit Declined"]
+[Id "exchange"]
+[Name "The Exchange Variation"]
+[Icon "scales"]
+[Stage "3"]
+[Key "7"]
+[About "White takes on d5 and plays on the queen's side with b4. You look at the king."]
+
+1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. cxd5 exd5 5. Bg5 Be7 6. e3 (6. Nf3 O-O 7. e3 c6) c6 {Holds d5, so the other
+pieces are free.} 7. Bd3 Nbd7 8. Qc2 {Looks at h7.} O-O {Your knight on f6 guards h7.} 9. Nf3 (9. Nge2 Re8 10.
+O-O (10. O-O-O b5 {Kings on different sides: push pawns at White's.}) Nf8 11. f3 Ng6) Re8 10. O-O Nf8 {A
+second guard for h7. The knight can go to g6 or e6, and the bishop on c8 can see again.} 11. Rab1 {The
+minority attack: two pawns go against three to make one of them weak.} (11. Ne5 Ng4 {Offers to trade knights
+and bishops.}) a5 {White has to prepare b4 now.} 12. a3 Ng6 13. b4 Bd6 {Leave the pawns alone and turn to the
+king. The bishop looks at h2.} *
+
+[Event "Queen's Gambit Declined"]
+[Id "fbishop"]
+[Name "The bishop on f4"]
+[Icon "flashlight"]
+[Stage "3"]
+[Key "9"]
+[About "The modern choice. The bishop looks down the long line to c7, and you hit the centre at once with ...c5."]
+
+1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Nf3 (4. Bf4 Be7 5. e3 (5. Nb5 {Eyes c7.} O-O 6. Nxc7 {Greedy.} Bb4+ {The check
+comes first.} 7. Bd2 Bxd2+ 8. Qxd2 Qxc7 {The bishop had to leave f4, so the knight fell.}) O-O 6. Nb5 Bb4+)
+Be7 5. Bf4 O-O 6. e3 (6. c5 {Takes space.} b6 {You know this answer.}) (6. cxd5 exd5) c5 {White's bishop has
+left the queen's side, so this is the moment.} 7. dxc5 (7. cxd5 Nxd5 {Hits the bishop on f4.} 8. Nxd5 exd5)
+Bxc5 8. Qc2 Nc6 9. a3 Qa5 {Pins the knight on c3.} 10. Nd2 (10. O-O-O Be7 {Out of the way, before the pawns
+come.}) Bb4 {A trick. If the a-pawn takes, your queen takes the rook on a1.} 11. Rc1 Bxc3 12. Qxc3 Qxc3 13.
+Rxc3 e5 {The bishop is attacked, and the one on c8 is free.} *
+
+[Event "Queen's Gambit Declined"]
+[Id "catalan"]
+[Name "The Catalan"]
+[Icon "sailboat"]
+[Stage "3"]
+[Key "7"]
+[About "The bishop on g2 looks across the whole board. Take on c4 and use the time White needs to win the pawn back."]
+
+1. d4 d5 2. c4 e6 3. Nf3 Nf6 4. g3 Be7 5. Bg2 (5. cxd5 exd5) O-O 6. O-O dxc4 {White's bishop looks through an
+open line, but the pawn is yours for now.} 7. Qc2 (7. Ne5 Nc6 {Shuts the long line.} 8. Bxc6 bxc6 9. Nxc6 Qe8
+{Hits the knight. White has the pawn back, but no bishop on g2.}) (7. Qa4 a6 {Prepares ...b5 here too.} 8.
+Qxc4 b5) (7. Nc3 Nc6) a6 {Prepares ...b5.} 8. Qxc4 (8. a4 {Stops it.} Bd7) b5 {With tempo.} 9. Qc2 Bb7 {Your
+bishop stands against White's. That is what this line is about.} 10. Bd2 Be4 {With tempo on the queen again.}
+11. Qc1 Nc6 {Your pieces are out. The c-pawn will move later.} *
+
+[Event "Queen's Gambit Declined"]
+[Id "orthodox"]
+[Name "The Orthodox"]
+[Icon "church"]
+[Stage "3"]
+[Key "13"]
+[About "The old classical way. Take on c4, trade pieces with ...Nd5, and free the last bishop with ...e5."]
+[Other "1"]
+
+1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Be7 5. e3 O-O 6. Nf3 Nbd7 {Not ...h6 this time.} 7. Rc1 {White waits with
+the bishop on f1.} (7. Bd3 dxc4 8. Bxc4 c5) (7. cxd5 exd5 8. Bd3 c6) c6 {You wait too.} 8. Bd3 dxc4 {The
+bishop has moved, so take.} 9. Bxc4 Nd5 {Capablanca's idea: trade pieces when you have less room.} 10. Bxe7
+Qxe7 11. O-O Nxc3 12. Rxc3 e5 {The way out for your last bishop. White is a little better, and you are hard to
+beat.} *
+
+[Event "Queen's Gambit Declined"]
+[Id "lasker"]
+[Name "Lasker's Defence"]
+[Icon "handshake"]
+[Stage "3"]
+[Key "15"]
+[About "A world champion's recipe: jump to e4 and trade. With fewer pieces, White's extra space is worth less."]
+[Other "1"]
+
+1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Be7 5. e3 O-O 6. Nf3 h6 7. Bh4 Ne4 {Offers two trades at once.} 8. Bxe7
+(8. Bg3 c5) (8. Nxe4 Bxh4 {Take the bishop. The knight on e4 is attacked by your pawn too, so it has to go
+back.} 9. Nc3 Be7) Qxe7 9. Rc1 (9. cxd5 Nxc3 10. bxc3 exd5) (9. Bd3 Nxc3 10. bxc3 dxc4 11. Bxc4 b6) c6 10. Bd3
+Nxc3 11. Rxc3 dxc4 12. Bxc4 Nd7 {Next comes ...b6 and ...c5, or ...e5.} 13. O-O b6 {The bishop goes to b7 and
+the c-pawn follows. White has a small plus and few pieces to use it.} *
+
+[Event "Queen's Gambit Declined"]
+[Id "levitsky"]
+[Name "The bishop on move two"]
+[Icon "fish"]
+[Stage "4"]
+[Key "3"]
+[About "There is no knight on f6 to pin yet. Ask the bishop, then attack b2, the pawn it left behind."]
+
+1. d4 d5 2. Bg5 h6 3. Bh4 (3. Bf4 Nf6 4. e3 c5 {The London, with ...h6 for free.}) c6 {Lets the queen out.} 4.
+e3 Qb6 {The bishop has left b2 alone.} 5. Qc1 (5. Nc3 Qxb2 {Hits the knight as well.} 6. Nge2 e6) (5. b3 e5
+{The same trick is coming.} 6. dxe5 Qb4+ {The king and the bishop again.}) e5 {It looks like a pawn for
+nothing.} 6. dxe5 (6. Nf3 exd4 7. exd4 Be7) Qb4+ {The king and the bishop on h4 at the same time.} 7. Nd2 (7.
+c3 Qxh4) Qxh4 {A bishop for a pawn.} *
+
+[Event "Queen's Gambit Declined"]
+[Id "duhm"]
+[Name "The Diemer-Duhm Gambit"]
+[Icon "fire-extinguisher"]
+[Stage "4"]
+[Key "5"]
+[About "White pushes e4 with the pawn already on c4. That leaves a hole on d4, and a pin is the best answer."]
+
+1. d4 d5 2. c4 e6 3. e4 dxe4 4. Nc3 (4. f3 Bb4+ 5. Nc3 c5) Nf6 5. f3 (5. Bg5 Be7 6. Bxf6 Bxf6 7. Nxe4 Bxd4
+{The same pawn as in the line with 4.Bg5.}) Bb4 {Pins the knight. Here this is stronger than taking on f3.} 6.
+fxe4 Nxe4 {The knight in the middle hits c3, and the king on e1 has no shelter.} 7. Qf3 (7. Qc2 Qxd4) (7. Nf3
+Nxc3 8. bxc3 Bxc3+ {King and rook at once.}) Qxd4 {Guards the knight and looks at c4.} 8. Nge2 Qxc4 {Three
+pawns up, and the queen still guards e4.} *
+
+[Event "Queen's Gambit Declined"]
+[Id "strange"]
+[Name "Strange second moves"]
+[Icon "alien"]
+[Stage "4"]
+[Key "3"]
+[About "Pawns and pieces that go where nobody expects them. Take what is free and build your house."]
+
+1. d4 d5 2. g4 {A pawn for nothing.} (2. b4 e6 {Hits b4.} 3. a3 Nf6) (2. f3 Nf6 3. e4 dxe4) (2. f4 Nf6 3. Nf3
+c5) (2. h4 Nf6) (2. c3 Nf6 3. Bf4 c5) (2. Be3 Nf6 {White's bishop stands in front of its own pawn.}) (2. Nh3
+Bxh3 {Doubles White's pawns.} 3. gxh3 Nf6) Bxg4 {Take it.} 3. Bg2 c6 {Holds d5.} 4. c4 e6 5. Qb3 Qb6 {Guards
+b7 and offers the queens. A pawn up, you like every trade.} *
+
+[Event "Queen's Gambit Declined"]
+[Id "cambridge"]
+[Name "The Cambridge Springs"]
+[Icon "shooting-star"]
+[Stage "4"]
+[Key "11"]
+[About "Your queen goes to a5 and attacks along two lines. One careless move and White loses a piece."]
+[Other "1"]
+
+1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Nbd7 {This time the knight steps in, and the bishop keeps its view of b4.}
+5. Nf3 c6 6. e3 Qa5 {Pins the knight on c3. If the d-pawn moves, the queen also sees g5.} 7. Nd2 {Steps out of
+trouble and looks at c4.} (7. Bd3 {Natural, and it allows this.} dxc4 8. Bxc4 Ne4 {Hits g5 and c3.}) (7. cxd5
+Nxd5 {Hits c3.}) (7. Bxf6 Nxf6 8. Bd3 Bb4) Bb4 8. Qc2 (8. Rc1 O-O 9. Be2 dxc4) O-O 9. Bd3 {The mistake this
+line is waiting for.} (9. Be2 dxc4 {Now g5 is in the queen's view.} 10. Bxf6 Nxf6 11. Nxc4 Qc7) dxc4 {The pawn
+hits d3, and the queen hits g5.} 10. Nxc4 Qxg5 {A bishop for nothing.} *
+
+[Event "Queen's Gambit Declined"]
+[Id "elephant"]
+[Name "The Elephant Trap"]
+[Icon "paw-print"]
+[Stage "4"]
+[Key "11"]
+[About "White thinks the pin wins a pawn. You give up the queen for a moment and come out a piece ahead."]
+[Other "1"]
+
+1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Nbd7 {Leaves d5 hanging, or so it will seem.} 5. cxd5 (5. e3 Be7) exd5 6.
+Nxd5 {The knight on f6 is pinned to the queen, so this must be safe.} (6. e3 Be7 7. Bd3 O-O) Nxd5 {It is not.
+The knight moves all the same.} 7. Bxd8 Bb4+ {The point. The king has no square, so White has to block with
+the queen.} 8. Qd2 Bxd2+ {Take her.} 9. Kxd2 Kxd8 {Count: you have a knight for a pawn.} *
+
+[Event "Queen's Gambit Declined"]
+[Id "ragozin"]
+[Name "The Ragozin"]
+[Icon "anchor"]
+[Stage "4"]
+[Key "9"]
+[About "The bishop goes to b4 and not to e7. You pin the knight on c3 and play for open lines with ...dxc4 and ...c5."]
+[Other "1"]
+
+1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Nf3 Bb4 {Pins the knight.} 5. Bg5 (5. cxd5 exd5 6. Bg5 h6 7. Bh4 O-O 8. e3 Bf5
+{The bishop gets out at once.}) (5. Qa4+ {Hits the bishop with check.} Nc6 {Guards it.} 6. e3 O-O) (5. e3 O-O
+6. Bd3 c5) (5. a3 Bxc3+ 6. bxc3 c5) h6 {Ask at once.} 6. Bxf6 Qxf6 7. e3 O-O 8. Rc1 dxc4 {The rook has spent a
+move, so take now.} 9. Bxc4 c5 {Hits d4, and your queen looks at it too.} 10. O-O cxd4 11. Nxd4 Bd7 {Next
+...Nc6. You have two bishops and nothing to fear.} *
+
+[Event "Queen's Gambit Declined"]
+[Id "tarrasch"]
+[Name "The Tarrasch"]
+[Icon "pinwheel"]
+[Stage "4"]
+[Key "7"]
+[About "You play ...c5 a move early and accept a lone pawn on d5. It can become weak, but your pieces get open lines."]
+[Other "1"]
+
+1. d4 d5 2. c4 e6 3. Nc3 c5 {Early, and a little risky.} 4. cxd5 (4. dxc5 d4 {Hits the knight.}) (4. Nf3 cxd4
+5. Nxd4 e5) exd5 5. Nf3 (5. dxc5 d4 {Hits the knight.} 6. Na4 b5 {Hits it again.} 7. cxb6 axb6 {Now the rook
+attacks it. You have open lines for the pawn.}) Nc6 6. g3 {The main answer. The bishop will look at d5.} (6.
+e3 Nf6 7. Bb5 cxd4) Nf6 7. Bg2 Be7 8. O-O O-O 9. Bg5 (9. dxc5 Bxc5 10. Bg5 d4 {Go forward while you can.})
+cxd4 10. Nxd4 h6 11. Be3 Re8 {The rook takes the open file. White has the better pawns, you have the freer
+pieces.} *

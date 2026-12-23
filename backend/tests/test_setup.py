@@ -75,13 +75,13 @@ def test_a_pasted_game_knows_the_name(fresh):
 
 def test_without_claude(fresh, monkeypatch):
     monkeypatch.setattr(gemini, "find", lambda: None)
-    monkeypatch.setattr(claude.shutil, "which", lambda n: "/bin/claude")
+    monkeypatch.setattr(claude.computer, "which", lambda n: "/bin/claude")
     assert not claude.enabled()          # nobody was asked yet
     db.set_setting("setup_done", True)
     assert claude.enabled()
     db.set_setting("claude_on", False)
     assert not claude.enabled() and explain.queue_game("x", 0) == 0
-    monkeypatch.setattr(claude.shutil, "which", lambda n: None)
+    monkeypatch.setattr(claude.computer, "which", lambda n: None)
     db.set_setting("claude_on", True)
     assert not claude.enabled()
 

@@ -51,3 +51,16 @@ def test_each_exercise_has_its_own_stats(games):
     assert s["total"]["n"] == 4 and s["total"]["right"] == 3
     assert coords.stats("find", "w")["pieces"] == {} and set(coords.stats("find", "w")["squares"]) == {"e4"}
     assert coords.stats("write", "w")["total"] is None and coords.stats("play", "b")["other"] == 4
+
+
+def test_runs_stay_apart(games):
+    db.ex("DELETE FROM coord_trials")
+    t = lambda ts, mode, target, ok=True, ms=4000: {"ts": ts, "mode": mode, "orientation": "w", "target": target, "answer": "a1", "correct": ok, "ms": ms}
+    coords.add_trials([t(1, "find", "e4", ms=9000), t(1, "find", "c3", False)])
+    coords.add_trials([t(2, "find", "e4", ms=1000), t(2, "find", "b2", ms=2000), t(2, "find", "e4", ms=3000)])
+    coords.add_trials([t(3, "play", "Qxd2#"), t(3, "play", "O-O")])
+    new, old = coords.runs("find")
+    assert [x["target"] for x in new["trials"]] == ["e4", "b2", "e4"] and (new["n"], new["right"], new["median_ms"]) == (3, 3, 2000)
+    assert [x["ms"] for x in old["trials"]] == [9000, 4000] and old["right"] == 1
+    assert [x["square"] for x in coords.runs("play")[0]["trials"]] == ["d2", None]
+    assert len(coords.runs("find", 1)) == 1 and coords.runs("write") == []

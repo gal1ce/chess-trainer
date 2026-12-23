@@ -22,7 +22,7 @@
     { name: 'Play a bot', icon: 'bot', run: () => go('/play'), words: 'computer robot game' },
     { name: 'Games', icon: 'games', run: () => go('/games') },
     { name: 'Openings', icon: 'openings', run: () => go('/openings') },
-    { name: 'Courses', icon: 'path', run: () => go('/courses'), words: 'learn opening london king pawn e4 e5 variations lesson' },
+    { name: 'Courses', icon: 'path', run: () => go('/courses'), words: 'learn opening variations lesson london king pawn italian vienna french advance caro-kann caro kann queens gambit declined e4 e5 e6 c6 d4 d5' },
     { name: 'Progress', icon: 'progress', run: () => go('/progress'), words: 'rating accuracy' },
     { name: 'Profile', icon: 'person', run: () => go('/profile'), words: 'me photo name rating streak' },
     { name: 'Awards', icon: 'person', run: () => go('/profile?tab=awards'), words: 'profile achievements medals' },

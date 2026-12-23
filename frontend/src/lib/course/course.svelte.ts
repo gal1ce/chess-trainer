@@ -25,11 +25,11 @@ export async function loadCourses() {
 }
 let asked = 0
 export async function loadCourse(id: string) {
+  const mine = ++asked                                  // an older answer does not replace a newer one
   try {
-    const mine = ++asked, got = await api.get<Course>(`/api/courses/${encodeURIComponent(id)}`)
-    if (mine === asked) courses.v = got                 // an older answer does not replace a newer one
-    courses.err = ''
-  } catch (e) { courses.err = (e as Error).message }
+    const got = await api.get<Course>(`/api/courses/${encodeURIComponent(id)}`)
+    if (mine === asked) { courses.v = got; courses.err = '' }
+  } catch (e) { if (mine === asked) courses.err = (e as Error).message }
 }
 /** the range of ratings in words */
 export const band = (c: { min: number; max: number }) => c.max >= 3500 ? (c.min ? `${c.min}+` : 'any rating') : c.min ? `${c.min}–${c.max}` : `up to ${c.max}`
@@ -126,7 +126,8 @@ class Run {
   // the opponent's move that makes the difference is played again, so there is something to answer
   #cut(v: Variation, l: Line) { const n = branch(v, l); return (n % 2 === 0 ? 'w' : 'b') === this.side ? Math.max(0, n - 1) : n }
   meet() { this.#reset(); this.kind = 'met'; ui.session = true; this.#round() }
-  stop() { this.#reset(); ui.session = false; if (courses.v) loadCourse(courses.v.id) }
+  /** `stay`: the course is still on the screen and shows what was learned. On the way to another one it must not be asked for again */
+  stop(stay = true) { this.#reset(); ui.session = false; if (stay && courses.v) loadCourse(courses.v.id) }
   #reset() {
     clearTimeout(this.#timer); this.#turn++
     this.goal = null; this.passed = false; this.good = 0
@@ -185,9 +186,11 @@ class Run {
   }
   skip() { if (this.i + 1 < this.tasks.length) this.#open(this.i + 1); else this.#close() }
   async #close() {
+    const turn = this.#turn
     if (this.goal && this.tasks.length - this.clean <= this.allowed) {
       try { courses.v!.opened = await api.post(`/api/courses/${courses.v!.id}/open`, { variation: this.goal.id }); this.passed = true }
       catch (e) { this.err = `The way could not be opened: ${(e as Error).message}`; return }
+      if (turn !== this.#turn) return                    // left in the meantime
     }
     this.over = true; this.rest = true; play('done')
     if (this.passed || (!this.goal && this.clean && this.tasks.every(t => isPast(t.v)))) celebrate()
@@ -246,6 +249,7 @@ class Run {
     let n = 0
     while (one[n] && rest.every(l => l[n]?.uci === one[n].uci)) n++
     if ((n % 2 ? 'w' : 'b') !== this.side) n--
+    this.busy = true                                      // until the first answer: a move made in between would be answered twice
     const begin = (i: number) => { if (i > n) this.#answer(); else this.#later(() => { this.moves = one.slice(0, i); begin(i + 1) }, 450) }
     begin(1)
   }

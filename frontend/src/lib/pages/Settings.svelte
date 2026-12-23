@@ -4,6 +4,7 @@
   import { route, setQuery } from '../router.svelte'
   import { glideTo, rise, unfold } from '../motion.svelte'
   import OnBoard from '../board/OnBoard.svelte'
+  import GetWriter from '../ui/GetWriter.svelte'
   import Seg from '../ui/Seg.svelte'
   import Pick from '../ui/Pick.svelte'
   import Range from '../ui/Range.svelte'
@@ -29,8 +30,9 @@
    *  whole width between them. */
   const PARTS = [{ v: 'board', l: 'Board and pieces' }, { v: 'marks', l: 'On the board' }, { v: 'layout', l: 'Layout' }, { v: 'sound', l: 'Sounds' }, { v: 'look', l: 'App look' }, { v: 'games', l: 'You and your games' }, { v: 'claude', l: 'Explanations' }, { v: 'updates', l: 'Updates' }]
   const part = $derived(PARTS.some(p => p.v === route.query.part) ? route.query.part : 'board')
-  const COLORS: { key: keyof Palette; label: string }[] = [
+  const COLORS: { key: keyof Palette; label: string; help?: string }[] = [
     { key: 'ground', label: 'Background' }, { key: 'surface', label: 'Table' }, { key: 'text', label: 'Text' }, { key: 'accent', label: 'Main button' },
+    { key: 'mark', label: 'Where you are', help: 'The page you are on, the move just played, the choice you made.' },
   ]
   const PREVIEW = 'r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 1 5'
   const PREVIEW_MOVES = ['e1g1', 'e8g8', 'c1g5', 'h7h6', 'g5f6', 'd8f6', 'b1c3', 'd7d6']
@@ -119,7 +121,7 @@
   let models = $state.raw<Model[] | null>(null), modelsErr = $state(''), changed = $state(''), saveErr = $state('')
   type Who = 'claude' | 'gemini'
   const NAME: Record<Who, string> = { claude: 'Claude', gemini: 'Gemini' }
-  let has = $state.raw<Record<Who, boolean> | null>(null), who = $state<Who>('claude')
+  let has = $state.raw<(Record<Who, boolean> & { os: string }) | null>(null), who = $state<Who>('claude')
   // the list comes from the installed program, so it is right for this computer and this version
   function loadModels() {
     const w = who
@@ -240,7 +242,7 @@
         </section>
         <section><h2>Your own colours</h2>
           <p class="help lead">They belong to {THEMES.find(t => t.id === prefs.v.theme)?.name} in {prefs.v.mode} mode. </p>
-          <div class="rows">{#each COLORS as c}<label class="r color">{@render name(c.label)}<input type="color" value={pal[c.key]} oninput={(e) => setColor(c.key, e.currentTarget.value)} /></label>{/each}
+          <div class="rows">{#each COLORS as c}<label class="r color">{@render name(c.label, c.help)}<input type="color" value={pal[c.key]} oninput={(e) => setColor(c.key, e.currentTarget.value)} /></label>{/each}
           {#if isCustom()}<div class="r" transition:unfold>{@render name('The original colours')}<button onclick={resetColors}>Bring them back</button></div>{/if}</div>
         </section>
       {:else if part === 'games'}
@@ -272,7 +274,8 @@
       {:else if part === 'claude'}
         <section><h2>Who writes them</h2>
           <p class="help lead">Stockfish finds what went wrong, {NAME[who]} puts it into words. It uses your own {who === 'gemini' ? 'Google AI' : 'Claude'} plan.</p>
-          <div class="rows"><div class="r">{@render name('Written by', !has || has[who] ? '' : who === 'gemini' ? 'Not installed here. Install the Antigravity CLI, type agy in a terminal once and sign in with Google.' : 'Not installed here. Install Claude Code and sign in.')}<Seg label="Written by" options={[{ v: 'claude', l: 'Claude' }, { v: 'gemini', l: 'Gemini' }]} value={who} onchange={(v) => setWho(v as Who)} /></div>
+          <div class="rows"><div class="r">{@render name('Written by', !has || has[who] ? '' : 'Not on this computer yet.')}<Seg label="Written by" options={[{ v: 'claude', l: 'Claude' }, { v: 'gemini', l: 'Gemini' }]} value={who} onchange={(v) => setWho(v as Who)} /></div>
+          {#if has && !has[who]}<div class="get"><GetWriter os={has.os} {who} choose={false} onready={async () => { has = await api.get('/api/setup'); loadModels() }} /></div>{/if}
           <div class="r">{@render name(`Let ${NAME[who]} write them`, settings.v.claude_on ? '' : 'Off: you read the short sentences made from the engine\'s facts.')}<Switch label="Let {NAME[who]} write them" on={settings.v.claude_on} onchange={(v) => save({ claude_on: v })} /></div>
           <div class="r">{@render name('Model')}<Pick align="end" label="Model" options={modelOptions} value={inUse} onchange={setModel} /></div>
           {#if modelsErr && has?.[who] !== false}<p class="help" role="status">The list of models could not be loaded. {modelsErr}.</p>{/if}
@@ -294,7 +297,7 @@
           {#if u.changed && !u.can_restart}<p class="help">Stop it and run ./run.sh once more.</p>{/if}
         {:else if u}
           <div class="rows top">
-            <div class="r">{@render name(`Chess Trainer ${u.current}`, u.available ? `Version ${u.latest?.version} is ready.` : asked && !u.error ? 'This is the newest version.' : u.checked ? `Checked ${timeAgo(u.checked)}` : '')}
+            <div class="r">{@render name(`Lossless ${u.current}`, u.available ? `Version ${u.latest?.version} is ready.` : asked && !u.error ? 'This is the newest version.' : u.checked ? `Checked ${timeAgo(u.checked)}` : '')}
               {#if u.available}<button class="primary" onclick={() => (update.open = true)}>Update</button>{:else}<button disabled={update.busy} onclick={check}>{update.busy ? 'Checking…' : 'Check now'}</button>{/if}</div>
             <div class="r">{@render name('Look for a new version when the app is opened', 'Asks GitHub, at most every six hours. Nothing about you is sent.')}<Switch label="Look for a new version when the app is opened" on={settings.v.update_check !== false} onchange={(v) => save({ update_check: v })} /></div>
           </div>
@@ -309,6 +312,7 @@
 </div>
 
 <style>
+  .get { padding: var(--s-3) 0 var(--s-4); max-width: 38rem; }
   /* The page keeps the width it has beside the largest board and stays at the right edge, so changing the board's size
      moves nothing here: the slider stays under the pointer. */
   .set { width: min(100%, var(--side-w)); margin-left: auto; } :global(.board-r) .set { margin: 0; }

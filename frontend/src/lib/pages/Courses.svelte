@@ -21,7 +21,7 @@
   /** One opening, from its first moves to its rare lines. The path and the variation at hand; a lesson takes the second column. */
   let { cid }: { cid: string } = $props()
   let picked = $state(route.query.v ?? '')
-  onMount(() => { loadCourse(cid); return () => { if (run.kind) run.stop() } })
+  onMount(() => { loadCourse(cid); return () => { if (run.kind) run.stop(false) } })
   const c = $derived(courses.v?.id === cid ? courses.v : null)
   const front = $derived(c ? ahead(c) : null), next = $derived(c ? onward(c) : null)
   const open = $derived(c ? reach(c) : 0)

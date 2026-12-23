@@ -4,7 +4,6 @@ the environment so the plan is billed instead of an API account)."""
 import json
 import os
 import re
-import shutil
 import subprocess
 import threading
 import time
@@ -12,6 +11,7 @@ import time
 import chess
 
 from . import db, gemini
+from . import system as computer
 from .gemini import WriterError as ClaudeError
 
 API_AUTH = ("ANTHROPIC_API_KEY", "ANTHROPIC_API_KEYS", "ANTHROPIC_AUTH_TOKEN")
@@ -82,7 +82,22 @@ WRITERS = ("claude", "gemini")
 
 
 def available(who: str = "claude") -> bool:
-    return gemini.find() is not None if who == "gemini" else shutil.which("claude") is not None
+    return gemini.find() is not None if who == "gemini" else computer.which("claude") is not None
+
+
+def signed_in(who: str = "claude") -> bool | None:
+    """Asks the program itself; what it says about the account goes nowhere."""
+    exe = gemini.find() if who == "gemini" else computer.which("claude")
+    if not exe:
+        return None
+    try:
+        p = subprocess.run([exe, *(("login", "--status") if who == "gemini" else ("auth", "status"))], capture_output=True, timeout=20,
+                           stdin=subprocess.DEVNULL, env=_env(), cwd=str(db.DATA), **computer.TEXT, **computer.HIDDEN)
+        if who == "gemini":
+            return p.returncode == 0
+        return bool(json.loads(p.stdout)["loggedIn"])
+    except (subprocess.TimeoutExpired, OSError, ValueError, KeyError, TypeError):
+        return None
 
 
 def writer() -> str:
@@ -152,14 +167,14 @@ def parse_models(raw: list[dict]) -> list[dict]:
 
 def _ask_models(timeout: int = 20) -> list[dict]:
     """Start the CLI, read what it says about itself and stop it. No prompt is sent, so this costs nothing."""
-    exe = shutil.which("claude")
+    exe = computer.which("claude")
     if not exe:
         raise ClaudeError("The claude CLI is not installed or not on PATH.")
     argv = [exe, "-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--tools", "",
             "--strict-mcp-config", "--setting-sources", "", "--disable-slash-commands", "--no-session-persistence"]
     ask = json.dumps({"type": "control_request", "request_id": "models", "request": {"subtype": "initialize"}}) + "\n"
     try:
-        p = subprocess.run(argv, input=ask, capture_output=True, text=True, timeout=timeout, env=_env(), cwd=str(db.DATA))
+        p = subprocess.run(argv, input=ask, capture_output=True, **computer.TEXT, **computer.HIDDEN, timeout=timeout, env=_env(), cwd=str(db.DATA))
     except (subprocess.TimeoutExpired, OSError) as e:
         raise ClaudeError(f"claude did not answer: {e}")
     for line in p.stdout.splitlines():
@@ -225,7 +240,7 @@ def run(prompt: str, instructions: str | None = None, schema: dict = SCHEMA, tim
         model = db.get_setting("gemini_model")
         effort = fit_effort(model, db.get_setting("gemini_effort"), "gemini")
         return gemini.run(prompt, instructions or system(), schema, model, effort, timeout or 300)
-    exe = shutil.which("claude")
+    exe = computer.which("claude")
     if not exe:
         raise ClaudeError("The claude CLI is not installed or not on PATH.")
     model = db.get_setting("claude_model")
@@ -237,7 +252,7 @@ def run(prompt: str, instructions: str | None = None, schema: dict = SCHEMA, tim
     if effort:
         argv += ["--effort", effort]
     try:
-        p = subprocess.run(argv, input=prompt, capture_output=True, text=True, timeout=timeout, env=_env(),
+        p = subprocess.run(argv, input=prompt, capture_output=True, **computer.TEXT, **computer.HIDDEN, timeout=timeout, env=_env(),
                            cwd=str(db.DATA))
     except subprocess.TimeoutExpired:
         raise ClaudeError(f"Claude took longer than {timeout // 60} minutes.")

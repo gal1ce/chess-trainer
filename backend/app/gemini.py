@@ -4,11 +4,10 @@ allow running the unmodified program in headless mode (antigravity.google/docs/f
 import json
 import os
 import re
-import shutil
 import subprocess
 from pathlib import Path
 
-from . import db
+from . import db, system
 
 LEVELS = ("low", "medium", "high", "xhigh", "max")
 # with one of these the program would bill a key instead of the plan
@@ -27,8 +26,7 @@ class WriterError(RuntimeError):
 
 def find() -> str | None:
     """The program: on PATH, or where its installer and the Antigravity app put it."""
-    home = Path.home()
-    return shutil.which("agy") or next((str(p) for p in (home / ".local/bin/agy", home / ".gemini/bin/agy") if os.access(p, os.X_OK)), None)
+    return system.which("agy")
 
 
 def _env() -> dict:
@@ -77,7 +75,7 @@ def parse_models(text: str) -> list[dict]:
 
 def ask_models(timeout: int = 30) -> list[dict]:
     try:
-        p = subprocess.run([_exe(), "models"], capture_output=True, text=True, timeout=timeout, stdin=subprocess.DEVNULL, env=_env(), cwd=_place())
+        p = subprocess.run([_exe(), "models"], capture_output=True, **system.TEXT, **system.HIDDEN, timeout=timeout, stdin=subprocess.DEVNULL, env=_env(), cwd=_place())
     except (subprocess.TimeoutExpired, OSError) as e:
         raise WriterError(f"Gemini did not answer: {e}")
     found = parse_models(p.stdout)
@@ -96,7 +94,7 @@ def run(prompt: str, instructions: str, schema: dict, model: str, effort: str | 
         argv += ["--effort", effort]
     ask = json.dumps({"event": "user", "message": {"role": "user", "content": f"{instructions}\n\n{TASK}\n\n{prompt}"}}) + "\n"
     try:
-        p = subprocess.run(argv, input=ask, capture_output=True, text=True, timeout=timeout, env=_env(), cwd=_place())
+        p = subprocess.run(argv, input=ask, capture_output=True, **system.TEXT, **system.HIDDEN, timeout=timeout, env=_env(), cwd=_place())
     except subprocess.TimeoutExpired:
         raise WriterError(f"Gemini took longer than {timeout // 60} minutes.")
     except OSError as e:
@@ -127,6 +125,6 @@ def _forget(exe: str, talk: str) -> None:
     if not re.fullmatch(r"[0-9a-f-]{36}", talk):
         return
     try:
-        subprocess.run([exe, "conversations", "clean", "--yes", talk], capture_output=True, timeout=30, stdin=subprocess.DEVNULL, env=_env(), cwd=_place())
+        subprocess.run([exe, "conversations", "clean", "--yes", talk], capture_output=True, **system.HIDDEN, timeout=30, stdin=subprocess.DEVNULL, env=_env(), cwd=_place())
     except (subprocess.TimeoutExpired, OSError):
         pass

@@ -1,15 +1,17 @@
 #!/bin/sh
-# Installs Chess Trainer: the program, an entry in the application menu and the command  chess-trainer. No root needed.
-#   curl -fsSL https://raw.githubusercontent.com/gal1ce/chess-trainer/main/install.sh | sh
+# Installs Lossless on Linux and macOS: the program, an entry in the application menu and the command  lossless. No root needed.
+# Windows: install.ps1
+#   curl -fsSL https://raw.githubusercontent.com/gal1ce/lossless/main/install.sh | sh
 #   ./install.sh             the newest release; it updates itself afterwards. In a copy of the source that has your games in it
 #                            (data/), the menu and the command start that copy instead
 #   ./install.sh --source    the menu and the command start this copy of the source
 #   ./install.sh --remove    take it away again; your games and settings stay
 # NO_START=1 only installs.
 set -eu
-REPO="gal1ce/chess-trainer"
+REPO="gal1ce/lossless"
 share="${XDG_DATA_HOME:-$HOME/.local/share}"
-base="$share/chess-trainer"; bin="$HOME/.local/bin/chess-trainer"; menu="$share/applications/chess-trainer.desktop"
+base="$share/lossless"; bin="$HOME/.local/bin/lossless"; menu="$share/applications/lossless.desktop"
+old_bin="$HOME/.local/bin/chess-trainer"; old_menu="$share/applications/chess-trainer.desktop"      # the name until 0.1.9
 say() { printf '%s\n' "$*"; }
 die() { printf '%s\n' "$*" >&2; exit 1; }
 get() {      # get <url> <file> [quiet]
@@ -20,22 +22,26 @@ get() {      # get <url> <file> [quiet]
   else die "curl or wget is needed to download it."; fi
 }
 path_hint() {
-  case ":$PATH:" in *":$HOME/.local/bin:"*) say "In a terminal:  chess-trainer" ;;
-    *) say "The command  chess-trainer  works after you log in again. Until then:  ~/.local/bin/chess-trainer" ;; esac
+  case ":$PATH:" in *":$HOME/.local/bin:"*) say "In a terminal:  lossless" ;;
+    *) say "The command  lossless  works after you log in again. Until then:  ~/.local/bin/lossless" ;; esac
 }
 
 from_release() {
-  [ "$(uname -s)" = Linux ] || die "The package is for Linux."
-  file="chess-trainer-linux-$(uname -m).tar.gz"; from="https://github.com/$REPO/releases/latest/download"
+  case "$(uname -s)" in Linux) os=linux ;; Darwin) os=macos ;; *) die "This is for Linux and macOS. For Windows: https://github.com/$REPO" ;; esac
+  arch="$(uname -m)"
+  if [ $os = macos ]; then [ "$(sysctl -n hw.optional.arm64 2>/dev/null)" != 1 ] || arch=arm64      # also in a terminal that runs under Rosetta
+  elif [ "$arch" = arm64 ]; then arch=aarch64; fi
+  file="lossless-$os-$arch.tar.gz"; from="https://github.com/$REPO/releases/latest/download"
   mkdir -p "$base/update"; cd "$base/update"      # the app clears this folder when it starts
-  say "Downloading Chess Trainer…"
-  get "$from/$file" package.tar.gz || die "The download failed. Is there a package for $(uname -m) at https://github.com/$REPO/releases ?"
+  say "Downloading Lossless…"
+  get "$from/$file" package.tar.gz || die "The download failed. Is there a $file at https://github.com/$REPO/releases ?"
   if get "$from/latest.json" latest.json quiet; then
-    want="$(tr ',{}' '\n\n\n' <latest.json | sed -n 's/.*"digest" *: *"sha256:\([0-9a-f]*\)".*/\1/p' | head -n 1)"
-    [ "$(sha256sum package.tar.gz | cut -d' ' -f1)" = "$want" ] || die "The download is not the file the release names. Run this again."
+    want="$(tr ',{}' '\n\n\n' <latest.json | grep -A6 "\"name\" *: *\"$file\"" | sed -n 's/.*"digest" *: *"sha256:\([0-9a-f]*\)".*/\1/p' | head -n 1)"
+    if command -v sha256sum >/dev/null 2>&1; then have="$(sha256sum package.tar.gz)"; else have="$(shasum -a 256 package.tar.gz)"; fi
+    [ "${have%% *}" = "$want" ] || die "The download is not the file the release names. Run this again."
   fi
   tar -xzf package.tar.gz
-  CT_MOVE=1 sh ./chess-trainer/install.sh
+  CT_MOVE=1 sh ./lossless/install.sh
   path_hint
 }
 
@@ -48,19 +54,20 @@ from_source() {
   mkdir -p "$share/applications" "$(dirname "$bin")"
   cat >"$bin.new" <<EOF
 #!/bin/sh
-# Written by $here/install.sh: starts that copy of Chess Trainer and opens it in the browser.
+# Written by $here/install.sh: starts that copy of Lossless and opens it in the browser.
 # From the menu there is no terminal: what it says is in data/log.txt, and it ends 20 minutes after the last tab was closed.
 export PATH="\$PATH:\$HOME/.local/bin:$(dirname "$(command -v uv)"):$(dirname "$(command -v npm)")"
 cd "$here" || exit 1
 [ -t 2 ] && exec ./run.sh --open
 mkdir -p data; export CT_IDLE_MINUTES="\${CT_IDLE_MINUTES:-20}"
-./run.sh --open >data/log.txt 2>&1 || { notify-send "Chess Trainer did not start" "See $here/data/log.txt" 2>/dev/null; exit 1; }
+./run.sh --open >data/log.txt 2>&1 || { notify-send "Lossless did not start" "See $here/data/log.txt" 2>/dev/null; exit 1; }
 EOF
   chmod +x "$bin.new"; mv -f "$bin.new" "$bin"      # not written into: it may be a link into the installed program
+  rm -f "$old_bin" "$old_menu"
   cat >"$menu" <<EOF
 [Desktop Entry]
 Type=Application
-Name=Chess Trainer
+Name=Lossless
 Comment=Learn from your own chess games
 Exec="$bin"
 Icon=$here/packaging/icon.svg
@@ -69,7 +76,7 @@ Categories=Game;BoardGame;
 Keywords=chess;
 EOF
   update-desktop-database "$share/applications" 2>/dev/null || true
-  say "Done. Chess Trainer is in your application menu and starts from $here"
+  say "Done. Lossless is in your application menu and starts from $here"
   path_hint
   [ "${NO_START:-}" = 1 ] || { say "Opening it…"; setsid "$bin" </dev/null >/dev/null 2>&1 & }
 }
@@ -80,7 +87,8 @@ main() {
   case "${1:-}" in
     --remove)
       if [ -f "$base/program/install.sh" ]; then sh "$base/program/install.sh" --remove
-      else rm -f "$HOME/.local/bin/chess-trainer" "$share/applications/chess-trainer.desktop"; say "Chess Trainer is out of the menu. Your games and settings are where they were."; fi ;;
+      elif [ -f "$share/chess-trainer/program/install.sh" ]; then sh "$share/chess-trainer/program/install.sh" --remove
+      else rm -f "$old_bin" "$old_menu" "$HOME/.local/bin/lossless" "$share/applications/lossless.desktop"; say "Lossless is out of the menu. Your games and settings are where they were."; fi ;;
     --source) [ -n "$here" ] || die "This is not a copy of the source."; from_source ;;
     "") if [ -n "$here" ] && [ -f "$here/data/trainer.db" ]; then from_source; else from_release; fi ;;
     *) die "Usage: ./install.sh [--source | --remove]" ;;

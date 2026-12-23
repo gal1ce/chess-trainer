@@ -1,9 +1,9 @@
 #!/bin/sh
-# Starts Chess Trainer and opens it in the browser; when it is running already, only the browser opens.
+# Starts Lossless and opens it in the browser; when it is running already, only the browser opens.
 here="$(dirname "$(readlink -f "$0")")"
-export CT_DATA="${CT_DATA:-${XDG_DATA_HOME:-$HOME/.local/share}/chess-trainer/data}"
+export CT_DATA="${CT_DATA:-${XDG_DATA_HOME:-$HOME/.local/share}/lossless/data}"
 # a program started from the desktop does not get the PATH of the terminal; Claude Code and agy are usually in one of these
-export PATH="$HOME/.local/bin:$HOME/.claude/local:$HOME/.npm-global/bin:$HOME/.bun/bin:$HOME/.gemini/bin:/usr/local/bin:$PATH"
+export PATH="$HOME/.local/bin:$HOME/.claude/local:$HOME/.npm-global/bin:$HOME/.bun/bin:$HOME/.gemini/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 unset PYTHONHOME PYTHONPATH
 mkdir -p "$CT_DATA"
 cd "$here/app/backend" || exit 1

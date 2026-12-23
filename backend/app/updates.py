@@ -1,6 +1,6 @@
 """A newer version, for the installed package; and new code, for a copy that runs from the source.
 
-Installed (packaging/install.sh put it under ~/.local/share/chess-trainer/program): when the app is opened, the page asks here
+Installed (packaging/install.sh put it under ~/.local/share/lossless/program): when the app is opened, the page asks here
 whether GitHub has a newer release, at most every CHECK_EVERY. Only latest.json is fetched (packaging/release.sh puts it on every
 release; GitHub's API allows 60 requests an hour per network, so it is only the way out), nothing about the player goes along.
 "Update now" downloads the package, checks its size and SHA-256, unpacks it, tries whether it runs, and hands over to the new
@@ -17,7 +17,6 @@ import hashlib
 import json
 import logging
 import os
-import platform
 import shutil
 import subprocess
 import threading
@@ -27,16 +26,16 @@ import urllib.request
 from collections.abc import Callable
 from pathlib import Path
 
-from . import db
+from . import db, system
 
-REPO = "gal1ce/chess-trainer"
+REPO = "gal1ce/lossless"
 FEED_URL = f"https://github.com/{REPO}/releases/latest/download/latest.json"
 API_URL = f"https://api.github.com/repos/{REPO}/releases/latest"
 PAGE_URL = f"https://github.com/{REPO}/releases/latest"
 CHECK_EVERY = 6 * 3600
 RETRY_AFTER_FAIL = 30 * 60
 TIMEOUT = 30
-AGENT = "chess-trainer-update-check"
+AGENT = "lossless-update-check"
 
 log = logging.getLogger("updates")
 STARTED = time.time()
@@ -53,7 +52,7 @@ def current() -> str:
     if v := os.environ.get("CT_UPDATE_CURRENT"):
         return v
     try:
-        return (db.ROOT / "version.txt").read_text().strip()
+        return (db.ROOT / "version.txt").read_text(encoding="utf-8").strip()
     except OSError:
         return ""
 
@@ -69,7 +68,7 @@ def newer(latest: str, have: str) -> bool:
 
 
 def asset_for(assets: list[dict], machine: str | None = None) -> dict | None:
-    name = f"chess-trainer-linux-{machine or platform.machine()}.tar.gz"
+    name = system.package(machine or "")
     return next((a for a in assets if a["name"] == name), None)
 
 
@@ -89,8 +88,8 @@ def changed() -> bool:
 
 # ------------------------------------------------------------------ where the program is
 def base() -> Path:
-    """The folder packaging/install.sh installs into."""
-    return Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share") / "chess-trainer"
+    """The folder packaging/install.sh (Windows: packaging/windows/install.ps1) installs into."""
+    return system.base()
 
 
 def block() -> str:
@@ -106,7 +105,7 @@ def block() -> str:
 # ------------------------------------------------------------------ what is remembered between starts
 def _state() -> dict:
     try:
-        s = json.loads((db.DATA / "update.json").read_text())
+        s = json.loads((db.DATA / "update.json").read_text(encoding="utf-8"))
         return s if isinstance(s, dict) else {}
     except (OSError, ValueError):
         return {}
@@ -116,7 +115,7 @@ def _remember(**kw) -> dict:
     with _lock:
         s = _state() | kw
         new = db.DATA / "update.json.new"
-        new.write_text(json.dumps(s))
+        new.write_text(json.dumps(s), encoding="utf-8")
         new.replace(db.DATA / "update.json")
     return s
 
@@ -203,7 +202,7 @@ def _download(asset: dict, to: Path) -> None:
 
 
 def _call(args: list, why: str, **kw) -> None:
-    r = subprocess.run(args, capture_output=True, text=True, timeout=300, **kw)
+    r = subprocess.run(args, capture_output=True, timeout=300, **system.TEXT, **system.HIDDEN, **kw)
     if r.returncode:
         log.error("%s: %s", why, r.stderr[-2000:])
         raise RuntimeError(why)
@@ -221,13 +220,14 @@ def _run(asset: dict) -> None:
         _job["phase"] = "installing"
         _call(["tar", "-xzf", str(file), "-C", str(work)], "The package could not be unpacked.")
         file.unlink()
-        new = work / "chess-trainer"
+        new = work / "lossless"
         env = {k: v for k, v in os.environ.items() if not k.startswith(("CT_", "PYTHON"))}
-        _call([str(new / "python/bin/python3"), "-s", "-c", "import app.launch, app.main"], "The new version does not run on this computer. Nothing was changed.",
+        _call([str(system.python(new)), "-s", "-c", "import app.launch, app.main"], "The new version does not run on this computer. Nothing was changed.",
               cwd=new / "app/backend", env=env | {"CT_DATA": str(work / "try")})
         _job["phase"] = "restarting"
         with open(db.DATA / "update.log", "w") as out:
-            p = subprocess.Popen(["sh", str(new / "install.sh")], cwd=base(), stdin=subprocess.DEVNULL, stdout=out, stderr=out, start_new_session=True,
+            install = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(new / "install.ps1"), "-Move"] if system.WINDOWS else ["sh", str(new / "install.sh")]
+            p = subprocess.Popen(install, cwd=base(), stdin=subprocess.DEVNULL, stdout=out, stderr=out, start_new_session=True, **system.HIDDEN,
                                  env=env | {"CT_MOVE": "1", "NO_BROWSER": "1", "CT_PORT": str(port or "")})
         p.wait()                                # it stops this server; whoever comes back from here was not replaced
         raise RuntimeError("The new version could not be put in place. What went wrong is in update.log, beside your games.")

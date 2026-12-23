@@ -148,7 +148,7 @@
   .next .lift { animation: breathe 2.6s var(--soft) infinite; } @keyframes breathe { 50% { transform: translateY(-6px); } }
   @media (prefers-reduced-motion: reduce) { .next .lift { animation: none; } } :global([data-anim='off']) .next .lift { animation: none; }
   /* you are here: the yellow of a move just made */
-  .block[aria-current] .top, .block[aria-current] .side { fill: var(--mark); } .block[aria-current] .sign path { fill: #a8902a; } .block[aria-current] .sign .face { fill: var(--mark-ink); }
+  .block[aria-current] .top, .block[aria-current] .side { fill: var(--mark); } .block[aria-current] .sign path { fill: color-mix(in oklab, var(--mark) 70%, #000); } .block[aria-current] .sign .face { fill: var(--mark-ink); }
   .block[aria-current] .lift, .block[aria-current]:hover:not(:disabled) .lift { transform: translateY(-12px); }
   .block:active:not(:disabled) .lift { transform: translateY(3px); }
   .ok { position: absolute; right: 14%; top: 14%; width: 1.375rem; height: 1.375rem; display: grid; place-items: center; border-radius: 50%; background: rgb(93, 168, 62); color: #fff; box-shadow: 0 0 0 2px var(--surface); }

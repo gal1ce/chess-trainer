@@ -1,5 +1,5 @@
 /* ==========================================================================================
-   Chess Trainer, "One table". DESIGN.md explains the choices; this file is the source of truth
+   Lossless, "One table". DESIGN.md explains the choices; this file is the source of truth
    for every token. lib/theme.svelte.ts writes the palette (--ground, --surface, --text …) of the
    chosen theme; everything else is derived here.
    ========================================================================================== */
@@ -46,8 +46,9 @@
 
   /* ------------------------------------------------------------ the mark: the yellow of a move just played. It always means "you are here" */
   --mark: #f4d64b;
+  --mark-rgb: 244, 214, 75;
   --mark-ink: #1f1b06;
-  --mark-soft: rgba(244, 214, 75, 0.3);
+  --mark-soft: rgba(var(--mark-rgb), 0.3);
 
   /* ------------------------------------------------------------ results and move quality, the only other colours */
   --c-best: #4fcb8d;
@@ -72,8 +73,9 @@
   --wash-warn: rgba(232, 169, 79, 0.14);
 
   /* board overlays */
-  --sq-last: rgba(247, 222, 98, 0.5);
-  --sq-select: rgba(247, 222, 98, 0.68);
+  --sq-rgb: 247, 222, 98;
+  --sq-last: rgba(var(--sq-rgb), 0.5);
+  --sq-select: rgba(var(--sq-rgb), 0.68);
 
   /* ------------------------------------------------------------ motion
      Hover and state: in 190 ms, out 340 ms, soft. Things that travel use a spring (lib/motion.svelte.ts).
@@ -118,7 +120,7 @@
   --tint-3: rgba(var(--text-rgb), 0.13);
   --well: rgba(0, 0, 0, 0.3);
   --sunk: inset 0 1px 3px rgba(0, 0, 0, 0.16);
-  --mark-soft: rgba(244, 214, 75, 0.17);
+  --mark-soft: rgba(var(--mark-rgb), 0.17);
 }
 @media (min-resolution: 1.5dppx) { :root { --line: rgba(var(--rim-rgb), 0.18); --rim: rgba(var(--rim-rgb), 0.32); } }
 :root[data-serif='true'] { --prose: 'Literata Variable', Georgia, serif; }

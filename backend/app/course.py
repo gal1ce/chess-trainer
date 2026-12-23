@@ -33,33 +33,33 @@ SAN = re.compile(r"\{[^}]*\}|\d+\.+|[^\s{}]+")
 
 
 # ---------------------------------------------------------------------------------------------------- the files
-def _lines(node: chess.pgn.GameNode, path: list[dict]) -> list[list[dict]]:
+def _lines(node: chess.pgn.GameNode, b: chess.Board, path: list[dict], moves: dict[str, list[str]]) -> list[dict]:
+    """Every way from here to an end of the tree. `moves` collects what is played in each position on the way."""
     out = []
     for c in node.variations:
-        step = {"uci": c.move.uci(), "san": node.board().san(c.move), "note": " ".join(" ".join(c.comments).split())}
-        out += _lines(c, [*path, step])
-    return out or [path]
+        uci = c.move.uci()
+        here = moves.setdefault(b.epd(), [])
+        if uci not in here:
+            here.append(uci)
+        step = {"uci": uci, "san": b.san(c.move), "note": " ".join(" ".join(c.comments).split())}
+        b.push(c.move)
+        out += _lines(c, b, [*path, step], moves)
+        b.pop()
+    return out or [{"id": " ".join(s["uci"] for s in path), "moves": path, "fen": b.fen()}]
 
 
-def _after(moves: list[dict]) -> str:
-    b = chess.Board()
-    for s in moves:
-        b.push_uci(s["uci"])
-    return b.fen()
-
-
-def _variation(g: chess.pgn.Game, side: str) -> dict:
+def _variation(g: chess.pgn.Game, side: str, moves: dict[str, list[str]]) -> dict:
     h = g.headers
-    lines = _lines(g, [])
+    lines = _lines(g, chess.Board(), [], moves)
     b, last, piece = chess.Board(), None, None
-    for i, s in enumerate(lines[0][:int(h["Key"])]):
+    for s in lines[0]["moves"][:int(h["Key"])]:
         last = chess.Move.from_uci(s["uci"])
         if ("w" if b.turn else "b") != side:
             piece = ("w" if b.turn else "b") + chess.piece_symbol(b.piece_type_at(last.from_square)).upper()
         b.push(last)
     return {"id": h["Id"], "name": h["Name"], "icon": h["Icon"], "about": h["About"], "stage": int(h["Stage"]), "key": int(h["Key"]),
             "other": h.get("Other") == "1", "tolerance": float(h.get("Tolerance", 0)), "fen": b.fen(), "last": last.uci(),
-            "piece": piece, "lines": [{"id": " ".join(s["uci"] for s in l), "moves": l, "fen": _after(l)} for l in lines]}
+            "piece": piece, "lines": lines}
 
 
 @lru_cache
@@ -67,32 +67,44 @@ def load(cid: str) -> dict:
     f = DIR / f"{cid}.pgn"
     if not re.fullmatch(r"[a-z-]+", cid) or not f.is_file():
         raise KeyError(cid)
+    try:
+        return _read(cid, f)
+    except Exception as e:                                 # a broken or half-written file: say which one
+        raise ValueError(f"The course file {f.name} cannot be read ({type(e).__name__}: {e}).") from e
+
+
+def _read(cid: str, f: Path) -> dict:
     side, name, look, vs = "w", "", {}, []
-    with open(f) as fh:
-        while g := chess.pgn.read_game(fh):
-            if g.errors:
-                raise ValueError(f"{cid}: {g.errors[0]}")
-            side, name = g.headers.get("Side", side), g.headers["Event"]
-            look = look or {k.lower(): g.headers[k] for k in ("Blurb", "Colour", "Cover")}
-            vs.append(_variation(g, side))
     # the course's own move in every position where it is my turn; another system only counts inside its own variation
     book: dict[str, str] = {}
-    for v in vs:
-        if v["other"]:
-            continue
-        for l in v["lines"]:
-            b = chess.Board()
-            for s in l["moves"]:
-                if ("w" if b.turn else "b") == side:
-                    book.setdefault(b.epd(), s["uci"])
-                b.push_uci(s["uci"])
-    cover = next(v for v in vs if v["id"] == look["cover"])["lines"][0]["moves"]
-    return {"id": cid, "name": name, "side": side, "variations": vs, "book": book,
-            "blurb": look["blurb"], "colour": look["colour"], "cover": [s["uci"] for s in cover]}
+    theirs: dict[str, list[str]] = {}                      # what opponents play in the course, by position
+    with open(f, encoding="utf-8") as fh:
+        while g := chess.pgn.read_game(fh):
+            if g.errors:
+                raise g.errors[0]
+            side, name = g.headers.get("Side", side), g.headers["Event"]
+            look = look or {k.lower(): g.headers[k] for k in ("Blurb", "Colour", "Cover")}
+            moves: dict[str, list[str]] = {}
+            vs.append(_variation(g, side, moves))
+            for epd, played in moves.items():
+                if epd.split()[1] != side:
+                    theirs[epd] = list(dict.fromkeys([*theirs.get(epd, []), *played]))
+                elif not vs[-1]["other"]:
+                    book.setdefault(epd, played[0])
+    cover = next((v for v in vs if v["id"] == look.get("cover")), None)
+    if not cover:
+        raise ValueError("no variation for the cover")
+    return {"id": cid, "name": name, "side": side, "variations": vs, "book": book, "theirs": theirs,
+            "blurb": look["blurb"], "colour": look["colour"], "cover": [s["uci"] for s in cover["lines"][0]["moves"]]}
 
 
 def ids() -> list[str]:
     return sorted(f.stem for f in DIR.glob("*.pgn"))
+
+
+def warm():
+    """Reads the files and my games in the background at the start, so that the first look at the courses does not wait for it."""
+    threading.Thread(target=listing, name="courses", daemon=True).start()
 
 
 # ---------------------------------------------------------------------------------------------------- progress
@@ -131,9 +143,16 @@ def unlock(cid: str, variation: str) -> list[str]:
 def listing() -> list[dict]:
     out = []
     for cid in ids():
-        c, seen, now = load(cid), _progress(cid), time.time()
+        try:
+            c = load(cid)
+        except (KeyError, ValueError) as e:                # one bad file must not hide the other courses
+            log.error("course left out: %s", e)
+            continue
+        now, ends = time.time(), {(v["id"], l["id"]) for v in c["variations"] for l in v["lines"]}
+        # progress of a line that has been changed since stays in the database, but it counts for nothing here
+        seen = {k: p for k, p in _progress(cid).items() if k in ends}
         out.append({**{k: c[k] for k in ("id", "name", "side", "blurb", "colour", "cover")}, "variations": len(c["variations"]),
-                    "met": _met(c), "seen": max((p["seen"] for p in seen.values()), default=None), "lines": sum(len(v["lines"]) for v in c["variations"]),
+                    "met": _met(c), "seen": max((p["seen"] for p in seen.values()), default=None), "lines": len(ends),
                     "known": sum(p["known"] for p in seen.values()), "due": sum(p["due"] <= now for p in seen.values())})
     return out
 
@@ -200,7 +219,11 @@ _lock = threading.Lock()
 
 
 def _first_moves(pgn: str) -> list[tuple[str, str]]:
-    b, out = chess.Board(), []
+    fen, out = re.search(r'^\[FEN "([^"]+)"', pgn, re.M), []
+    try:
+        b = chess.Board(fen[1]) if fen else chess.Board()  # some games do not start at the first move
+    except ValueError:
+        return []
     for t in SAN.findall(re.sub(r"^\[.*\]\s*$", "", pgn, flags=re.M)):
         if t[0] == "{" or t.endswith(".") or t[0] == "$":
             continue
@@ -286,7 +309,7 @@ def _span(groups: list[int]) -> list[int | None]:
 def _ask(epd: str, groups: list[int], token: str) -> dict:
     r = httpx.get(EXPLORER, params={"variant": "standard", "fen": epd, "speeds": "blitz,rapid", "ratings": ",".join(map(str, groups)),
                                     "moves": 12, "topGames": 0, "recentGames": 0},
-                  headers={"Authorization": f"Bearer {token}", "User-Agent": "chess-trainer"}, timeout=8)
+                  headers={"Authorization": f"Bearer {token}", "User-Agent": "lossless"}, timeout=8)
     r.raise_for_status()
     return r.json()
 
@@ -359,9 +382,7 @@ def reply(cid: str, moves: list[str], rnd: random.Random | None = None) -> dict:
         if li := _lichess(b):
             source, seen = "lichess", li
     if not seen:
-        after = {l["moves"][len(moves)]["uci"] for v in c["variations"] for l in v["lines"]
-                 if [s["uci"] for s in l["moves"][:len(moves)]] == moves and len(l["moves"]) > len(moves)}
-        source, seen = "course", dict.fromkeys(sorted(after), 1)
+        source, seen = "course", dict.fromkeys(sorted(c["theirs"].get(epd, [])), 1)
     if not seen:
         return {"uci": None}
     uci = rnd.choices(list(seen), list(seen.values()))[0]

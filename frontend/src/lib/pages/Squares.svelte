@@ -10,6 +10,9 @@
   import { prefs, setUi } from '../theme.svelte'
   import { rise } from '../motion.svelte'
   import { EMPTY, type Heat } from '../stage.svelte'
+  import Icon from '../Icon.svelte'
+  import { dayName } from '../history.svelte'
+  import Answers, { type Answer } from '../coords/Answers.svelte'
   import Drill, { type Mode, type Run, type Trial } from '../coords/Drill.svelte'
 
   const MODES: { id: Mode; name: string; desc: string }[] = [
@@ -45,6 +48,15 @@
   const stats = $derived(own?.squares ?? {})
   let statsSide: 'w' | 'b' = $state('w')
 
+  // the board shows one run, the last one unless an older one is chosen, or all of them together
+  type Past = Sum & { ts: number; right: number; trials: (Answer & { square: string | null })[] }
+  let view: 'run' | 'all' = $state('run')
+  let runs = $state.raw<Past[] | null>(null)          // newest first
+  let back = $state(0)
+  const past = $derived(view === 'run' ? runs?.[back] : undefined)
+  const pastSide = $derived(past && past.trials.filter(t => t.orientation === 'w').length * 2 >= past.n ? 'w' : 'b')
+  const when = (ts: number) => `${dayName(ts)}, ${new Date(ts * 1000).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`
+
   const ORDER = ['Pawn', 'Knight', 'Bishop', 'Rook', 'Queen', 'King', 'Castling']
   const pieces = $derived(ORDER.flatMap(k => (own?.pieces?.[k] ? [[k, own.pieces[k]] as const] : [])))
 
@@ -63,14 +75,17 @@
   /** turn: show the other side when this exercise was only ever done from there */
   async function loadStats(turn = false) {
     const no = ++asked, m = mode, s = statsSide
+    const list: Promise<Past[]> = api.get(`/api/coords/runs?mode=${m}`)
     const get = (o: 'w' | 'b'): Promise<Stats> => api.get(`/api/coords/stats?mode=${m}&orientation=${o}`)
     let r = await get(s), at = s
     if (turn && !r.total && r.other) r = await get((at = s === 'w' ? 'b' : 'w'))
+    const l = await list
     if (no !== asked) return
     own = r
+    runs = l
     statsSide = at
   }
-  function choose(m: Mode) { if (m !== mode) { mode = m; loadStats(true) } }
+  function choose(m: Mode) { if (m !== mode) { mode = m; own = runs = null; back = 0; loadStats(true) } }
 
   async function loadLevels() {
     levels = await api.get('/api/coords/levels')
@@ -92,6 +107,8 @@
     const before = { w: labelState.w, b: labelState.b }
     levels = lv
     await loadLabelLevels()
+    back = 0
+    if (trials.length) view = 'run'
     result = { mode, trials, levels: { before, after: { w: lv.w, b: lv.b } } }
     if (trials.length) statsSide = trials.filter(t => t.orientation === 'w').length * 2 >= trials.length ? 'w' : 'b'
     loadStats()
@@ -108,10 +125,19 @@
 
   // green when fast and sure, through amber, to red when slow or missed; reading and playing a move takes longer than a square
   const quick = $derived(squareMode ? 1200 : 3000), slow = $derived(squareMode ? 4000 : 10000)
-  const heat = $derived.by((): Heat => Object.fromEntries(Object.entries(stats).map(([sq, s]) => {
+  /** the squares of one run; one that was asked twice counts with both answers */
+  const pastSquares = $derived.by(() => {
+    const by: Record<string, Answer[]> = {}
+    for (const t of past?.trials ?? []) if (t.square) (by[t.square] ??= []).push(t)
+    return Object.fromEntries(Object.entries(by).map(([sq, l]): [string, Sum] => {
+      const ms = l.map(t => t.ms).sort((a, b) => a - b), h = ms.length >> 1
+      return [sq, { n: l.length, median_ms: ms.length % 2 ? ms[h] : (ms[h - 1] + ms[h]) / 2, accuracy: l.filter(t => t.correct).length / l.length }]
+    }))
+  })
+  const heat = $derived.by((): Heat => Object.fromEntries(Object.entries(view === 'run' ? pastSquares : stats).map(([sq, s]) => {
     const bad = Math.min(1, (1 - s.accuracy) * 2.5 + Math.max(0, (s.median_ms - quick) / (slow - quick)))
     const t = (s.median_ms / 1000).toFixed(1)
-    return [sq, { color: `hsl(${140 - bad * 135} 58% ${70 - bad * 6}%)`, text: t, title: `${sq}: ${t} s, ${Math.round(s.accuracy * 100)}% right over the last ${s.n}` }]
+    return [sq, { color: `hsl(${140 - bad * 135} 58% ${70 - bad * 6}%)`, text: t, title: view === 'run' && s.n === 1 ? `${sq}: ${t} s, ${s.accuracy ? 'right' : 'missed'}` : `${sq}: ${t} s, ${Math.round(s.accuracy * 100)}% right over ${view === 'run' ? '' : 'the last '}${s.n}` }]
   })))
 
   function onkey(e: KeyboardEvent) {
@@ -124,7 +150,7 @@
 {#if playing}
   <Drill {mode} {side} {run} weights={squareMode ? weights : {}} onfinish={finished} />
 {:else}
-  <OnBoard fen={EMPTY} orientation={statsSide} labels="off" tray={false} {heat} />
+  <OnBoard fen={EMPTY} orientation={past ? pastSide : statsSide} labels="off" tray={false} {heat} />
   <div class="stack mid">
     <section class="sec" aria-label="Squares">
       {#if result && summary}
@@ -156,11 +182,21 @@
 
     <section class="sec" aria-label="How well you know it">
       <div class="sec-head">
-        <div class="row"><h2>{MODES.find(m => m.id === mode)!.name}, so far</h2><span class="spacer"></span><Seg small label="Side shown on the board" options={[{ v: 'w', l: 'White' }, { v: 'b', l: 'Black' }]} value={statsSide} onchange={(v) => { statsSide = v as 'w' | 'b'; loadStats() }} /></div>
-        {#if own?.total}<p><b>{own.total.right} of {own.total.n}</b> right, usually in <b>{sec(own.total.median_ms)}</b>.</p>{/if}
-        <p class="muted">{!own ? '' : !own.total ? `Nothing from ${statsSide === 'w' ? "White's" : "Black's"} side yet. Finish a run and the board fills with your times.` : squareMode ? 'The board shows your usual time on each square. Red means slow or missed; those come up more often.' : 'The board shows your usual time by the square a move lands on. Red means slow or missed.'}</p>
+        <div class="row"><h2>{MODES.find(m => m.id === mode)!.name}</h2><span class="spacer"></span><Seg small label="Times shown on the board" options={[{ v: 'run', l: 'One run' }, { v: 'all', l: 'All runs' }]} value={view} onchange={(v) => (view = v as typeof view)} /></div>
+        {#if view === 'run'}
+          {#if past && runs}
+            <div class="row line"><p><b>{back ? when(past.ts) : 'Last run'}</b>{#if !back}<span class="muted">, {when(past.ts).replace(/^(Today|Yesterday)/, w => w.toLowerCase())}</span>{/if}</p><span class="spacer"></span>
+              {#if runs.length > 1}<button class="quiet small icon" title="Older run" aria-label="Older run" disabled={back >= runs.length - 1} onclick={() => back++}><Icon name="prev" size={16} /></button><button class="quiet small icon" title="Newer run" aria-label="Newer run" disabled={!back} onclick={() => back--}><Icon name="next" size={16} /></button>{/if}</div>
+            <p class="muted" aria-live="polite">{past.right} of {past.n} right, usually in {sec(past.median_ms)}. The board shows only this run.</p>
+          {:else if runs}<p class="muted">No run yet. Finish one and the board shows your time for each answer.</p>{/if}
+        {:else}
+          <div class="row line">{#if own?.total}<p><b>{own.total.right} of {own.total.n}</b> right, usually in <b>{sec(own.total.median_ms)}</b>.</p>{/if}<span class="spacer"></span><Seg small label="Side shown on the board" options={[{ v: 'w', l: 'White' }, { v: 'b', l: 'Black' }]} value={statsSide} onchange={(v) => { statsSide = v as 'w' | 'b'; loadStats() }} /></div>
+          <p class="muted">{!own ? '' : !own.total ? `Nothing from ${statsSide === 'w' ? "White's" : "Black's"} side yet. Finish a run and the board fills with your times.` : squareMode ? 'The board shows your usual time on each square, over its last 10 answers. Red means slow or missed; those come up more often.' : 'The board shows your usual time by the square a move lands on, over its last 10 answers. Red means slow or missed.'}</p>
+        {/if}
       </div>
-      {#if !squareMode}
+      {#if view === 'run'}
+        {#if past}{#key past.ts}<div class="past"><Answers trials={past.trials} full /></div>{/key}{/if}
+      {:else if !squareMode}
         {#if pieces.length}
           <table class="pc"><thead><tr><th scope="col">Piece</th><th scope="col">Answers</th><th scope="col">Right</th><th scope="col">Time</th></tr></thead>
             <tbody>{#each pieces as [k, p] (k)}<tr><th scope="row">{k}</th><td>{p.n}</td><td>{Math.round(p.accuracy * 100)}%</td><td>{sec(p.median_ms)}</td></tr>{/each}</tbody></table>
@@ -196,6 +232,7 @@
   .as { display: inline-flex; align-items: center; gap: var(--s-2); margin-left: var(--s-2); }
   .score { display: flex; align-items: baseline; gap: 0.6rem; font-size: var(--fs-lg); } .score b { font-size: var(--fs-3xl); line-height: 1; font-weight: 700; font-stretch: 112%; letter-spacing: -0.03em; }
   .top { min-height: 6.25rem; }
+  .line { min-height: 1.875rem; } .past { padding: var(--s-2) var(--in) var(--in); }
   .note { padding: var(--s-2) var(--in) 0; }
   .pc { width: calc(100% - 2 * var(--in)); margin: var(--s-2) var(--in) 0; border-collapse: collapse; }
   .pc th, .pc td { padding: 0.45rem 0; text-align: right; font-weight: 400; } .pc th:first-child { text-align: left; } .pc thead th { color: var(--muted); font-size: var(--fs-sm); }

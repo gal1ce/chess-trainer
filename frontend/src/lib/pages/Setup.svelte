@@ -12,6 +12,7 @@
   import OnBoard from '../board/OnBoard.svelte'
   import Accounts from '../ui/Accounts.svelte'
   import Choose from '../ui/Choose.svelte'
+  import GetWriter from '../ui/GetWriter.svelte'
   import Photo from '../ui/Photo.svelte'
   import Seg from '../ui/Seg.svelte'
   import Switch from '../ui/Switch.svelte'
@@ -22,7 +23,7 @@
   let at = $state(0)
   const step = $derived(STEPS[at])
   let typed = $state(''), accounts: ReturnType<typeof Accounts> | undefined = $state()
-  let has = $state.raw<{ engine: boolean; claude: boolean; gemini: boolean; writer: 'claude' | 'gemini' } | null>(null)
+  let has = $state.raw<{ engine: boolean; claude: boolean; gemini: boolean; writer: 'claude' | 'gemini'; os: string } | null>(null), wanted = $state<'claude' | 'gemini'>('claude')
   const who = $derived((settings.v.writer || has?.writer || 'claude') as 'claude' | 'gemini')
   let busy = $state(false), err = $state('')
   const myself = $derived(mePlayer('w'))
@@ -80,13 +81,13 @@
           {#if has && (has.claude || has.gemini)}
             {#if has.claude && has.gemini}<div class="row"><span class="n">Whose plan do you have?</span><span class="spacer"></span>
               <Seg label="Written by" options={[{ v: 'claude', l: 'Claude' }, { v: 'gemini', l: 'Gemini' }]} value={who} onchange={(v) => { settings.v.writer = v; saveSettings({ writer: v }).catch((e) => (err = e.message)) }} /></div>{/if}
-            <div class="row"><span class="n">Let {who === 'gemini' ? 'Gemini' : 'Claude'} write the explanations<span class="muted small">Through {who === 'gemini' ? 'the Antigravity CLI' : 'the Claude Code'} on this computer. It uses your own {who === 'gemini' ? 'Google AI' : 'Claude'} plan, up to {settings.v.claude_daily_cap} explanations a day in the background.</span></span><span class="spacer"></span>
+            <div class="row"><span class="n">Let {who === 'gemini' ? 'Gemini' : 'Claude'} write the explanations<span class="muted small">Through {who === 'gemini' ? 'the Antigravity CLI' : 'Claude Code'} on this computer. It uses your own {who === 'gemini' ? 'Google AI' : 'Claude'} plan, up to {settings.v.claude_daily_cap} explanations a day in the background.</span></span><span class="spacer"></span>
               <Switch label="Let {who === 'gemini' ? 'Gemini' : 'Claude'} write the explanations" on={settings.v.claude_on} onchange={(v) => saveSettings({ claude_on: v }).catch((e) => (err = e.message))} /></div>
           {:else if has}
-            <p>Neither is on this computer, so you get the short ones. With a Google AI plan, type this in a terminal, then type <code>agy</code> and sign in with Google:</p>
-            <p><code class="cmd">curl -fsSL https://antigravity.google/cli/install.sh | bash</code></p>
-            <p class="muted small">With a Claude plan, install Claude Code and sign in. Both can also be done later: it is used from the next start.</p>{/if}
-          {#if has && !has.engine}<p class="err">Stockfish was not found, so games cannot be analysed. Install it with your package manager and start the app again.</p>{/if}
+            <p>You get the short ones: everything works without it. To have them written out:</p>
+            <GetWriter os={has.os} bind:who={wanted} onready={async () => { await saveSettings({ writer: wanted }); has = await api.get('/api/setup') }} />
+            <p class="muted small">This can also be done later in Settings, Explanations.</p>{/if}
+          {#if has && !has.engine}<p class="err">Stockfish was not found, so games cannot be analysed. Install the app once more, or Stockfish itself.</p>{/if}
         {/if}
         {#if err}<p class="err small" role="alert">{err}</p>{/if}
         <div class="acts" class:stay={step === 'look'}><button class="primary big" onclick={next} disabled={busy}>{nextText}</button>
@@ -98,7 +99,6 @@
 </div>
 
 <style>
-  .cmd { display: block; padding: 0.6rem 0.75rem; background: var(--well); border-radius: var(--r); overflow-wrap: anywhere; line-height: 1.5; user-select: all; }
   .sec-body { padding-top: var(--in); }
   /* a short question stands in the middle of the board's height, a long list fills it */
   .page { display: flex; flex-direction: column; gap: var(--s-5); width: 100%; max-width: 34rem; margin: auto 0; padding: 0 var(--s-5); }

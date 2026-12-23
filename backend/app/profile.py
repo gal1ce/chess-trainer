@@ -30,7 +30,7 @@ def check_setting(key: str, value) -> None:
 def _kept() -> dict:
     f = db.DATA / "profile.json"
     try:
-        v = json.loads(f.read_text())
+        v = json.loads(f.read_text(encoding="utf-8"))
         return v if isinstance(v, dict) else {}
     except (OSError, ValueError):
         return {}
@@ -53,7 +53,7 @@ def site(name: str) -> dict:
         v = {"url": p.get("url"), "joined": p.get("joined"), "league": p.get("league"),
              "best": {k: s[f"chess_{k}"]["best"]["rating"] for k in ("bullet", "blitz", "rapid", "daily") if s.get(f"chess_{k}", {}).get("best")},
              "puzzles": s.get("tactics", {}).get("highest", {}).get("rating")}
-        (db.DATA / "profile.json").write_text(json.dumps(_kept() | {name: v}))
+        (db.DATA / "profile.json").write_text(json.dumps(_kept() | {name: v}), encoding="utf-8")
     except (httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError) as e:
         log.info("no chess.com profile: %s", type(e).__name__)
     _site[name] = (time.time(), v)

@@ -8,6 +8,7 @@ export const BOARDS: BoardArt[] = [
   { id: 'marble', name: 'Marble', light: '#ccc3ab', dark: '#5d5752', img: '/boards/marble.webp', thumb: '/boards/marble-s.webp' },
   { id: 'walnut', name: 'Walnut', light: '#d2ac7a', dark: '#7a4d31', img: '/boards/walnut.webp', thumb: '/boards/walnut-s.webp' },
   { id: 'ash', name: 'Ash', light: '#d0c4af', dark: '#6b645b', img: '/boards/ash.webp', thumb: '/boards/ash-s.webp' },
+  { id: 'jade', name: 'Jade', light: '#ccc4ab', dark: '#426854', img: '/boards/jade.webp', thumb: '/boards/jade-s.webp' },
   { id: 'steel', name: 'Steel', light: '#ececd7', dark: '#4b7399' },
   { id: 'meadow', name: 'Meadow', light: '#ebecd2', dark: '#749553' },
   { id: 'sand', name: 'Sand', light: '#f0dab7', dark: '#b48862' },

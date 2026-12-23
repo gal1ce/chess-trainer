@@ -110,6 +110,23 @@ def stats(mode: str, orientation: str) -> dict:
             "total": {**_sum(rows), "right": sum(r["correct"] for r in rows)} if rows else None, "other": other["n"]}
 
 
+def runs(mode: str, limit: int = 50) -> list[dict]:
+    """The last runs of one exercise, newest first, each with its answers in the order they were given. The answers of a run
+    are saved together, so they share one time."""
+    rows = db.q("""SELECT ts, orientation, target, answer, correct, ms FROM coord_trials WHERE mode=? AND ts IN
+                   (SELECT DISTINCT ts FROM coord_trials WHERE mode=? ORDER BY ts DESC LIMIT ?) ORDER BY ts DESC, id""", mode, mode, limit)
+    out: list[dict] = []
+    for r in rows:
+        if not out or out[-1]["ts"] != r["ts"]:
+            out.append({"ts": r["ts"], "trials": []})
+        at = LANDS.search(r["target"])
+        out[-1]["trials"].append({"orientation": r["orientation"], "target": r["target"], "answer": r["answer"],
+                                  "correct": bool(r["correct"]), "ms": r["ms"], "square": at.group(1) if at else None})
+    for x in out:
+        x.update(_sum(x["trials"]), right=sum(t["correct"] for t in x["trials"]))
+    return out
+
+
 def history(days: int = 60) -> list[dict]:
     """Daily median time and accuracy per mode and orientation."""
     since = time.time() - days * 86400

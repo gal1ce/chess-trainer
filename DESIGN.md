@@ -1,5 +1,5 @@
 ---
-name: Chess Trainer
+name: Lossless
 description: A local chess trainer built around one board that never moves. Board and page share one surface, divided by hairlines.
 colors:
   board-light: "#ccc3ab"
@@ -110,7 +110,7 @@ dashboard in front of it.
 
 Three rules carry the rest:
 
-1. **Yellow means "you are here".** It is the colour of a move just played on the board, so the current page, the
+1. **Yellow means "you are here".** (The player may choose another colour for it in Settings, "Where you are"; the meaning stays.) It is the colour of a move just played on the board, so the current page, the
    selected game, the current move and the chosen drill use it too. Nothing else does.
 2. **The bar shows what a move cost.** Win chance stands left of the board in the colour of your pieces. After a mistake
    the column drops and the lost part stays in red with its size. Before you have moved it shows "?", because the number
@@ -120,10 +120,11 @@ Three rules carry the rest:
 
 ## Colors
 
-Three themes, each light and dark, all with the same layout: **Mono** (neutral greys, the default), **Felt** (oxblood cloth, brass
-on the button to press) and **Book** (warm stock, red ink, explanations in Literata). Every colour can be changed in Settings.
+Six themes, each light and dark, all with the same layout: **Mono** (neutral greys, the default), **Felt** (oxblood cloth, brass
+on the button to press), **Book** (warm stock, red ink, explanations in Literata), **Ink** (pure black and white, the strongest contrast),
+**Club** (tournament green and buff) and **Dusk** (plum and apricot). Text, muted and faint keep at least 4.5:1 on table and background in all of them. Every colour can be changed in Settings.
 
-- The board has its own choice: Marble (default), Walnut and Ash are pictures made by `tools/boards.py`; seven flat pairs, two free
+- The board has its own choice: Marble (default), Walnut, Ash and Jade are pictures made by `tools/boards.py`; seven flat pairs, two free
   colours, or the player's own picture. No control, link, hint or theme is blue.
 - Every theme names a `shade` for shadows. It is never the rim colour, so an edge and its shadow read as two things.
 - Move quality has its own text colours, tuned per mode to at least 4.5:1.
@@ -267,6 +268,7 @@ system's reduced-motion setting cuts everything to 1 ms.
 - **LineChart**: a curve over games, with every game won or lost as a tick under it, the best value, and long breaks marked.
 - **Squares runs**: seconds, questions, bonus seconds and "within" are four free numbers; 0 means none. The clock stands still while
   an answer is shown.
+- **Squares times**: the board shows one run (the last, or an older one) with every answer listed beside it, or the usual time over all runs.
 - **Jump list** (`Ctrl K` or `/`): any page or game by opponent or opening.
 - **Openings** are recognised by position: the most played moves, followed for as long as 35% of the games go along.
 - **Path** (`course/Path.svelte`): an opening course is a stairway of thick blocks, easy at the top, sharp at the bottom. Every variation has a sign of its own (`[Icon]` in the
@@ -277,12 +279,12 @@ system's reduced-motion setting cuts everything to 1 ms.
 - The path can be put away (Hide, key P) and stays away until asked for again (`coursePath`); its button then stands in the head of what is left. Board and panel then stand
   in the middle as on Play (`.paired`): a narrow text never lies at the left of a wide empty side.
 - **Shelf** (`course/Shelf.svelte`, `#/courses`): the courses are never a menu. The one learned last lies on top, large, with what comes next and the page's one primary button; the others are cards below it.
-  The cover (`course/Diorama.svelte`) is the opening itself on a small board seen from the player's corner, in the player's own pieces and the colour of the course (`[Colour]`, `[Cover]`, `[Blurb]` in the first
-  game of the file). It plays the opening through once on arrival and again under the pointer; with animation off it stands still. The arrow before the name of a course leads back here.
+  The cover (`course/Diorama.svelte`) is the opening itself on a small board in three dimensions (`course/stage.ts`, three.js; the Staunton set in `course/set` is CC0), seen from the player's corner, in the colour of the course (`[Colour]`, `[Cover]`, `[Blurb]` in the first
+  game of the file). It plays the opening through once on arrival and again under the pointer, while the board turns into place; without WebGL it is drawn flat in the player's own pieces; with animation off it stands still. The arrow before the name of a course leads back here.
 - **Coach** (`course/Coach.svelte`): everything a lesson has to say comes from one person in one bubble, right above the buttons: notes, hints, verdicts. She nods or shakes her head, the bubble
   turns green or red for a moment. Short, concrete sentences; no exclamation marks, no points or streaks.
 - Libraries: chessground (board), bits-ui (menus, dialog, tooltip), motion (springs), d3-shape and d3-scale (curves),
-  Phosphor (icons, copied into `Icon.svelte`).
+  Phosphor (icons, copied into `Icon.svelte`), three (the covers of the courses, loaded only there).
 
 **The player's picture** opens the profile from the top of the rail, without a word, apart from the pages. On it the yellow mark is a short line at its side:
 a photo inside the yellow square looks pasted in. On a phone it stands in the row before Settings, with its word, the line above it.

@@ -1,0 +1,512 @@
+[Event "Italian Game"]
+[Side "w"]
+[Colour "#b86f35"]
+[Cover "slow"]
+[Blurb "Knight to f3, bishop to c4, and f7 is in your sights. Slow and solid when Black plays well, quick to punish when not."]
+[Id "slow"]
+[Name "The slow Italian"]
+[Icon "piano-keys"]
+[Stage "1"]
+[Key "6"]
+[About "Both sides bring a bishop out. You build a small, firm centre and walk a knight over to the king's side."]
+
+1. e4 {Takes the centre and opens the way for the bishop and the queen.} e5 2. Nf3 {Develops and attacks e5.}
+Nc6 {Guards it.} 3. Bc4 {The Italian bishop. It looks at f7, which only the king guards.} Bc5 4. c3 {Prepares
+d4. If Black now attacks e4 you play d3 first, if not you push d4 at once.} Nf6 {Attacks e4.} (4... h6 5. d4
+{Nothing attacks e4, so take the centre.} exd4 6. cxd4 Bb6 7. O-O) 5. d3 {Guards it. This small centre is hard
+to break.} d6 (5... Na5 6. Bb5 {Keep the bishop. b4 next would hit knight and bishop together.}) 6. O-O O-O 7.
+Re1 {Guards e4 again and frees f1, where the knight will pass through.} a6 (7... Ng4 {Two pieces look at f2.}
+8. Re2 {The rook guards it. Then h3 sends the knight back.}) (7... Na5 8. Bb5 a6 9. Ba4 {The bishop stays
+alive, and b4 is in the air.}) 8. Bb3 {Steps back before ...b5 comes. If ...Na5 follows, it has the square
+c2.} Ba7 9. h3 {No bishop or knight comes to g4.} h6 10. Nbd2 {The knight starts its walk: d2, f1, g3.} Re8
+11. Nf1 Be6 12. Ng3 {From here it looks at f5. When you are ready, d4 opens the centre.} *
+
+[Event "Italian Game"]
+[Id "rim"]
+[Name "The knight at the edge"]
+[Icon "island"]
+[Stage "1"]
+[Key "6"]
+[About "3...Na5 attacks your bishop and forgets the pawn on e5."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Na5 {The knight was the guard of e5.} 4. Nxe5 {Take it. A bishop for a knight is a
+fair trade, and you keep the pawn.} Nxc4 (4... Qg5 {Hits your knight and g2.} 5. Qf3 {Guards g2 and looks at
+f7. If she takes the knight, Qxf7+ wins the bishop on f8.}) (4... Qe7 5. Bxf7+ Kd8 6. d4 {Guards the knight.
+You are two pawns up.}) (4... d6 5. Bxf7+ Ke7 6. Bxg8 {Two of your pieces are attacked and only one can be
+taken. You stay two pawns up.}) (4... Nh6 5. Bxf7+ Nxf7 6. Nxf7 Kxf7 7. Qh5+ {King and knight on the edge at
+once.} g6 8. Qxa5) 5. Nxc4 d5 {Gets some time back.} 6. exd5 Qxd5 7. Ne3 {Steps away and hits the queen.} Qe5
+8. d4 {Hits her again and takes the centre.} Qf6 9. O-O {Black has two bishops, you have a pawn and the safer
+king.} Be6 10. d5 {The knight guards the pawn, and the bishop must move.} Bd7 11. Ng4 {Chases the queen once
+more.} *
+
+[Event "Italian Game"]
+[Id "jump"]
+[Name "The knight jumps to d4"]
+[Icon "mask-happy"]
+[Stage "1"]
+[Key "6"]
+[About "3...Nd4 is a trap that wants you to take on e5. Take the knight instead."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4 {The Blackburne Shilling trap. If you take on e5, ...Qg5 hits your knight and
+g2.} 4. Nxd4 {Simple and strong. The bait can stay where it is.} exd4 5. O-O {Your king is safe, and the black
+pawn on d4 will need care.} Nf6 (5... Bc5 6. Bxf7+ {The bishop on c5 has no guard, and the queen will fork
+it.} Kxf7 7. Qh5+ g6 8. Qxc5) (5... c5 6. c3) 6. Re1 {Guards e4 and looks down the file at the king.} d6 7. c3
+{Asks the d4 pawn.} Be7 (7... dxc3 8. Qb3 {First the threat on f7. The c3 pawn will not run away.}) 8. cxd4
+O-O 9. d3 {A pawn up. Now develop: Nc3, then h3.} *
+
+[Event "Italian Game"]
+[Id "queen"]
+[Name "The queen on e7"]
+[Icon "door"]
+[Stage "1"]
+[Key "4"]
+[About "2...Qe7 guards e5 and shuts in the bishop on f8. Your knight wants to land on d5."]
+
+1. e4 e5 2. Nf3 Qe7 {Guards e5 with the strongest piece, and blocks the bishop behind it.} (2... Qf6 {The
+Greco Defence.} 3. Nc3 {The same idea: Nd5 hits queen and c7.} Bb4 (3... Nc6 4. Nd5 Qd8 5. Bc4) (3... c6 4. d4
+exd4 5. Bg5 {The bishop hits her before Black can take on c3.} Qg6 6. Qxd4) 4. Nd5 Qd6 5. c3 {The bishop has
+to go, and then d4 comes.}) 3. Nc3 {Threatens Nd5, which hits the queen and c7 together.} Nf6 {Covers d5.}
+(3... Nc6 4. Nd5 Qd8 {Back home. You have two moves for nothing.} 5. Bc4) (3... d6 4. Nd5 Qd8 5. d4) (3... c6
+4. d4 {Your knight cannot go to d5, so take the centre.} d6 5. Bc4) 4. Bc4 c6 5. O-O d6 6. d4 {More room, and
+every piece of yours gets out.} Bg4 7. Be3 {Guards d4.} Nbd7 8. h3 {Ask the bishop.} *
+
+[Event "Italian Game"]
+[Id "damiano"]
+[Name "The Damiano"]
+[Icon "egg-crack"]
+[Stage "1"]
+[Key "4"]
+[About "2...f6 looks solid and opens the road to the king. Your knight gives itself up for a hunt."]
+[Tolerance "7"]
+
+1. e4 e5 2. Nf3 f6 {Takes the knight's square and opens the line from h5 to e8.} 3. Nxe5 {A real sacrifice. If
+Black takes, the queen comes with check.} fxe5 (3... Qe7 {The best answer.} 4. Nf3 {Go back. You will gain
+time on the queen.} Qxe4+ (4... d5 5. d3 dxe4 6. dxe4 Qxe4+ 7. Be2) 5. Be2 {Castle next, then the rook hits
+her on the open file.}) (3... d5 4. Qh5+ g6 5. Nxg6 {The h-pawn may not take: the rook behind it would hang.})
+4. Qh5+ Ke7 (4... g6 5. Qxe5+ {King and rook at once.} Qe7 6. Qxh8) 5. Qxe5+ Kf7 6. Bc4+ d5 (6... Kg6 7. Qf5+
+Kh6 8. d4+ {The bishop on c1 joins with check.} g5 9. h4 {The pawn on g5 is pinned to the king and attacked
+again. The king will not get away.}) 7. Bxd5+ Kg6 8. h4 {Threatens h5+ and a quick end.} h6 9. Bxb7 {The
+point: if the bishop takes, Qf5 is mate.} Bd6 10. Qa5 {You will take the rook on a8.} *
+
+[Event "Italian Game"]
+[Id "alone"]
+[Name "The pawn left alone"]
+[Icon "lamp"]
+[Stage "1"]
+[Key "4"]
+[About "Black moves something else and does not guard e5. Usually you can just take."]
+
+1. e4 e5 2. Nf3 Bc5 (2... Bd6 {It guards e5, and stands in front of its own d-pawn.} 3. Bc4 Nf6 (3... Nc6 4.
+d4 exd4 5. O-O {No hurry to take back. The bishop on d6 stands in the way of everything.}) 4. d4 Nc6 5. O-O
+O-O 6. c3) (2... Bb4 3. c3 {Hit the bishop first, then take.} Ba5 4. Nxe5) (2... h6 3. Nxe5 Qe7 4. d4 {Guards
+the knight.} d6 5. Nf3 Qxe4+ 6. Be2 {Black has the pawn back, but the queen will be chased.}) 3. Nxe5 {Free.}
+Nc6 (3... Bxf2+ {A bishop for a check.} 4. Kxf2 Qh4+ 5. g3 {Blocks and hits the queen.} Qxe4 6. Nf3 {A piece
+up. The rook on h1 is covered from her view.}) (3... d6 4. Nf3 Nf6 5. d3) 4. Nxc6 {Trade when you are ahead.}
+dxc6 5. d3 {Holds e4 and lets the bishop out.} Nf6 6. Be2 O-O 7. O-O {A pawn up and castled. Nc3 and h3 come
+next.} *
+
+[Event "Italian Game"]
+[Id "edge"]
+[Name "The careful little pawn"]
+[Icon "umbrella"]
+[Stage "2"]
+[Key "6"]
+[About "The Anti-Fried Liver Defence: 3...h6 keeps your pieces off g5, and spends a move on it. You use the time in the centre."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 h6 {Afraid of Ng5. It develops nothing.} 4. d4 {When Black has attacked nothing of
+yours, open the centre.} exd4 (4... d6 5. Nc3 Bg4 6. h3 {Ask the bishop. If it takes, the queen takes back and
+looks at f7.}) (4... Nxd4 5. Nxe5 {Now the knight on d4 hangs, and f7 is attacked twice.}) (4... Nf6 5. Nxe5
+Nxe5 6. dxe5 Nxe4 7. Bxf7+ {If the king takes, Qd5+ picks up the knight on e4.}) 5. Nxd4 Nf6 (5... Bc5 6.
+Bxf7+ {If the king does not take, Nxc6 wins more.} Kxf7 7. Qh5+ g6 8. Qxc5) 6. Nc3 Bb4 {Pins the knight that
+guards e4.} 7. Nxc6 {First trade, so that the black pawns are split.} bxc6 8. O-O {A pawn for a lead in
+development if Black takes twice.} d6 9. e5 {Trade queens, and f7 falls.} dxe5 10. Qxd8+ Kxd8 11. Bxf7 *
+
+[Event "Italian Game"]
+[Id "copy"]
+[Name "The copycat"]
+[Icon "cat"]
+[Stage "2"]
+[Key "6"]
+[About "You take on e5, Black takes on e4. The queen shows why copying does not work here."]
+
+1. e4 e5 2. Nf3 Nf6 {The Petrov: Black attacks e4 instead of guarding e5.} 3. Nxe5 Nxe4 {Too soon.} 4. Qe2
+{Hits the knight, and looks through it at the king.} Qe7 {The only way to limit the damage.} (4... Nf6 5. Nc6+
+{Your queen gives check while the knight hits hers.} Qe7 6. Nxe7) (4... d5 5. d3 Qe7 6. dxe4 Qxe5 7. exd5 {The
+queens face each other and you are a pawn up.}) (4... d6 5. Nxf7 {Give it back your own way.} Kxf7 6. Qxe4 {A
+pawn up, and the black king has moved.}) 5. Qxe4 d6 {Your knight is pinned.} 6. d4 {Guard it, and let it go.}
+dxe5 7. dxe5 {You are a pawn up.} Nc6 8. Nc3 {Lets Black take it back, in return for time.} Qxe5 9. Qxe5+ Nxe5
+10. Bf4 {Hits the knight, and c7 stands behind it.} Bd6 11. Bg3 {Material is level again. Castle long next,
+and the rook on d1 will hit the bishop on d6.} *
+
+[Event "Italian Game"]
+[Id "stafford"]
+[Name "The Stafford Gambit"]
+[Icon "fish"]
+[Stage "2"]
+[Key "6"]
+[About "A favourite of online trappers. Take the pawn, play d3 and Be2, and the traps run dry."]
+
+1. e4 e5 2. Nf3 Nf6 3. Nxe5 Nc6 4. Nxc6 dxc6 {A pawn for fast pieces. Every trap here aims at f2.} (4... bxc6
+5. e5 {Chases the knight.} Nd5 6. d4) 5. d3 {Holds e4.} Bc5 6. Be2 {Covers g4 and h5. The natural Bg5 would
+lose to ...Nxe4.} Ng4 {Goes for f2.} (6... h5 7. c3 {Prepares d4, which shuts the bishop out.} Ng4 8. d4)
+(6... Qd4 {Queen and bishop both aim at f2.} 7. O-O Ng4 8. Bxg4 Bxg4 9. Qxg4) 7. Bxg4 {Take the piece that
+threatens.} Qh4 {Hits f2 and your bishop.} 8. Qf3 {Guards both.} Qxg4 (8... Bxg4 9. Qg3 {Offers the trade. You
+are a pawn up, so it suits you.}) 9. Qxg4 Bxg4 10. f3 {A sound extra pawn and no attack to fear.} *
+
+[Event "Italian Game"]
+[Id "elephant"]
+[Name "The Elephant Gambit"]
+[Icon "paw-print"]
+[Stage "2"]
+[Key "4"]
+[About "Black answers your attack on e5 with 2...d5. Take the d-pawn and hit whatever comes out."]
+
+1. e4 e5 2. Nf3 d5 3. exd5 {With this pawn. Black now has to choose between two bad things.} e4 {Chases the
+knight.} (3... Qxd5 4. Nc3 {A free move: the queen must run.} Qe6 (4... Qd8 5. Bc4 {The pawn on e5 needs a
+guard, and f7 is weak.}) (4... Qa5 5. Bc4) 5. Bb5+ {Makes Black block, and then the king leaves the file by
+castling.} c6 6. Ba4) (3... Bd6 4. d4 e4 5. Ne5 {The knight goes forward, not back.}) (3... Nf6 4. Nxe5) 4.
+Qe2 {Pins the e-pawn to the king.} Nf6 (4... Qxd5 5. Nc3 {Hits the queen that guards e4.}) 5. d3 {Attacks the
+pinned pawn once more.} Be7 6. dxe4 O-O 7. Nc3 {Two pawns up. Bring out the bishop and castle long.} *
+
+[Event "Italian Game"]
+[Id "latvian"]
+[Name "The Latvian Gambit"]
+[Icon "barricade"]
+[Stage "2"]
+[Key "4"]
+[About "2...f5 is a King's Gambit with the colours turned round. It opens Black's own king."]
+
+1. e4 e5 2. Nf3 f5 3. Nxe5 {Takes, and Qh5+ is in the air.} Qf6 {Covers against the check and hits the
+knight.} (3... Nc6 4. Qh5+ g6 5. Nxg6 {The h-pawn is all that stands before the rook.} Nf6 6. Qh4) (3... fxe4
+4. Qh5+ g6 5. Nxg6 hxg6 6. Qxh8) (3... d6 4. Qh5+ {Do not go back yet.} g6 5. Nxg6) (3... Nf6 4. Bc4 {The
+knight keeps its place and f7 comes under fire.}) 4. d4 {Guards the knight.} d6 5. Nc4 {It keeps an eye on the
+black squares, and the d-pawn may go on.} fxe4 6. Nc3 {Hits e4.} Qg6 7. f3 {Opens the centre before Black has
+a piece out.} exf3 8. Qxf3 {You have three pieces in play and an open centre.} *
+
+[Event "Italian Game"]
+[Id "legal"]
+[Name "Légal's mate"]
+[Icon "magic-wand"]
+[Stage "2"]
+[Key "6"]
+[About "A trap more than 200 years old. The pinned knight moves, the queen is lost, and three small pieces give mate."]
+[Other "1"]
+
+1. e4 e5 2. Nf3 d6 3. Bc4 {Not the course's usual d4. Here you set a trap.} Bg4 {Pins your knight to the
+queen.} 4. Nc3 h6 {A slow move is all you need.} (4... Nc6 5. h3 {Ask first. With a knight on c6 the trap only
+works when the bishop goes to h5.} Bh5 (5... Bxf3 6. Qxf3) 6. Nxe5 Nxe5 (6... Bxd1 7. Bxf7+ Ke7 8. Nd5#) 7.
+Qxh5 Nxc4 8. Qb5+ {Wins the knight back, and you are a pawn up.}) (4... Nf6 5. h3 {No trap now: this knight
+covers d5. Play on quietly.} Bxf3 6. Qxf3) (4... g6 5. Nxe5 dxe5 6. Qxg4) 5. Nxe5 {The pin was not a real
+one.} Bxd1 {Greedy.} (5... dxe5 6. Qxg4 {The quiet way out, and you are a pawn up.}) 6. Bxf7+ Ke7 7. Nd5#
+{Bishop and two knights cover every square.} *
+
+[Event "Italian Game"]
+[Id "opera"]
+[Name "The night at the opera"]
+[Icon "mask-sad"]
+[Stage "2"]
+[Key "6"]
+[About "Paris, 1858: Morphy against a duke and a count. They pinned the knight too early, as many still do."]
+
+1. e4 e5 2. Nf3 d6 {The Philidor.} 3. d4 {Black has attacked nothing, so the centre is yours.} Bg4 {Pins, but
+e5 is now short of guards.} 4. dxe5 Bxf3 {Forced, or the pawn is gone.} (4... dxe5 5. Qxd8+ Kxd8 6. Nxe5 {A
+pawn, and a fork of f7 and the bishop.}) 5. Qxf3 dxe5 6. Bc4 {Mate on f7 is the threat.} Nf6 (6... Qf6 7. Qb3
+{Hits b7 and f7.}) 7. Qb3 {Two targets again: f7 and b7.} Qe7 {Guards f7. The bishop on f8 is shut in.} (7...
+Bc5 8. Bxf7+ Ke7 9. Bc4) 8. Nc3 {Morphy leaves the pawn and brings another piece.} c6 9. Bg5 {Pins the
+knight.} b5 {Hoping to win time.} 10. Nxb5 {A knight for two pawns and an open king.} cxb5 11. Bxb5+ Nbd7 12.
+O-O-O {The rook and both bishops bear down on the pieces that shield the king. Morphy mated five moves later.}
+*
+
+[Event "Italian Game"]
+[Id "paris"]
+[Name "The quiet d-pawn"]
+[Icon "park"]
+[Stage "2"]
+[Key "6"]
+[About "3...d6 holds e5 and gives Black less room. The answer is d4, as always when nothing of yours is attacked."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 d6 {Called the Paris Defence.} 4. d4 exd4 (4... Bg4 5. h3 {Make the bishop decide.}
+Bxf3 (5... Bh5 6. d5 {The knight on c6 has no good square.}) 6. Qxf3 {Looks at f7. If ...Nxd4, then Qxf7 is
+mate.}) (4... Nxd4 5. Nxd4 exd4 6. Qxd4) 5. Nxd4 Nf6 (5... Nxd4 6. Qxd4 {No knight is left to chase her.})
+(5... Ne5 6. Be2 {The bishop did its work. f4 will push the knight.}) 6. Nc3 Be7 7. O-O O-O 8. h3 {Keeps
+...Bg4 and ...Ng4 out.} Re8 9. Re1 {You have more room. Every piece of yours has a square.} *
+
+[Event "Italian Game"]
+[Id "odd"]
+[Name "Odd third moves"]
+[Icon "puzzle-piece"]
+[Stage "2"]
+[Key "6"]
+[About "Early queens and shy pawn moves. Against the queen you jump to d5, against the pawns you play d4."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Qf6 (3... Qe7 4. Nc3 {Nd5 is coming.} Nf6 5. O-O) (3... a6 4. d4) (3... g6 4. d4
+exd4 5. Nxd4 Bg7 6. Nxc6 bxc6 7. O-O) (3... f6 4. d4 {Your bishop's line to g8 is open: Black will not castle
+soon.} exd4 5. O-O) (3... Bb4 4. c3 {A free move for the pawn that wants d4.} Ba5 5. d4) 4. Nc3 {The square d5
+calls.} d6 (4... Nge7 5. Nb5 {The queen has left c7 to its fate.}) 5. Nd5 {Hits the queen and c7.} Qd8 6. d4
+{She is back home, and you have the centre.} exd4 7. Nxd4 Nf6 8. Bg5 {Pins the knight, so yours keeps its
+place on d5.} Be7 9. Bxf6 Bxf6 10. Nb5 {Both knights hit c7 now.} *
+
+[Event "Italian Game"]
+[Id "pin"]
+[Name "The pin on g4"]
+[Icon "push-pin"]
+[Stage "3"]
+[Key "12"]
+[About "The bishop goes to g4 before you have played h3. Ask it at once, and let the knight walk round."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d3 d6 6. O-O Bg4 {Pins the knight to the queen.} 7. h3 Bh5 (7...
+Bxf3 8. Qxf3 {You have both bishops.}) (7... Be6 8. Bxe6 fxe6 9. Re1) 8. Re1 {No g4 while Black can still
+castle long.} O-O 9. Nbd2 {It backs up the knight on f3, and then goes on to f1.} a6 10. Nf1 Ba7 11. Ng3 {Ends
+the pin by hitting the bishop on h5.} Bg6 12. Bg5 {Now you are the one who pins. The knight on g3 may jump to
+f5 next.} *
+
+[Event "Italian Game"]
+[Id "break"]
+[Name "Black strikes with ...d5"]
+[Icon "axe"]
+[Stage "3"]
+[Key "12"]
+[About "Black opens the centre at once. The e-pawn then stands alone, and your rook goes to look at it."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d3 O-O (5... d5 {Before castling this is too early.} 6. exd5 Nxd5
+7. Qb3 {Hits the knight, and f7 and b7 lie behind.} Nf6 (7... Be6 8. Qxb7) (7... O-O 8. Bxd5 {A free knight:
+if the black queen takes back, yours takes her.}) (7... Nce7 8. Qb5+ {A check that also hits the bishop on
+c5.}) 8. Bxf7+ Kf8 9. O-O {You have the pawn and Black cannot castle. If the queen takes d3, the bishop goes
+back to c4 and hits her.}) 6. O-O d5 7. exd5 Nxd5 8. Re1 {Attacks e5.} Bg4 {Guards e5 by pinning.} (8... Nb6
+9. Bb3) 9. Nbd2 {Guards the knight on f3 and heads for e4.} Nb6 10. h3 Bh5 11. Bb3 {The game is level. e5 will
+need a guard for a long time, and that is your play.} *
+
+[Event "Italian Game"]
+[Id "hold"]
+[Name "Holding the centre"]
+[Icon "anchor"]
+[Stage "3"]
+[Key "8"]
+[About "4...Qe7 supports e5, so that Black need not take when you push d4."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Qe7 {The Center-Holding variation.} (4... Qf6 5. d4 exd4 6. e5 {Hits the
+queen before you take back.} Qg6 7. cxd4) (4... f5 5. d4 fxe4 6. Nxe5 {f7 is open wide.}) (4... d5 5. exd5
+Nce7 6. Nxe5) 5. d4 {Nothing attacks e4: go.} Bb6 (5... exd4 6. O-O {A pawn for time. The queen on e7 stands
+on the file your rook wants.} dxc3 7. Nxc3) 6. O-O d6 7. h3 {Stops the pin that would weaken d4.} Nf6 8. Re1
+{Now e4 is guarded.} O-O 9. b4 {Gains room. The bishop on b6 has to think about its way out.} a6 10. a4 *
+
+[Event "Italian Game"]
+[Id "centre"]
+[Name "Two pawns in the middle"]
+[Icon "bank"]
+[Stage "3"]
+[Key "8"]
+[About "After 4...d6 nobody hits e4. You get the broad centre this opening dreams of."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 d6 5. d4 {With tempo on the bishop.} exd4 (5... Bb6 6. O-O {The centre
+holds itself.}) 6. cxd4 Bb6 {The La Bourdonnais Variation. Your pawns stand side by side.} (6... Bb4+ 7. Nc3
+{The bishop will have to give itself up or go back.} Nf6 8. O-O Bxc3 9. bxc3 Nxe4 10. Re1 {The king is still
+at home on the open file.}) 7. Nc3 Nf6 (7... Bg4 8. Be3 {Guards d4.}) 8. Be3 {Guard d4 first. The pawns are
+strong as long as both are held.} O-O 9. Bb3 {Out of the way of ...Nxe4 and a fork with ...d5.} Bg4 10. Qd3
+{Steps out of the pin.} *
+
+[Event "Italian Game"]
+[Id "hungarian"]
+[Name "The Hungarian"]
+[Icon "shield"]
+[Stage "3"]
+[Key "6"]
+[About "3...Be7 avoids all the sharp lines. It is safe, and a little cramped."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Be7 {Covers g5 and asks nothing of you.} 4. d4 d6 (4... exd4 5. Nxd4 Nf6 6. Nc3 d6
+7. O-O) (4... Nf6 5. dxe5 Nxe4 6. Qd5 {Knight and f7.}) (4... Nxd4 5. Bxf7+ {Here you have something better
+than a trade.} Kxf7 6. Nxe5+ Kf8 7. Qxd4 {A pawn up, and Black can no longer castle.}) 5. Nc3 Nf6 6.
+h3 {Keeps the pin away, so d4 stays firm.} O-O 7. O-O {You have the better share of the board.} exd4 8. Nxd4
+Nxd4 9. Qxd4 {She is safe in the middle, with no knight to chase her.} *
+
+[Event "Italian Game"]
+[Id "knights"]
+[Name "The Two Knights, slowly"]
+[Icon "horse"]
+[Stage "3"]
+[Key "6"]
+[About "3...Nf6 hits e4. With d3 you get the slow Italian again. The wild 4.Ng5 has its own place at the end of the path."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d3 {Guards e4 and lets the bishop on c1 out.} Be7 (4... Bc5 5. c3 {You are
+back in the slow Italian.}) (4... h6 5. O-O d6 6. c3 g6 7. d4 {Black attacks e4 once. If the knight takes it,
+Re1 or dxe5 follows.}) (4... d5 5. exd5 Nxd5 6. O-O Bc5 (6... Bg4 7. Re1 {Attacks e5 again. Behind that pawn
+stands the king.} Be7 8. h3) 7. Re1 O-O 8. Nxe5 {Takes a pawn.} Qh4 {Aims at f2.} 9. Qf3 {Guards f2 and hits
+d5 and f7.}) (4... Na5 5. Nxe5 Nxc4 6. Nxc4) (4... Nd4 5. Nxd4 exd4 6. O-O) 5. O-O O-O 6. Re1 d6 7. c3 {The
+same house as always: c3, d3, and a square on c2 for the bishop.} Na5 8. Bb5 {Keep it.} a6 9. Ba4 b5 10. Bc2
+{From here it supports d4.} *
+
+[Event "Italian Game"]
+[Id "philidor"]
+[Name "The Philidor"]
+[Icon "music-notes"]
+[Stage "3"]
+[Key "6"]
+[About "Black guards e5 with the d-pawn and keeps everything close. You have more room and an easy bishop on c4."]
+
+1. e4 e5 2. Nf3 d6 3. d4 exd4 (3... Nd7 {The Hanham. It holds e5 and blocks the bishop.} 4. Bc4 c6 (4... Be7
+5. dxe5 Nxe5 (5... dxe5 6. Qd5 {f7 cannot be held.}) 6. Nxe5 dxe5 7. Qh5 {Mate on f7, and e5 hangs too.})
+(4... Ngf6 5. dxe5 Nxe5 6. Nxe5 dxe5 7. Bxf7+ {If the king takes, your queen takes hers.}) 5. O-O Be7 6. dxe5
+dxe5 7. Ng5 {f7 is attacked and the king is still at home.}) (3... Nf6 4. Nc3 Nbd7 5. Bc4 Be7 6. O-O O-O 7. a4
+{Stops ...b5, Black's way to get room.}) (3... f5 {Philidor's own idea.} 4. Bc4 {Points at g8 and f7.}) 4.
+Nxd4 Nf6 5. Nc3 Be7 6. Bc4 O-O 7. O-O c6 {Hopes for ...d5.} (7... Nxe4 {A trick.} 8. Nxe4 d5 9. Bd3 {The piece
+comes back and you stand freely.}) 8. a4 {Holds back ...b5.} *
+
+[Event "Italian Game"]
+[Id "petrov"]
+[Name "The Petrov"]
+[Icon "yin-yang"]
+[Stage "3"]
+[Key "6"]
+[About "The correct order: first ...d6, then the pawn. You trade a knight, castle long and play for the king."]
+
+1. e4 e5 2. Nf3 Nf6 3. Nxe5 d6 (3... Qe7 4. Nf3 Nxe4 5. Be2 {Now castle and put a rook on the file of the
+queen.}) 4. Nf3 {Back, its work is done.} Nxe4 5. Nc3 {Offers a trade and hurries the other pieces out.} Nxc3
+(5... Bf5 {A future world champion resigned after this one, in 1988.} 6. Qe2 {Pins the knight, and a pawn is
+coming to d3.} Qe7 7. Nd5 {Hits the queen, and c7 behind her.}) (5... d5 6. Qe2 Be7 7. Nxe4 dxe4 8. Qxe4)
+(5... Nf6 6. d4) 6. dxc3 {Towards the edge of the board, and with good reason: the bishop and the d-file
+open.} Be7 7. Be3 O-O 8. Qd2 {Clears the way for castling long.} Nd7 9. O-O-O Nf6 10. Bd3 {Kings on opposite
+sides. Your h-pawn can start walking.} *
+
+[Event "Italian Game"]
+[Id "rousseau"]
+[Name "The Rousseau Gambit"]
+[Icon "fire"]
+[Stage "4"]
+[Key "6"]
+[About "3...f5 while your bishop already looks at g8. Open the centre and the king cannot hide."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 f5 4. d4 {Hit back in the middle at once.} fxe4 (4... exd4 5. e5 {A wedge. Your
+bishop's line stays open.} d6 6. exd6 Qxd6 7. O-O) (4... d6 5. Ng5 Nh6 6. d5 {Chases the knight.}) 5. Nxe5 d5
+(5... Nxe5 6. dxe5 {The queen can go to h5 or d5.} d6 7. Nc3) 6. Bb5 {Pins the knight. c6 is attacked twice.}
+Qd6 7. O-O Nf6 8. Bf4 {Lines up against the queen.} a6 9. Bxc6+ bxc6 10. f3 {Opens the file for your rook.} *
+
+[Event "Italian Game"]
+[Id "traxler"]
+[Name "The Traxler"]
+[Icon "bomb"]
+[Stage "4"]
+[Key "8"]
+[About "You play 4.Ng5 and Black ignores it. Take with the bishop, step back, and stay calm."]
+[Other "1"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 {Two pieces against f7. It breaks the rule of not moving a piece twice,
+but there is something to win.} Bc5 {Leaves f7 alone and looks at f2.} (4... Nxe4 {The Ponziani-Steinitz
+Gambit.} 5. Bxf7+ {With the bishop. Nxf7 would allow ...Qh4.} Ke7 6. d4 {Opens the line of the bishop on c1.}
+h6 7. Nxe4 Kxf7 8. d5) (4... h6 5. Nxf7 {A fork of queen and rook.}) (4... Qe7 5. Bxf7+ Kd8 6. Bb3) 5. Bxf7+
+{The calm way. Nxf7 lets loose ...Bxf2+ and a storm.} Ke7 (5... Kf8 6. Bb3) 6. Bb3 {You have a pawn and Black
+cannot castle.} Rf8 7. d3 {Keeps e4, and the knight on g5 is guarded by the bishop on c1.} d6 8. Nf3 Bg4 9. c3
+{Takes d4 from the knight. Then Nbd2 and h3.} *
+
+[Event "Italian Game"]
+[Id "liver"]
+[Name "The Fried Liver"]
+[Icon "cooking-pot"]
+[Stage "4"]
+[Key "10"]
+[About "A knight for a king hunt. Black takes back on d5 as most people do, and has to walk to e6."]
+[Other "1"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 {The only good move against the threat on f7.} 5. exd5 Nxd5 {Natural,
+and the mistake you were waiting for.} 6. Nxf7 {The knight goes in and forks queen and rook.} Kxf7 7. Qf3+
+{King and d5 at once.} Ke6 {The only way to hold the knight.} (7... Kg8 8. Bxd5+ Qxd5 9. Qxd5+ {Mate in a move
+or two.}) (7... Ke8 8. Bxd5) (7... Qf6 8. Bxd5+ Be6 9. Bxc6 {Do not hurry with checks. After ...bxc6 your
+queen takes there, and you are two pawns up.}) 8. Nc3 {The pinned knight gets a third attacker.} Ncb4 (8...
+Nce7 9. d4 {Open the centre while the king stands in it.} c6 10. O-O) 9. O-O {Now your rook can come to e1.}
+c6 10. d4 {Every line you open leads to the king.} Kd7 11. a3 {Chases the knight that holds d5.} *
+
+[Event "Italian Game"]
+[Id "lolli"]
+[Name "The Lolli"]
+[Icon "popsicle"]
+[Stage "4"]
+[Key "12"]
+[About "Before you take on f7 you open the centre with 6.d4. A second way to punish the same mistake."]
+[Other "1"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Nxd5 6. d4 {The threat on f7 is not going away, so add to
+it.} exd4 (6... Nxd4 7. c3 {Chases the knight.} h6 8. Nxf7 Kxf7 9. cxd4) (6... Be7 7. Nxf7 Kxf7 8. Qf3+ {King
+and d5 again.} Ke6 9. Nc3) (6... Bb4+ {The Pincus.} 7. c3 Be7 8. Nxf7 Kxf7 9. Qf3+) 7. O-O Be7 8. Nxf7 {Now it
+works even better: the e-file is open.} Kxf7 9. Qf3+ Ke6 {To hold d5.} 10. Re1+ {The file at work.} *
+
+[Event "Italian Game"]
+[Id "polerio"]
+[Name "The Polerio"]
+[Icon "scales"]
+[Stage "4"]
+[Key "10"]
+[About "5...Na5 is what good players do against 4.Ng5. You keep a pawn, Black gets quick play for it."]
+[Other "1"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Na5 {Hits the bishop instead of taking back.} 6. Bb5+ {A
+check first.} c6 (6... Bd7 7. Qe2 {Guards the bishop and hits e5.} Bd6 8. Nc3) 7. dxc6 bxc6 8. Bd3 {Looks
+strange in front of the d-pawn. It covers e4, a square for your knight.} Nd5 {Uncovers the queen against your
+knight.} (8... h6 9. Ne4 {The square the bishop kept.} Nd5 10. O-O) (8... Ng4 9. Ne4) 9. Nf3 Bd6 10. O-O O-O
+11. Re1 {A pawn up, behind in development. The game is about level.} *
+
+[Event "Italian Game"]
+[Id "fritz"]
+[Name "The Fritz and the Ulvestad"]
+[Icon "dice-five"]
+[Stage "4"]
+[Key "10"]
+[About "Two rare answers to 4.Ng5 that often become one. The strange key move is the bishop back to f1."]
+[Other "1"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Nd4 {The Fritz.} (5... b5 {The Ulvestad.} 6. Bf1 {It guards
+g2 and still looks at b5.} Nxd5 (6... Qxd5 7. Nc3) (6... h6 7. Nxf7 Kxf7 8. dxc6) 7. Bxb5 {Pins the knight on
+c6.} Bb7 8. d4) 6. c3 {Asks the knight.} b5 7. Bf1 {Home again. It still looks at b5 from here.} Nxd5 8. cxd4
+{Lets the queen take the knight on g5.} Qxg5 9. Bxb5+ {Knights are even, and the check costs Black the right
+to castle.} Kd8 10. O-O *
+
+[Event "Italian Game"]
+[Id "greco"]
+[Name "Greco's attack"]
+[Icon "scroll"]
+[Stage "4"]
+[Key "10"]
+[About "Instead of 5.d3 you play 5.d4 and give a pawn. Four hundred years old, not quite sound, and hard to face."]
+[Other "1"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4 (5... Bb6 6. dxe5 Nxe4 7. Qd5 {Mate on f7, and the knight
+on e4 hangs.}) 6. cxd4 Bb4+ {The good answer.} (6... Bb6 7. d5 Ne7 8. e5 {Your pawns roll over the knights.}
+Ne4 9. O-O) 7. Nc3 {Greco's move: the e4 pawn is a gift.} Nxe4 (7... d5 8. exd5 Nxd5 9. O-O) 8. O-O {Ignores
+the threat to c3.} Bxc3 {The best way to take.} (8... Nxc3 9. bxc3 Bxc3 (9... d5 10. cxb4 dxc4 11. Re1+ Ne7
+12. Qe2 {Hits the pinned knight and c4.}) 10. Ba3 {Leaves the rook on a1 hanging, and stops the king from
+castling. That is worth more.}) 9. d5 {The Møller Attack. First the knight, then the bishop.} Bf6 (9... Ne5
+10. bxc3 Nxc4 11. Qd4 {Hits both knights and g7.}) 10. Re1 {Pins the knight on e4.} Ne7 11. Rxe4 d6 {Black has
+a pawn more and is safe with good play.} 12. Bg5 Bxg5 13. Nxg5 {If Black castles now, Nxh7 leads to a draw.} *
+
+[Event "Italian Game"]
+[Id "evans"]
+[Name "The Evans Gambit"]
+[Icon "gift"]
+[Stage "4"]
+[Key "8"]
+[About "You give the b-pawn to pull the bishop away, and win a move for c3 and d4. Fair play for a pawn, no more."]
+[Other "1"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 {A pawn for time.} Bxb4 (4... Bb6 {Declines.} 5. a4 {Threatens a5, which
+leaves the bishop short of squares.} a6 6. c3) (4... Nxb4 5. c3 Nc6 6. d4) 5. c3 {Hits the bishop, and d4 is
+ready.} Ba5 (5... Bc5 6. d4 exd4 7. cxd4 Bb6 8. O-O) (5... Be7 6. d4 Na5 7. Bd3) 6. d4 exd4 (6... d6 7. Qb3
+{Points at f7 and b7.} Qd7 8. dxe5) 7. O-O {Do not hurry to take back. The king leaves the line of the bishop
+on a5.} Nge7 (7... dxc3 {The Compromised Defence, and too greedy.} 8. Qb3 {Two pieces look at f7.} Qf6 9. e5)
+(7... d6 8. Qb3) (7... Nf6 8. Ba3 {Keeps the king from castling for the moment.}) 8. cxd4 d5 {Black gives
+something back to breathe.} 9. exd5 Nxd5 10. Ba3 {Keeps the king in the middle.} *
+
+[Event "Italian Game"]
+[Id "lange"]
+[Name "The Max Lange"]
+[Icon "lightning"]
+[Stage "4"]
+[Key "10"]
+[About "4.d4 against the Two Knights, then e5. Both sides attack at once, and theory calls it level."]
+[Other "1"]
+[Tolerance "6"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d4 {Opens the centre instead of guarding e4.} exd4 (4... Nxe4 5. dxe5 {The
+knight on e4 has little support, and Qd5 is in the air.}) 5. O-O Bc5 (5... Nxe4 6. Re1 {Pins the knight.} d5
+7. Bxd5 {Black's queen must take.} Qxd5 8. Nc3 {Hits her, and e4 is pinned. The piece comes back.} Qa5 9.
+Nxe4) (5... d6 6. Nxd4) 6. e5 d5 {The right answer: hit the bishop.} (6... Ng4 7. Bf4) 7. exf6 dxc4 8. Re1+
+Be6 (8... Kf8 9. Bg5) 9. Ng5 {Hits e6. If the queen takes the f-pawn, Nxe6 and Qh5+ win the bishop on c5.} Qd5
+10. Nc3 {Hits her. If the pawn takes the knight, your queen takes hers: the bishop on e6 is pinned.} Qf5 11.
+Nce4 {Eyes the bishop on c5 and the square d6.} *

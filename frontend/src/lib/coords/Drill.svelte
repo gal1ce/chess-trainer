@@ -15,6 +15,7 @@
   import { prefs } from '../theme.svelte'
   import { play } from '../sound'
   import { rise } from '../motion.svelte'
+  import Answers from './Answers.svelte'
 
   let { mode, side, run, weights = {}, onfinish }: {
     mode: Mode; side: 'w' | 'b' | 'random'; run: Run
@@ -217,7 +218,7 @@
   <section class="sec grow" aria-label="Answers">
     <div class="sec-head"><h2>Answers</h2>{#if !trials.length}<p class="muted">Each answer lands here with its time.</p>{/if}</div>
     <div class="sec-body">
-      <ol class="ans">{#each trials.toReversed() as t, i (trials.length - i)}<li class:bad={!t.correct} in:rise={{ y: 8, ms: 260 }}><b>{t.target}</b><span class="muted small">{(t.ms / 1000).toFixed(1)} s</span></li>{/each}</ol>
+      <Answers {trials} newest />
     </div>
   </section>
 </div>
@@ -234,7 +235,4 @@
   .sqin { width: 2.4em; min-height: 1.5em; font-size: clamp(2.5rem, 4vw, 4rem); font-weight: 700; text-align: center; padding: 0; }
   .sanin { width: 10rem; font-size: var(--fs-xl); min-height: 2.5rem; font-weight: 600; } .row .primary { min-height: 2.5rem; }
   .fb { min-height: 1.6rem; font-size: var(--fs-lg); font-weight: 600; color: var(--c-blunder); }
-  .ans { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr)); gap: var(--s-2); }
-  .ans li { display: flex; flex-direction: column; padding: 0.5rem 0.65rem; border-radius: 8px; background: var(--wash-ok); line-height: 1.35; }
-  .ans li.bad { background: var(--wash-bad); } .ans li.bad b { color: var(--c-blunder); }
 </style>

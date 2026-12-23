@@ -1,7 +1,7 @@
 import { saveSetting, settings } from './stores.svelte'
 import { BOARDS, ownBoard } from './art.svelte'
 
-/** Appearance: three themes over one layout, each with a dark and a light mode.
+/** Appearance: six themes over one layout, each with a dark and a light mode.
  *  Colours a theme sets can be overridden per theme and mode. */
 
 export type Mode = 'dark' | 'light'
@@ -11,7 +11,10 @@ export type Palette = {
   accent: string; accentInk: string; rim: string
   /** what shadows are made of: never the colour of the edges (rim) */
   shade: string
+  /** "you are here": the current page, the move just played. The same yellow in every theme until the player changes it */
+  mark?: string
 }
+export const MARK = '#f4d64b'
 export type Theme = { id: string; name: string; blurb: string; serif: boolean; dark: Palette; light: Palette }
 
 export const THEMES: Theme[] = [
@@ -46,6 +49,39 @@ export const THEMES: Theme[] = [
     light: {
       ground: '#e7e0d2', rail: '#e7e0d2', surface: '#fdfaf3', well: '#f3ede0',
       text: '#1e1c18', muted: '#585145', faint: '#696153', accent: '#a8342a', accentInk: '#ffffff', rim: '#2a2014', shade: '#7d5a24',
+    },
+  },
+  {
+    id: 'ink', name: 'Ink', blurb: 'A printed diagram: pure black and pure white.', serif: false,
+    dark: {
+      ground: '#000000', rail: '#000000', surface: '#0d0d0d', well: '#050505',
+      text: '#ffffff', muted: '#c4c4c4', faint: '#a0a0a0', accent: '#ffffff', accentInk: '#000000', rim: '#ffffff', shade: '#000000',
+    },
+    light: {
+      ground: '#ffffff', rail: '#ffffff', surface: '#ffffff', well: '#f5f5f5',
+      text: '#000000', muted: '#3d3d3d', faint: '#565656', accent: '#000000', accentInk: '#ffffff', rim: '#000000', shade: '#2a2a2a',
+    },
+  },
+  {
+    id: 'club', name: 'Club', blurb: 'Tournament night: rolled-out green vinyl and buff squares.', serif: false,
+    dark: {
+      ground: '#0e1712', rail: '#0e1712', surface: '#17231c', well: '#121c16',
+      text: '#eef2e6', muted: '#b0bfb0', faint: '#8da08f', accent: '#ead9a6', accentInk: '#1b2015', rim: '#e4f2dc', shade: '#020604',
+    },
+    light: {
+      ground: '#d9e0d1', rail: '#d9e0d1', surface: '#fafbf4', well: '#ebefe3',
+      text: '#14231a', muted: '#465748', faint: '#536455', accent: '#21573c', accentInk: '#ffffff', rim: '#12301f', shade: '#4c5a34',
+    },
+  },
+  {
+    id: 'dusk', name: 'Dusk', blurb: 'The last game of the evening: a plum sky and one apricot lamp.', serif: false,
+    dark: {
+      ground: '#18121b', rail: '#18121b', surface: '#251c29', well: '#1e1721',
+      text: '#f4ecf2', muted: '#c2b1c0', faint: '#a08d9f', accent: '#f0ad82', accentInk: '#26130f', rim: '#f7e2f4', shade: '#060308',
+    },
+    light: {
+      ground: '#e3d9e1', rail: '#e3d9e1', surface: '#fdf9fb', well: '#f1e9ef',
+      text: '#271a2a', muted: '#5f4c60', faint: '#6c586d', accent: '#6a3560', accentInk: '#ffffff', rim: '#2f1733', shade: '#6d4a45',
     },
   },
 ]
@@ -105,15 +141,25 @@ export const prefs = $state({ v: cached() })
 
 export function themeOf(id: string) { return THEMES.find(t => t.id === id) ?? THEMES[0] }
 
-export function palette(p: UiPrefs = prefs.v): Palette {
+export function palette(p: UiPrefs = prefs.v): Palette & { mark: string } {
   const t = themeOf(p.theme)
-  return { ...t[p.mode], ...(p.custom[`${t.id}:${p.mode}`] ?? {}) }
+  // only what is a colour: a broken entry in the saved settings must not stop the app from starting
+  const mine = Object.entries(p.custom?.[`${t.id}:${p.mode}`] ?? {}).filter(([, c]) => /^#([\da-f]{3}|[\da-f]{6})$/i.test(String(c)))
+  return { mark: MARK, ...(t[p.mode] ?? t.dark), ...Object.fromEntries(mine) }
 }
+/** where the player's own colours of the theme on the screen are kept */
+const place = () => `${themeOf(prefs.v.theme).id}:${prefs.v.mode}`
 
 function hexRgb(h: string): string {
   const m = h.replace('#', '')
   const n = parseInt(m.length === 3 ? [...m].map(c => c + c).join('') : m, 16)
   return `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`
+}
+
+/** black or white, whichever is easier to read on this colour */
+function inkOn(h: string): string {
+  const [r, g, b] = hexRgb(h).split(',').map(x => { const v = +x / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? '#1a1a1a' : '#ffffff'
 }
 
 export function boardArt(p: UiPrefs = prefs.v): { light: string; dark: string; img?: string | null } {
@@ -132,6 +178,10 @@ export function apply(p: UiPrefs = prefs.v) {
   set('--text', c.text); set('--muted', c.muted); set('--faint', c.faint)
   set('--accent', c.accent); set('--accent-ink', c.accentInk)
   set('--accent-rgb', hexRgb(c.accent)); set('--ground-rgb', hexRgb(c.ground)); set('--rim-rgb', hexRgb(c.rim)); set('--text-rgb', hexRgb(c.text))
+  // the plain yellow keeps the values of app.css; the squares of the last move follow a colour of the player's own
+  const own = c.mark.toLowerCase() !== MARK, rgb = hexRgb(c.mark)
+  const mine = (k: string, v: string) => (own ? set(k, v) : r.style.removeProperty(k))
+  mine('--mark', c.mark); mine('--mark-rgb', rgb); mine('--sq-rgb', rgb); mine('--mark-ink', inkOn(c.mark))
   // menus sit one step above cards: the same white in light mode, a lighter grey in dark
   set('--raised', p.mode === 'dark' ? `color-mix(in oklab, ${c.surface} 92%, ${c.text})` : c.surface)
   set('--shade-rgb', hexRgb(c.shade))
@@ -164,18 +214,17 @@ export function setUi(patch: Partial<UiPrefs>) {
 }
 
 export function setColor(key: keyof Palette, value: string) {
-  const k = `${prefs.v.theme}:${prefs.v.mode}`
-  setUi({ custom: { ...prefs.v.custom, [k]: { ...(prefs.v.custom[k] ?? {}), [key]: value } } })
+  const k = place()
+  setUi({ custom: { ...prefs.v.custom, [k]: { ...prefs.v.custom?.[k], [key]: value } } })
 }
 
 export function resetColors() {
-  const k = `${prefs.v.theme}:${prefs.v.mode}`
   const custom = { ...prefs.v.custom }
-  delete custom[k]
+  delete custom[place()]
   setUi({ custom })
 }
 
-export function isCustom() { return !!prefs.v.custom[`${prefs.v.theme}:${prefs.v.mode}`] }
+export function isCustom() { return !!prefs.v.custom?.[place()] }
 
 /** animation speed multiplier for timed sequences (refutation playback etc.) */
 export function pace(ms: number) {

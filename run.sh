@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Start Chess Trainer: build the frontend when sources changed, run the API + background workers.
+# Start Lossless: build the frontend when sources changed, run the API + background workers.
 #   ./run.sh          only start it
 #   ./run.sh --open   and open it in the browser; when it is running already, only that (after a restart if the code has changed)
 # ./install.sh puts it into the application menu.
@@ -23,9 +23,9 @@ if [ ! -f frontend/dist/index.html ] || [ -n "$(find frontend/src frontend/publi
 fi
 (cd backend && .venv/bin/python -m app.get_engine)      # only when there is no Stockfish yet
 
-echo "Chess Trainer: http://127.0.0.1:$PORT"
+echo "Lossless: http://127.0.0.1:$PORT"
 if [ "$OPEN" = 1 ]; then
-  (sleep 1.5 && xdg-open "http://127.0.0.1:$PORT" >/dev/null 2>&1 || true) &
+  (sleep 1.5 && $(command -v xdg-open || echo open) "http://127.0.0.1:$PORT" >/dev/null 2>&1 || true) &
 fi
 cd backend
 export PORT      # a restart starts this file again

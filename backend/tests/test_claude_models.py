@@ -39,7 +39,7 @@ def test_effort_fits_the_model(listed, model, effort, runs):
 @pytest.mark.parametrize("model,effort,flag", [("claude-big-2", "max", "max"), ("claude-big-2", "low", "low"), ("claude-small-1", "high", None)])
 def test_cli_is_started_with_the_choice(listed, monkeypatch, model, effort, flag):
     seen = {}
-    monkeypatch.setattr(claude.shutil, "which", lambda n: "/bin/claude")
+    monkeypatch.setattr(claude.computer, "which", lambda n: "/bin/claude")
     monkeypatch.setattr(claude.subprocess, "run", lambda argv, **k: seen.update(argv=argv) or SimpleNamespace(
         stdout=json.dumps({"structured_output": {"a": 1}}), stderr=""))
     old = db.get_setting("claude_model"), db.get_setting("claude_effort")

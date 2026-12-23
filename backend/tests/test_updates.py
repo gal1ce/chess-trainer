@@ -11,7 +11,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
-from app import db, updates
+from app import db, system, updates
 
 
 @pytest.fixture(autouse=True)
@@ -24,7 +24,7 @@ def fresh(monkeypatch, tmp_path):
 
 
 def raw(v="0.1.10", digest="sha256:00", name=None):
-    name = name or f"chess-trainer-linux-{updates.platform.machine()}.tar.gz"
+    name = name or system.package()
     return {"tag_name": "v" + v, "body": "- Better\n<!-- install -->\ncurl …", "html_url": "https://x/page",
             "assets": [{"name": name, "size": 5, "digest": digest, "browser_download_url": "http://127.0.0.1:9/x"}]}
 
@@ -64,7 +64,7 @@ def test_offline_is_quiet_and_not_asked_all_the_time():
 
 
 def test_no_package_for_this_computer_and_switched_off():
-    i = updates.check(fetch=lambda: raw(name="chess-trainer-linux-z80.tar.gz"))
+    i = updates.check(fetch=lambda: raw(name="lossless-linux-z80.tar.gz"))
     assert i["available"] and i["reason"]
     with pytest.raises(ValueError):
         updates.apply()
@@ -85,9 +85,10 @@ def test_source_says_when_it_has_changed(monkeypatch):
         updates.start_again()
 
 
+@pytest.mark.skipif(system.WINDOWS, reason="there install.ps1 does it: .github/workflows/packages.yml")
 @pytest.mark.parametrize("case", ["good", "wrong file", "does not run"])
 def test_a_whole_update(case, monkeypatch, tmp_path):
-    base = tmp_path / "share" / "chess-trainer"
+    base = tmp_path / "share" / "lossless"
     (base / "program" / "app").mkdir(parents=True)
     (base / "data").mkdir()
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "share"))
@@ -101,7 +102,7 @@ def test_a_whole_update(case, monkeypatch, tmp_path):
     f = feed / "p.tar.gz"
     with tarfile.open(f, "w:gz") as t:
         for name, text in files.items():
-            m = tarfile.TarInfo("chess-trainer/" + name)
+            m = tarfile.TarInfo("lossless/" + name)
             m.size, m.mode = len(text), 0o755
             t.addfile(m, io.BytesIO(text.encode()))
 
@@ -132,6 +133,7 @@ def test_a_whole_update(case, monkeypatch, tmp_path):
         assert not ran.exists() and ("not the file" if case == "wrong file" else "Nothing was changed") in updates._job["error"]
 
 
+@pytest.mark.skipif(system.WINDOWS, reason="shell scripts")
 def test_scripts_are_well_formed():
-    for f in ("install.sh", "packaging/install.sh", "packaging/chess-trainer"):
+    for f in ("install.sh", "packaging/install.sh", "packaging/lossless"):
         subprocess.run(["sh", "-n", str(db.ROOT / f)], check=True)

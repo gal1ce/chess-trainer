@@ -22,13 +22,13 @@
     <Dialog.Content class="card" onOpenAutoFocus={(e) => { e.preventDefault(); document.querySelector<HTMLElement>('.up .primary')?.focus() }}>
       {#if u?.latest}
         <div class="up">
-          <header><Dialog.Title class="card-h">Chess Trainer {u.latest.version}</Dialog.Title><Dialog.Description class="muted">A new version is ready. You have {u.current}.</Dialog.Description></header>
+          <header><Dialog.Title class="card-h">Lossless {u.latest.version}</Dialog.Title><Dialog.Description class="muted">A new version is ready. You have {u.current}.</Dialog.Description></header>
           {#if notes.length}<div class="notes">{#each notes as n}{#if n.kind === 'h'}<h3>{n.text}</h3>{:else}<p class:li={n.kind === 'li'}>{n.text}</p>{/if}{/each}</div>{/if}
           {#if update.err}<p class="err" role="alert">{update.err}</p>{/if}
           {#if busy}
             <div class="work" role="status">
               <div class="bar"><i style:scale="{share} 1" class:on={share === 1}></i></div>
-              <p class="muted">{update.lost ? 'The new version has not answered yet. If nothing happens, start Chess Trainer again.'
+              <p class="muted">{update.lost ? 'The new version has not answered yet. If nothing happens, start Lossless again.'
                 : u.job.phase === 'downloading' ? `Downloading, ${mb(u.job.done)} of ${mb(u.job.total)} MB` : u.job.phase === 'installing' ? 'Unpacking and trying it…' : 'Starting the new version…'}</p>
             </div>
           {:else}

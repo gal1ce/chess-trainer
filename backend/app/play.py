@@ -222,7 +222,7 @@ def finish(moves: list[str], color: str, bot_id: str, resigned: bool, tc=None, c
     now = time.time()
     g = chess.pgn.Game.from_board(b)
     score = "1/2-1/2" if result == "draw" else "1-0" if (result == "win") == (color == "w") else "0-1"
-    g.headers.update({"Event": "Against a bot", "Site": "Chess Trainer", "Date": time.strftime("%Y.%m.%d", time.localtime(now)),
+    g.headers.update({"Event": "Against a bot", "Site": "Lossless", "Date": time.strftime("%Y.%m.%d", time.localtime(now)),
                       "White": white, "Black": black, "Result": score})
     if timed:
         g.headers["TimeControl"] = f"{timed[0]}+{timed[1]}" if timed[1] else str(timed[0])

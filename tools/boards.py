@@ -1,4 +1,4 @@
-"""Paint the textured boards (marble, walnut, ash) from noise. Nothing is copied from another site.
+"""Paint the textured boards (marble, walnut, ash, jade) from noise. Nothing is copied from another site.
 
 Each of the 64 squares is its own cut of stone or wood, as on a real inlaid board.
 Run: python3 tools/boards.py  -> frontend/public/boards/{id}.webp and {id}-s.webp (needs numpy and Pillow)
@@ -62,6 +62,16 @@ def marble_dark(rng, n):
     return mix(img, (138, 130, 121), vein * 0.35) + (fbm(rng, n, n, 60, 60, 2)[..., None] - 0.5) * 11
 
 
+def jade(rng, n):
+    """green marble: deep clouds and thin pale veins"""
+    a = fbm(rng, n * 2, n * 2, 3, 3, 7, 0.6)
+    f = warp(a, fbm(rng, n * 2, n * 2, 3, 3), fbm(rng, n * 2, n * 2, 3, 3), n * 0.7)[n // 2:n // 2 + n, n // 2:n // 2 + n]
+    v = warp(fbm(rng, n, n, 3, 3, 6), fbm(rng, n, n, 3, 3), fbm(rng, n, n, 3, 3), n * 0.6)
+    vein = np.clip(1 - np.abs(v - 0.5) * 30, 0, 1) ** 2 * np.clip((fbm(rng, n, n, 2, 2, 3) - 0.42) * 5, 0, 1)
+    img = mix((44, 82, 66), (88, 128, 104), np.clip((f - 0.3) * 2.5, 0, 1))
+    return mix(img, (172, 196, 174), vein * 0.45) + (fbm(rng, n, n, 60, 60, 2)[..., None] - 0.5) * 9
+
+
 def wood(light, dark, pore, contrast=1.0):
     def cut(rng, n):
         # rings of a log seen on a plank: distance to a far axis, bent by slow noise, running along the plank
@@ -82,6 +92,7 @@ BOARDS = {
     "marble": (marble_light, marble_dark, 7),
     "walnut": (wood((224, 189, 141), (201, 158, 106), (160, 116, 70)), wood((142, 92, 60), (103, 62, 38), (62, 35, 21)), 11),
     "ash": (wood((221, 211, 192), (199, 186, 163), (166, 150, 126), 0.8), wood((124, 116, 106), (95, 88, 80), (62, 56, 50), 0.8), 5),
+    "jade": (marble_light, jade, 3),
 }
 
 

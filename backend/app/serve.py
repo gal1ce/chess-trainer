@@ -31,7 +31,7 @@ def running(port: int, show: bool) -> bool:
             time.sleep(0.5)
             if (n := ask(port, "/api/update")) and n.get("started") != u.get("started"):
                 break
-    print(f"Chess Trainer is running: http://127.0.0.1:{port}")
+    print(f"Lossless is running: http://127.0.0.1:{port}")
     if show:
         launch.show(port)
     return True

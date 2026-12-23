@@ -9,10 +9,10 @@
   })
 </script>
 
-<div class="heat" role="img" aria-label="Median answer time per square">
+<div class="heat" role="img" aria-label="Answer time per square">
   {#each squares as s, i (s)}
     {@const h = heat[s]}
-    <span class:dark={('abcdefgh'.indexOf(s[0]) + +s[1]) % 2 === 1 && !h} title={h?.title ?? `${s}: not tried yet`} style:background={h?.color ?? 'transparent'} style:--d="{(Math.floor(i / 8) + (i % 8)) * 14}ms">{#if h}<b>{h.text}</b>{/if}<small>{s}</small></span>
+    <span class:dark={('abcdefgh'.indexOf(s[0]) + +s[1]) % 2 === 1 && !h} title={h?.title ?? `${s}: no answer here`} style:background={h?.color ?? 'transparent'} style:--d="{(Math.floor(i / 8) + (i % 8)) * 14}ms">{#if h}<b>{h.text}</b>{/if}<small>{s}</small></span>
   {/each}
 </div>
 

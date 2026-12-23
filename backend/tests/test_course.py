@@ -194,10 +194,62 @@ def test_every_variation_has_its_own_sign(cid):
 
 
 def test_listing(met):
-    london, black = course.listing()
-    assert (london["met"], black["met"]["n"]) == ({"n": 6, "w": 6}, 0), "each game once, only above the limit"
+    all_ = course.listing()
+    london = next(c for c in all_ if c["id"] == "london")
+    assert london["met"] == {"n": 6, "w": 6}, "each game once, only above the limit"
+    assert not any(c["met"]["n"] for c in all_ if c["side"] == "b"), "they were played with White"
     assert london["cover"][:3] == ["d2d4", "d7d5", "c1f4"] and london["variations"] == 29
-    assert all(c["blurb"] and c["colour"].startswith("#") for c in (london, black))
+    assert all(c["blurb"] and c["colour"].startswith("#") for c in all_)
+    assert len({c["colour"] for c in all_}) == len(all_), "told apart by their colour"
+
+
+def test_progress_of_a_line_that_is_gone():
+    """A course file may be edited later: what was learned in a line that has changed must not push the numbers over the total."""
+    v = course.load("london")["variations"][0]
+    before = next(c for c in course.listing() if c["id"] == "london")
+    for var, line in ((v["id"], "d2d4 a7a6 a2a3"), ("no-such-variation", v["lines"][0]["id"])):
+        db.ex("INSERT INTO course_lines(course, variation, line, known, box, due, seen) VALUES('london',?,?,1,1,0,4000000000)", var, line)
+    try:
+        assert next(c for c in course.listing() if c["id"] == "london") == before
+        assert len(course.get("london")["variations"][0]["lines"]) == len(v["lines"])
+    finally:
+        db.ex("DELETE FROM course_lines WHERE seen=4000000000")
+
+
+def test_a_broken_file_does_not_hide_the_others(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+    from app.main import app
+    good = (course.DIR / "london.pgn").read_text(encoding="utf-8")
+    files = {"good": good, "empty": "", "half": good[:good.index("[Stage")], "illegal": good.replace("1. d4", "1. d5", 1), "headers": good.replace("[Key ", "[Kay ", 1),
+             "cover": good.replace("[Cover ", "[Cover \"nothing\"]\n[Old ", 1), "nomoves": '[Event "x"]\n[Id "x"]\n\n*\n', "Bad_name2": good}
+    for name, text in files.items():
+        (tmp_path / f"{name}.pgn").write_text(text, encoding="utf-8")
+    monkeypatch.setattr(course, "DIR", tmp_path)
+    course.load.cache_clear()
+    try:
+        web = TestClient(app)
+        assert [c["id"] for c in web.get("/api/courses").json()] == ["good"]
+        r = web.get("/api/courses/headers")
+        assert r.status_code == 400 and "headers.pgn" in r.json()["detail"]
+        assert web.get("/api/courses/nothing").status_code == 404
+        (tmp_path / "headers.pgn").write_text(good, encoding="utf-8")
+        assert web.get("/api/courses/headers").status_code == 200, "repaired without a restart"
+    finally:
+        course.load.cache_clear()
+
+
+def test_reply_knows_a_position_by_another_road():
+    c = course.load("caro-kann")
+    there = ["e2e4", "c7c6", "b1c3", "d7d5", "d2d4", "d5e4", "c3e4", "c8f5"]     # the course plays 2.d4 and 3.Nc3
+    assert not any([s["uci"] for s in l["moves"][:8]] == there for v in c["variations"] for l in v["lines"])
+    r = course.reply("caro-kann", there)
+    assert r["source"] == "course" and r["uci"] in {"e4g3", "e4c5", "f1d3", "e4g5", "d1f3", "e4c3"}
+
+
+def test_a_game_from_a_position():
+    setup = '[SetUp "1"]\n[FEN "4k3/8/8/8/8/8/3P4/4K3 w - - 0 1"]\n\n'
+    assert course._first_moves(f'{setup}1. d4 Kd7 *') == [("4k3/8/8/8/8/8/3P4/4K3 w - -", "d2d4"), ("4k3/8/8/8/3P4/8/8/4K3 b - -", "e8d7")]
+    assert course._first_moves('[FEN "nonsense"]\n\n1. d4 d5 *') == []
 
 
 def test_a_course_for_black():

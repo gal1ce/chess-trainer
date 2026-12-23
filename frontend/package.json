@@ -17,6 +17,7 @@
     "@types/d3-scale": "^4.0.9",
     "@types/d3-shape": "^3.2.0",
     "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
     "country-flag-icons": "^1.6.20",
     "svelte": "^5.61.0",
     "svelte-check": "^4.8.0",
@@ -35,6 +36,7 @@
     "d3-scale": "^4.0.3",
     "d3-shape": "^3.2.1",
     "motion": "^15.0.3",
-    "svelte-dnd-action": "^0.9.82"
+    "svelte-dnd-action": "^0.9.82",
+    "three": "^0.188.0"
   }
 }

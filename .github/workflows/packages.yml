@@ -1,0 +1,83 @@
+# Puts the packages together and tries each one on its own system: install, start, one analysis, update over itself, remove.
+name: packages
+on:
+  push:
+    branches: [windows-macos]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/cache@v4
+        with: { path: build/work/lichess_db_puzzle.csv.zst, key: puzzles-1 }
+      - run: packaging/build.sh
+      - run: for f in build/lossless-*.tar.gz; do n=$(basename "$f" .tar.gz); mkdir -p "up/$n"; mv "$f" "up/$n/"; done
+      - { uses: actions/upload-artifact@v4, with: { name: lossless-linux-x86_64, path: up/lossless-linux-x86_64, compression-level: 0 } }
+      - { uses: actions/upload-artifact@v4, with: { name: lossless-linux-aarch64, path: up/lossless-linux-aarch64, compression-level: 0 } }
+      - { uses: actions/upload-artifact@v4, with: { name: lossless-macos-arm64, path: up/lossless-macos-arm64, compression-level: 0 } }
+      - { uses: actions/upload-artifact@v4, with: { name: lossless-macos-x86_64, path: up/lossless-macos-x86_64, compression-level: 0 } }
+      - { uses: actions/upload-artifact@v4, with: { name: lossless-windows-x86_64, path: up/lossless-windows-x86_64, compression-level: 0 } }
+  try:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-22.04, target: linux-x86_64 }
+          - { os: ubuntu-24.04, target: linux-x86_64, image: "debian:12" }
+          - { os: ubuntu-24.04, target: linux-x86_64, image: "fedora:latest" }
+          - { os: ubuntu-24.04-arm, target: linux-aarch64 }
+          - { os: macos-15, target: macos-arm64 }
+          - { os: macos-15-intel, target: macos-x86_64 }
+    name: try ${{ matrix.image || matrix.os }}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - { uses: actions/download-artifact@v4, with: { name: "lossless-${{ matrix.target }}", path: got } }
+      - if: ${{ !matrix.image }}
+        run: sh packaging/try.sh got
+      - if: ${{ matrix.image }}
+        run: docker run --rm -v "$PWD:/w" -w /w ${{ matrix.image }} sh -c 'command -v curl >/dev/null || (apt-get update -qq && apt-get install -qq -y curl >/dev/null); command -v ps >/dev/null || dnf install -q -y procps-ng || apt-get install -qq -y procps; sh packaging/try.sh got'
+  windows:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix: { os: [windows-2022, windows-2025] }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - { uses: actions/download-artifact@v4, with: { name: lossless-windows-x86_64, path: got } }
+      - name: Setup.exe
+        shell: pwsh
+        run: |
+          mkdir un | Out-Null; & "$env:SystemRoot\System32\tar.exe" -xzf got\lossless-windows-x86_64.tar.gz -C un
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue) -and -not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress | Out-Null }
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Qp "/DVersion=$((Get-Content packaging\version.txt).Trim())" "/DSource=$pwd\un\lossless" "/O$pwd\out" packaging\windows\setup.iss
+          if ($LASTEXITCODE) { throw 'iscc' }
+      - name: Try it
+        shell: powershell
+        run: packaging\windows\try.ps1 got out\Lossless-Setup.exe
+      - if: ${{ matrix.os == 'windows-2025' }}
+        uses: actions/upload-artifact@v4
+        with: { name: Lossless-Setup, path: out/Lossless-Setup.exe, compression-level: 0 }
+  tests:
+    strategy:
+      fail-fast: false
+      matrix: { os: [ubuntu-24.04, macos-15, windows-2025] }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync -q
+        working-directory: backend
+      - run: uv run python -m app.get_engine
+        working-directory: backend
+      - run: uv run pytest -q -x --maxfail=20
+        working-directory: backend
+        env: { PYTHONUTF8: "1" }

@@ -1,11 +1,17 @@
+<script module lang="ts">
+  /** puts the cover that plays at its end: only one plays at a time */
+  let ending: (() => void) | undefined
+</script>
+
 <script lang="ts">
   import { onMount } from 'svelte'
   import { Chess } from 'chess.js'
   import { piece } from '../art.svelte'
   import { dur, motionOk } from '../motion.svelte'
+  import type { Stage } from './stage'
 
-  /** The cover of a course: its opening as a small board on a table, seen from the player's corner. `play` puts the pieces back
-   *  and plays the opening through. The tiles carry the colour of the course, the pieces are the player's own set. */
+  /** The cover of a course: its opening on a small board, seen from the player's corner, in three dimensions (stage.ts). `play` puts
+   *  the pieces back and plays the opening through. Where the browser has no WebGL the same board is drawn flat, in the player's own set. */
   let { moves, side, colour, autoplay = false }: { moves: string[]; side: 'w' | 'b'; colour: string; autoplay?: boolean } = $props()
   type Spot = { x: number; y: number; z: number }
   // half a tile, the thickness of the board and where its far corner lies, in a field of 720 by 484
@@ -37,12 +43,34 @@
   const frame = $derived(film.frames[Math.min(now, moves.length)])
   const last = $derived(now ? moves[now - 1] : null)
   let timer: ReturnType<typeof setTimeout> | undefined
-  const step = (ms: number) => { timer = setTimeout(() => { now++; if (now < moves.length) step(330) }, dur(ms)) }
+  const PACE = 440
+  const step = (ms: number) => { timer = setTimeout(() => { now++; if (now < moves.length) step(PACE) }, dur(ms)) }
+  const end = () => { clearTimeout(timer); now = moves.length }
+  const start = (ms: number) => { if (ending !== end) ending?.(); ending = end; clearTimeout(timer); now = 0; step(ms); stage?.swing(dur(ms + PACE * moves.length)) }
   export function play() {
     if (!motionOk() || (now > 0 && now < moves.length)) return           // it is playing already
-    clearTimeout(timer); now = 0; step(620)
+    start(700)
   }
-  onMount(() => { if (autoplay && motionOk()) step(700); return () => clearTimeout(timer) })
+
+  let canvas: HTMLCanvasElement, box: HTMLDivElement
+  let stage = $state.raw<Stage>(), flat = $state(false)
+  const pose = () => ({ ...frame, last: last ? [last.slice(0, 2), last.slice(2, 4)] : [] })
+  let shown: Stage | undefined
+  $effect(() => { const p = pose(); if (stage && stage === shown) stage.show(p, ending === end ? dur(400) : 0); shown = stage })
+  onMount(() => {
+    let off = false, late: ReturnType<typeof setTimeout> | undefined
+    const fit = () => stage?.size(box.clientWidth, box.clientHeight)
+    // while the window is being resized the picture is only stretched
+    const ro = new ResizeObserver(() => { clearTimeout(late); late = setTimeout(fit, 150) })
+    const begin = () => { if (autoplay && motionOk()) start(700) }
+    // a cover is built when it is about to be seen
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); build() } }, { rootMargin: '300px', scrollMargin: '300px' } as IntersectionObserverInit)
+    const build = () => import('./stage').then(m => off ? null : m.Stage.on(canvas, film.kinds, side, colour, getComputedStyle(box).getPropertyValue('--mark')))
+      .then(s => { if (!s) return; if (off) return s.close(); stage = s; s.show(pose(), 0); fit(); ro.observe(box); begin() })
+      .catch(e => { if (off) return; console.warn('The covers are drawn flat:', e); flat = true; begin() })
+    io.observe(box)
+    return () => { off = true; clearTimeout(timer); clearTimeout(late); io.disconnect(); ro.disconnect(); if (ending === end) ending = undefined; stage?.close() }
+  })
 
   const tile = (s: Spot) => `M${s.x} ${s.y - H}l${W} ${H}l${-W} ${H}l${-W} ${-H}Z`
   const names = Array.from({ length: 64 }, (_, i) => 'abcdefgh'[i % 8] + (1 + (i >> 3)))
@@ -56,8 +84,9 @@
   const FIELD = `M${MID} ${TOP}l${8 * W} ${8 * H}l${-8 * W} ${8 * H}l${-8 * W} ${-8 * H}Z`
 </script>
 
-<div class="scene" style:--c={colour} aria-hidden="true">
-  <div class="set">
+<div class="scene" style:--c={colour} aria-hidden="true" bind:this={box}>
+  <div class="view" class:on={stage}><canvas bind:this={canvas}></canvas></div>
+  {#if flat}<div class="set">
     <svg viewBox="0 0 720 484">
       <ellipse class="floor" cx="360" cy="286" rx="352" ry="184" />
       {#each [22, 18, 14, 10, 6, 2] as d (d)}<path class="edge" d={RIM} transform="translate(0 {d})" />{/each}
@@ -65,12 +94,14 @@
       {#if last}<path class="last" d={tile(spot(last.slice(0, 2))) + tile(spot(last.slice(2, 4)))} />{/if}
     </svg>
     {#each film.kinds as k, i (i)}{@const s = spot(frame.at[i])}<span class="man" class:gone={frame.gone[i]} style:--x={s.x} style:--y={s.y} style:z-index={s.z}><img src={piece(k)} alt="" draggable="false" /></span>{/each}
-  </div>
+  </div>{/if}
 </div>
 
 <style>
   .scene { container-type: size; position: relative; overflow: hidden; width: 100%; height: 100%; display: grid; place-items: center;
     background: radial-gradient(120% 100% at 50% 20%, color-mix(in oklab, var(--c) 82%, #fff), color-mix(in oklab, var(--c) 92%, #17171a) 72%); }
+  .view { position: absolute; inset: 0; opacity: 0; transition: opacity var(--t-page) var(--soft); } .view.on { opacity: 1; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .set { --u: min(100cqw / 720, 100cqh / 484); position: relative; isolation: isolate; width: calc(720 * var(--u)); height: calc(484 * var(--u)); flex: none; }
   svg { position: absolute; inset: 0; width: 100%; height: 100%; }
   .floor { fill: rgba(0, 0, 0, 0.2); filter: blur(14px); }

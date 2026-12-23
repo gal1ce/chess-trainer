@@ -15,7 +15,7 @@ from pathlib import Path
 import chess
 import chess.engine
 
-from . import db
+from . import db, system
 
 logging.getLogger("chess.engine").setLevel(logging.ERROR)
 
@@ -81,7 +81,7 @@ class Pool:
             self._ifree.put(e)
 
     def _new(self):
-        e = chess.engine.SimpleEngine.popen_uci(self.path)
+        e = chess.engine.SimpleEngine.popen_uci(self.path, **system.HIDDEN)
         e.configure({"Threads": 1, "Hash": self.hash_mb})
         return e
 
@@ -130,10 +130,11 @@ class Pool:
 
 def find() -> str | None:
     """The Stockfish to use: the one in the settings, the one that came with the app, or the system's."""
-    for p in (db.get_setting("engine_path"), db.ROOT / "engine" / "stockfish", db.DATA / "engine" / "stockfish"):
+    exe = "stockfish.exe" if system.WINDOWS else "stockfish"
+    for p in (db.get_setting("engine_path"), db.ROOT / "engine" / exe, db.DATA / "engine" / exe):
         if p and Path(p).is_file():
             return str(p)
-    return shutil.which("stockfish")
+    return shutil.which("stockfish") or next((p for p in ("/opt/homebrew/bin/stockfish", "/usr/local/bin/stockfish") if Path(p).is_file()), None)
 
 
 _pool: Pool | None = None

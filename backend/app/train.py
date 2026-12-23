@@ -49,7 +49,7 @@ def history(item_id: int) -> dict:
     if not pid:
         return {"fen": None, "moves": []}
     try:
-        r = httpx.get(f"https://lichess.org/api/puzzle/{pid}", timeout=8, headers={"User-Agent": "chess-trainer"})
+        r = httpx.get(f"https://lichess.org/api/puzzle/{pid}", timeout=8, headers={"User-Agent": "lossless"})
         r.raise_for_status()
         moves = _until(r.json()["game"]["pgn"].split(), it["fen"])
     except (httpx.HTTPError, KeyError, ValueError) as e:

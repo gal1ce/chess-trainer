@@ -71,9 +71,9 @@ def test_who_writes(on_gemini, monkeypatch):
     assert explain.key("f", "e2e4") != (db.set_setting("writer", "claude") or explain.key("f", "e2e4"))
     assert claude.model_key() == db.get_setting("claude_model")                 # what Claude wrote before is still found
     db.set_setting("writer", "")
-    monkeypatch.setattr(claude.shutil, "which", lambda n: None)
+    monkeypatch.setattr(claude.computer, "which", lambda n: None)
     assert claude.writer() == "gemini" and claude.written_by(claude.model_key()) == "Gemini"
-    monkeypatch.setattr(claude.shutil, "which", lambda n: "/bin/claude")
+    monkeypatch.setattr(claude.computer, "which", lambda n: "/bin/claude")
     assert claude.writer() == "claude"
     for bad in (("writer", "gpt"), ("gemini_model", "--x"), ("gemini_effort", "extreme")):
         with pytest.raises(ValueError):

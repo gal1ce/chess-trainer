@@ -11,7 +11,7 @@ import httpx
 from . import db, jobs
 
 API = "https://api.chess.com/pub/player/{user}/games/archives"
-UA = {"User-Agent": "local-chess-trainer/0.1"}
+UA = {"User-Agent": "lossless/0.1"}
 
 DRAW_CODES = {"agreed", "repetition", "stalemate", "insufficient", "50move", "timevsinsufficient"}
 

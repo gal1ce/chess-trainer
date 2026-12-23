@@ -26,5 +26,8 @@ def start() -> None:
         while time.monotonic() - _seen < minutes * 60:
             time.sleep(min(15, minutes * 20))
         log.info("no page open for %g minutes, stopping", minutes)
-        os.kill(os.getpid(), signal.SIGTERM)
+        if os.name == "nt":
+            signal.raise_signal(signal.SIGTERM)             # os.kill would cut it off there, without closing anything
+        else:
+            os.kill(os.getpid(), signal.SIGTERM)
     threading.Thread(target=watch, daemon=True, name="idle").start()

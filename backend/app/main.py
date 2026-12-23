@@ -9,7 +9,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
-from . import claude, coords, course, db, engine, explain, idle, importer, jobs, lichess, own, people, play, player, profile, shapes, srs, tasks, train, updates, worker
+from . import claude, coords, course, db, engine, explain, idle, importer, jobs, lichess, own, people, play, player, profile, shapes, srs, system, tasks, train, updates, worker
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
 DIST = db.ROOT / "frontend" / "dist"
@@ -25,6 +25,7 @@ async def lifespan(app: FastAPI):
     lichess.startup()
     idle.start()
     updates.cleanup()
+    course.warm()
     yield
     worker.stop()
 
@@ -103,7 +104,13 @@ async def put_settings(request: Request):
 @app.get("/api/setup")
 def setup():
     """What this computer has, for the first questions."""
-    return {"engine": engine.find() is not None, "claude": claude.available(), "gemini": claude.available("gemini"), "writer": claude.writer()}
+    return {"engine": engine.find() is not None, "claude": claude.available(), "gemini": claude.available("gemini"), "writer": claude.writer(), "os": system.NAME}
+
+
+@app.get("/api/writer")
+def writer_ready(who: str = "claude"):
+    """Whether claude (who=gemini: agy) is on this computer now, and signed in. None: it does not say."""
+    return {"here": claude.available(who), "signed": claude.signed_in(who)}
 
 
 @app.get("/api/claude/models")
@@ -437,6 +444,11 @@ def coord_levels():
 @app.get("/api/coords/stats")
 def coord_stats(mode: str, orientation: str):
     return {**coords.stats(mode, orientation), "history": coords.history()}
+
+
+@app.get("/api/coords/runs")
+def coord_runs(mode: str):
+    return coords.runs(mode)
 
 
 @app.get("/api/coords/positions")
