@@ -59,7 +59,7 @@ for t in "${TARGETS[@]}"; do
   D="$OUT/$t/lossless"; rm -rf "${OUT:?}/${t:?}"; mkdir -p "$D/app/backend/app" "$D/app/frontend" "$D/app/data/lichess"
   python_part "$t" "$D"; engine_part "$t" "$D"
   cp -r "$W/dist" "$D/app/frontend/dist"; cp "$W/lichess_db_puzzle.csv.zst" "$D/app/data/lichess/"
-  cp backend/app/*.py "$D/app/backend/app/"; cp -r backend/app/courses "$D/app/backend/app/"
+  cp backend/app/*.py "$D/app/backend/app/"; cp -r backend/app/courses backend/app/players "$D/app/backend/app/"
   cp packaging/version.txt "$D/app/"; echo "$t" >"$D/app/target.txt"
   if [ "$t" = windows-x86_64 ]; then
     cp packaging/windows/{install.ps1,start.pyw,icon.ico} "$D/"; sed 's/$/\r/' packaging/windows/README.txt >"$D/README.txt"

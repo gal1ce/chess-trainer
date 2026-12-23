@@ -1,25 +1,15 @@
 [Event "Caro-Kann"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
 [Side "b"]
 [Colour "#6f5a4a"]
 [Cover "classical"]
 [Blurb "A solid wall against 1.e4 with the bishop outside it. The same few moves, ...d5, ...Bf5, ...e6 and ...c5, in almost every line."]
-[Id "trade"]
-[Name "The plain trade"]
-[Icon "handshake"]
-[Stage "1"]
-[Key "5"]
-[About "White swaps on d5 and develops. Your knight goes to c6, your bishop to g4, and nothing hurts."]
-
-1. e4 {White takes the centre.} c6 {A small move with one purpose: next you play ...d5 and the c-pawn stands
-behind it.} 2. d4 d5 {Hits e4. White has to decide now.} 3. exd5 cxd5 {Take back with the c-pawn. You keep a
-pawn in the centre.} 4. Nf3 (4. Qd3 Nc6 5. Nf3 e6) (4. Bb5+ Nc6 5. Nf3 Bg4) Nc6 {Looks at d4.} 5. Nc3 (5. Bb5
-Bg4 6. h3 Bxf3 7. Qxf3 e6 {Your light bishop is gone, so the pawns may stand on light squares.}) (5. Bd3 Bg4
-6. O-O e6 7. h3 {This costs a pawn.} Bxf3 8. Qxf3 Nxd4 {Nobody guarded d4 any more, and you hit the queen.})
-Bg4 {Bishop out first, ...e6 after it. That order keeps the bishop from being locked in.} 6. Be2 e6 7. h3 Bh5
-8. Bf4 Bd6 {Offer to swap White's active bishop.} 9. Bxd6 Qxd6 10. O-O Nf6 {You castle next. The game is
-level.} *
-
-[Event "Caro-Kann"]
+[Chapters "White does not play d4|Bc4, Qf3, f4 and other second moves; The trade on d5|exd5; The push to e5|e5; White guards e4|f3, Nf3 or Qf3; The Classical|Nc3, and the knight takes back; Another way to answer|You leave the usual road"]
 [Id "hillbilly"]
 [Name "The bishop hits a wall"]
 [Icon "wall"]
@@ -27,31 +17,43 @@ level.} *
 [Key "3"]
 [About "2.Bc4 aims at f7. Your pawn comes to d5 and the bishop has to move again."]
 
-1. e4 c6 2. Bc4 {The Hillbilly Attack.} d5 {Hits the bishop and shuts its line to f7.} 3. exd5 (3. Bb3 dxe4 {A
-free pawn.} 4. Qh5 (4. Bxf7+ Kxf7 5. Qh5+ g6 {Hits the queen. You are a bishop up.}) g6 {The check on f7 was
-the threat.} 5. Qe2 Nf6 {Holds e4.}) (3. d3 dxc4 {White forgot the bishop.}) (3. Bd3 dxe4 4. Bxe4 Nf6 {Hits
-the bishop once more.}) cxd5 4. Bb3 (4. Bb5+ Nc6 5. Nf3 Bg4) Nc6 5. Nf3 Bg4 {Pins the knight to the queen.} 6.
-h3 (6. d4 e6 7. O-O Bxf3 {The knight was a guard of d4.} 8. Qxf3 Nxd4 {Hits the queen and the bishop on b3.})
-Bh5 7. g4 {Chases you, and opens the king's side.} Bg6 8. d4 e6 {Your pieces have good squares. White's king
-has lost its cover.} *
+1. e4 c6 2. Bc4 { The Hillbilly Attack. } 2... d5 { Hits the bishop and shuts its line to f7. } 3. exd5 ( 3.
+Bb3 dxe4 { A
+free pawn. } 4. Qh5 ( 4. Bxf7+ Kxf7 5. Qh5+ g6 { Hits the queen. You are a bishop up. } ) 4...
+g6 { The check on f7 was
+the threat. } 5. Qe2 ( 5. Qxg6 { [%also 0] } 5... hxg6
+{ Take back with the pawn from h7. That is a queen for a pawn. } ) 5... Nf6 { Holds e4. } ) ( 3. d3 dxc4
+{ White forgot the bishop. } ) ( 3. Bd3 dxe4 4. Bxe4 Nf6 { Hits
+the bishop once more. } ) ( 3. Bxd5
+{ [%also 0] } 3... cxd5 { Your pawn on c6 was guarding d5. You win a bishop for a pawn. } ) 3... cxd5 4. Bb3
+( 4. Bb5+ Nc6 5. Nf3 ( 5. Bxc6+ { [%also 30] } 5... bxc6
+{ Take back toward the centre. You have the two bishops. } 6. Nf3 ( 6. d4 { [%also 23] } 6... e6
+{ Holds d5 and opens the bishop on f8. } 7. c4 Bb4+ 8. Bd2 Bd6 ) 6... e6 7. O-O Bd6 ) ( 5. Nc3 { [%also 8] }
+5... Bf5 { The knight on c6 is guarded, so the bishop comes out. } 6. Nf3 e6 7. Nd4 Ne7 ) ( 5. Qf3
+{ [%also 7] } 5... Nf6 { Develop and guard d5. } 6. h3 e5 7. Ne2 Bd6 ) 5... Bg4 ) ( 4. Bxd5 { [%also 0] }
+4... Qxd5 { The queen on d8 covers d5. Take, and you have won a bishop for a pawn. } ) 4... Nc6 5.
+Nf3 ( 5. d4 { [%also 24] } 5... Bf5 { The bishop comes out before ...e6 shuts it in. } 6. Nf3 ( 6. Nc3
+{ [%also 15] } 6... e6 { Holds d5 and keeps the bishop outside. } 7. Nf3 Bg4 8. Ne2 Bxf3 ) 6... e6 7. O-O Nf6
+) ( 5. Qf3 { [%also 10] } 5... Nf6 { Develop and guard d5. ...Bg4 will hit the queen. } 6. d3 Bg4 7. Qg3 e6 )
+( 5. d3 { [%also 9] } 5... Bf5 { The bishop comes out before ...e6 shuts it in. } 6. Nc3 e6 7. h3 Bd6 ) ( 5.
+c3 { [%also 8] } 5... Bf5 { The bishop comes out before ...e6 shuts it in. } 6. d4 e6 7. Nf3 Nf6 ) ( 5. Nc3
+{ [%also 7] } 5... Nf6 { Develop and guard d5. } 6. d3 Bf5 7. h3 e6 ) ( 5. a3 { [%also 6] } 5... Bf5
+{ The bishop comes out before ...e6 shuts it in. } 6. d3 e6 7. h3 Nf6 ) 5... Bg4
+{ Pins the knight to the queen. } 6. h3 ( 6. d4 e6 7. O-O Bxf3 { The knight was a guard of d4. } 8. Qxf3 ( 8.
+gxf3 { [%also 0] } 8... Qh4 { White's king has lost its cover. The queen goes straight there. } 9. Qd3 Nf6
+10. f4 Bd6 ) 8... Nxd4 { Hits the queen and the bishop on b3. } ) ( 6. O-O { [%also 35] } 6... e6
+{ The knight on f3 stays pinned. Develop. } 7. h3 Bh5 8. d4 Nf6 ) 6... Bh5 7. g4
+{ Chases you, and opens the king's side. } 7... Bg6 8. d4 e6
+{ Your pieces have good squares. White's king
+has lost its cover. } *
 
 [Event "Caro-Kann"]
-[Id "forgotten"]
-[Name "The forgotten pawn"]
-[Icon "piggy-bank"]
-[Stage "1"]
-[Key "5"]
-[About "You attacked e4. When White guards it badly, or not at all, take it."]
-
-1. e4 c6 2. d4 d5 3. Bd3 {Guards e4, but with a piece that you can chase.} (3. Nf3 {Leaves e4 hanging.} dxe4
-{Take it. The knight on f3 is hit and has to move.} 4. Ng5 (4. Ne5 Nd7 {Ask the knight.} 5. Nxd7 (5. Bc4 Nxe5
-6. dxe5 Qxd1+ {Without queens there is no attack on f7.} 7. Kxd1 Bf5) Bxd7) Nf6 {Holds the extra pawn.} 5. Bc4
-e6 {Shuts the line to f7.} 6. Nc3 Bb4) (3. c3 dxe4 {The pawn on c3 stands where the knight wanted to go.} 4.
-Nd2 Nf6) dxe4 4. Bxe4 Nf6 {Develops and hits the bishop.} 5. Bf3 (5. Bd3 Qxd4 {The bishop blocks its own
-queen, so nothing guards d4.} 6. Nf3 Qd6) (5. Nc3 Nxe4 6. Nxe4 Bf5 {You have the two bishops.} 7. Ng3 Bg6) Bf5
-{The bishop finds the square it always wants in this opening.} 6. Ne2 e6 7. O-O Bd6 *
-
-[Event "Caro-Kann"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
 [Id "queen"]
 [Name "The early queen"]
 [Icon "butterfly"]
@@ -59,270 +61,377 @@ queen, so nothing guards d4.} 6. Nf3 Qd6) (5. Nc3 Nxe4 6. Nxe4 Bf5 {You have the
 [Key "3"]
 [About "The queen flies out on move two. There is no quick mate on f7 here, only a queen to chase."]
 
-1. e4 c6 2. Qh5 (2. Qf3 d5 3. exd5 (3. d4 dxe4 4. Qxe4 Nf6 {Hits her.} 5. Qe3 Bf5 6. Bd3 Bxd3 7. Qxd3 e6) (3.
-e5 c5 {With the queen on f3, your bishop cannot go to f5. Take space on the other side.}) cxd5 4. Bb5+ Nc6 5.
-d4 Nf6 {Everything is guarded, and you develop faster.}) (2. Qe2 {The queen stands in the way of her own
-bishop.} d5 3. exd5 (3. d3 dxe4 4. dxe4 e5) cxd5 4. Nf3 Nc6 5. d4 Bg4) Nf6 {Hits the queen and e4.} 3. Qh4 (3.
-Qe5 d6 {Hits her again.} 4. Qd4 e5 {And again. You build a centre while she walks.}) e5 {Takes the centre and
-opens the way for the bishop.} 4. Nf3 d6 {Guards e5.} 5. Bc4 Be7 {When the knight on f6 jumps away, this
-bishop will hit the queen.} 6. O-O O-O {Your king is safe, and the white queen still stands in the open.} *
+1. e4 c6 2. Qh5 ( 2. Qf3 d5 3. exd5 ( 3. d4 dxe4 4. Qxe4 Nf6 { Hits her. } 5. Qe3 Bf5 6. Bd3 Bxd3 7. Qxd3 (
+7. cxd3 { [%also 0] } 7... g6 { White's d-pawns stand on one file. Develop calmly. } 8. Nf3 Nbd7 9. O-O Bg7 )
+7... e6 ) ( 3. e5 c5 { With the queen on f3, your bishop cannot go to f5. Take space on the other side. } )
+3... cxd5 4. Bb5+ ( 4. Nc3 { [%also 23] } 4... e6 { Holds d5. The bishop check can be blocked on d7. } 5.
+Bb5+ Bd7 6. Bxd7+ Qxd7 ) ( 4. Qxd5 { [%also 0] } 4... Qxd5
+{ Take back with the queen from d8. That is a queen for a pawn. } ) 4... Nc6 5. d4 ( 5. Bxc6+ { [%also 35] }
+5... bxc6 { Take back toward the centre. ...e5 comes next. } 6. Ne2 e5 7. d4 e4 ) 5... Nf6
+{ Everything is guarded, and you develop faster. } ) ( 2. Qe2
+{ The queen stands in the way of her own
+bishop. } 2... d5 3. exd5 ( 3. d3 dxe4 4. dxe4 ( 4. Qxe4
+{ [%also 0] } 4... Nf6 { Develops and hits the queen. } 5. Qe2 c5 6. g3 g6 ) 4... e5 ) 3... cxd5 4. Nf3 Nc6
+5. d4 Bg4 ) 2... Nf6 { Hits the queen and e4. } 3. Qh4 ( 3. Qe5 d6 { Hits her again. } 4. Qd4 ( 4. Qxd6
+{ [%also 0] } 4... exd6 { The pawn on e7 covers d6. Take, and you have won a queen for a pawn. } )
+4... e5 { And again. You build a centre while she walks. } ) ( 3. Qf3 { [%also 56] } 3... e5
+{ The queen went home. Take the centre. } 4. Bc4 d5 5. exd5 cxd5 ) 3... e5
+{ Takes the centre and
+opens the way for the bishop. } 4. Nf3 d6 { Guards e5. } 5. Bc4 Be7
+{ When the knight on f6 jumps away, this
+bishop will hit the queen. } 6. O-O O-O
+{ Your king is safe, and the white queen still stands in the open. } *
 
 [Event "Caro-Kann"]
-[Id "swap"]
-[Name "The bishop trade"]
-[Icon "coins"]
-[Stage "1"]
-[Key "7"]
-[About "White pushes to e5 and then offers bishops. Swap them and the piece that is often your worst is gone."]
-
-1. e4 c6 2. d4 d5 3. e5 {The pawn goes past yours and takes space.} Bf5 {Bishop out before ...e6. This is why
-you play the Caro-Kann.} 4. Bd3 {Natural, and good for you.} Bxd3 5. Qxd3 (5. cxd3 e6) e6 {Now the pawns can
-stand on light squares.} 6. Nf3 (6. f4 {Shuts in the bishop on c1.} Qa5+ 7. c3 Qa6) Qa5+ {A check to get to
-a6.} 7. c3 Qa6 {Offers the queens. Without them White's space is worth little.} 8. Qxa6 (8. Qc2 c5 {White
-cannot castle short: from a6 you look at f1.} 9. dxc5 Bxc5) Nxa6 9. O-O Ne7 {The knight heads for f5. Then
-...c5 hits the centre.} *
-
-[Event "Caro-Kann"]
-[Id "twoknights"]
-[Name "The Two Knights"]
-[Icon "horse"]
-[Stage "2"]
-[Key "5"]
-[About "Both white knights come out before the d-pawn. Pin the second one and swap it."]
-
-1. e4 c6 2. Nc3 d5 {The same second move against everything.} 3. Nf3 (3. exd5 cxd5 4. d4 Nc6 5. Bb5 Nf6) (3.
-e5 Bf5 4. d4 e6) (3. d3 e5 4. exd5 cxd5) Bg4 {Not ...dxe4 and ...Bf5 here: with both knights out White hunts
-that bishop.} 4. h3 (4. d4 e6 5. h3 Bxf3 6. Qxf3 Nf6) (4. exd5 cxd5 5. Bb5+ Nc6 6. h3 Bxf3 7. Qxf3 Nf6) (4. e5
-e6 5. d4 c5 {Hits the foot of White's chain.}) Bxf3 {Give the bishop. Your pawns will stand on light squares,
-and it would only be in the way.} 5. Qxf3 e6 {A wall that is hard to break.} 6. d4 Nf6 {Attacks e4 a second
-time.} 7. Bd3 dxe4 8. Nxe4 Nxe4 {First swap a pair of knights.} 9. Qxe4 Nd7 {The other knight comes to f6 and
-hits the queen.} 10. c3 Nf6 *
-
-[Event "Caro-Kann"]
-[Id "advance"]
-[Name "The Advance"]
-[Icon "barricade"]
-[Stage "2"]
-[Key "5"]
-[About "White closes the centre. Remember three moves: ...Bf5, ...e6, ...c5."]
-
-1. e4 c6 2. d4 d5 3. e5 Bf5 {One.} 4. Nf3 (4. c3 e6 5. Nf3 c5) (4. Ne2 e6 5. Ng3 Bg6 {Keep the bishop.}) e6
-{Two. The bishop is outside, so this move does not lock it in.} 5. c3 (5. Bd3 Bxd3 6. Qxd3 Qa5+ {The trick
-from the bishop trade: next comes ...Qa6.} 7. c3 Qa6) (5. Nh4 Qxh4 {The knight had no guard.}) c5 {Three. It
-attacks d4, the foot of the chain that holds e5.} 6. Be2 (6. dxc5 Bxc5 {Your bishop comes out with it, and e5
-has lost its pawn guard.}) Nc6 {A second attack on d4.} 7. O-O Bg6 {Steps back. If Nh4 and Nxg6 come, your
-rook gets the h-file.} 8. Be3 cxd4 9. cxd4 Nge7 {On its way to f5, where it hits d4 and e3.} *
-
-[Event "Caro-Kann"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
 [Id "kia"]
 [Name "The King's Indian Attack"]
 [Icon "tent"]
-[Stage "2"]
+[Stage "1"]
 [Key "3"]
 [About "White sets up with d3, Nd2 and g3. Nobody stops you from taking the whole centre."]
 
-1. e4 c6 2. d3 {White does not want the main lines.} d5 3. Nd2 {So that ...dxe4 does not swap queens.} (3. e5
-Bf5 4. d4 e6 {The Advance, and White has lost a move.}) (3. exd5 cxd5 4. Nf3 Nc6 5. g3 e5) (3. Nc3 e5 4. Nf3
-d4 {Hits the knight.} 5. Ne2 Bd6) (3. f4 dxe4 4. dxe4 Qxd1+ {White's king has to take and cannot castle.} 5.
-Kxd1 Nf6) e5 {White left you the centre. Two pawns belong there.} 4. Ngf3 Bd6 {Guards e5.} 5. g3 Nf6 6. Bg2
-O-O 7. O-O Re8 {The rook looks through your own pawn at e4.} 8. Re1 d4 {Closes the centre and takes space. The
-bishop on g2 looks at its own pawn.} *
+1. e4 c6 2. d3 { White does not want the main lines. } 2... d5 3. Nd2
+{ So that ...dxe4 does not swap queens. } ( 3. e5 Bf5 4. d4 e6 { The Advance, and White has lost a move. } )
+( 3. exd5 cxd5 4. Nf3 ( 4. d4 { [%also 17] } 4... Bf5 { The bishop comes out before ...e6 shuts it in. } 5.
+c3 e6 6. Bd3 Bxd3 ) ( 4. Nc3 { [%also 17] } 4... Bf5 { The bishop comes out before ...e6 shuts it in. } 5.
+Nf3 e6 6. Bf4 Nf6 ) 4... Nc6 5. g3 ( 5. Be2 { [%also 45] } 5... e5
+{ Take the centre. White has not stopped it. } 6. O-O Nf6 7. Re1 Qc7 ) 5... e5 ) ( 3. Nc3 e5 4. Nf3 d4
+{ Hits the knight. } 5. Ne2 ( 5. Nxd4 { [%also 0] } 5... exd4
+{ Take back with the pawn from e5. That is a knight for a pawn. } ) 5... Bd6 ) ( 3. f4 dxe4 4. dxe4 Qxd1+
+{ White's king has to take and cannot castle. } 5. Kxd1 Nf6 ) 3... e5
+{ White left you the centre. Two pawns belong there. } 4. Ngf3 Bd6 { Guards e5. } 5. g3 Nf6 6. Bg2 O-O 7. O-O
+Re8 { The rook looks through your own pawn at e4. } 8. Re1 d4
+{ Closes the centre and takes space. The
+bishop on g2 looks at its own pawn. } *
 
 [Event "Caro-Kann"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
 [Id "early-endgame"]
 [Name "The early endgame"]
 [Icon "moon"]
-[Stage "2"]
+[Stage "1"]
 [Key "3"]
 [About "2.Nf3 keeps d4 back. If White plays d3, the queens can come off on move four."]
 
-1. e4 c6 2. Nf3 d5 3. d3 (3. e5 Bf5 4. d4 e6 {You are in the Advance.}) (3. exd5 cxd5 4. Bb5+ (4. d4 Nc6 {The
-plain trade.}) Nc6 5. O-O Bg4) (3. Qe2 dxe4 4. Qxe4 Nf6 {She has to move again.}) dxe4 4. dxe4 (4. Ng5 Nf6
-{Develop. After ...exd3 and Bxd3 White soon has tricks on f7.}) Qxd1+ {Now White's king has lost the right to
-castle.} 5. Kxd1 Nf6 {Hits e4.} 6. Nbd2 (6. Nc3 Bg4 {Pins the knight to the king.} 7. Be2 Nbd7) Nbd7 7. Bd3 e5
-{Fixes the pawns. The bishop on d3 looks at its own pawn.} 8. Ke2 Bc5 {Level, and easy to play: your pieces
-have the open squares.} *
+1. e4 c6 2. Nf3 d5 3. d3 ( 3. e5 Bf5 4. d4 e6 { You are in the Advance. } ) ( 3. exd5 cxd5 4. Bb5+ ( 4. d4
+Nc6 { The
+plain trade. } ) ( 4. Nc3 { [%also 8] } 4... Bg4 { Pins the knight on f3. } ) 4... Nc6 5. O-O ( 5.
+Bxc6+ { [%also 21] } 5... bxc6 { Take back toward the centre. You have the two bishops. } 6. O-O e6 7. d4 Bd6
+) ( 5. Nc3 { [%also 9] } 5... Bg4 { Pins the knight on f3. } ) 5... Bg4 ) ( 3. Qe2 dxe4 4. Qxe4 Nf6
+{ She has to move again. } ) 3... dxe4 4. dxe4 ( 4. Ng5 Nf6
+{ Develop. After ...exd3 and Bxd3 White soon has tricks on f7. } ) 4... Qxd1+
+{ Now White's king has lost the right to
+castle. } 5. Kxd1 Nf6 { Hits e4. } 6. Nbd2 ( 6. Nc3 Bg4
+{ Pins the knight to the king. } 7. Be2 Nbd7 ) ( 6. Bd3 { [%also 31] } 6... Nbd7
+{ The knight is on its way to c5, where it hits the bishop. } 7. a4 Nc5 8. Nbd2 g6 ) 6... Nbd7 7. Bd3 e5
+{ Fixes the pawns. The bishop on d3 looks at its own pawn. } 8. Ke2 ( 8. Nxe5 { [%also 0] } 8... Nxe5
+{ Your knight on d7 was guarding e5. You win a knight for a pawn. } ) 8... Bc5
+{ Level, and easy to play: your pieces
+have the open squares. } *
 
 [Event "Caro-Kann"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
 [Id "f-pawn"]
 [Name "The f-pawn"]
 [Icon "flag-pennant"]
-[Stage "2"]
+[Stage "1"]
 [Key "3"]
 [About "2.f4 grabs space on the king's side. You play the Advance as if nothing happened."]
 
-1. e4 c6 2. f4 d5 3. e5 (3. Nc3 dxe4 4. Nxe4 Nf6 5. Nxf6+ exf6 {Opens the e-file towards a king that has
-already moved its f-pawn.}) Bf5 {...Bf5, ...e6, ...c5, as always.} 4. Nf3 e6 5. d4 c5 6. c3 (6. Be2 Nc6 7. O-O
-cxd4 8. Nxd4 Bc5 {Pins the knight to the king. With the f-pawn gone, this diagonal is open.}) Nc6 7. Be3 Qb6
-{Looks at b2 and leans on d4.} 8. Qd2 Nh6 {The knight goes to f5 later. White's f-pawn blocks the bishop that
-could take it on h6.} *
+1. e4 c6 2. f4 d5 3. e5 ( 3. Nc3 dxe4 4. Nxe4 Nf6 5. Nxf6+ exf6
+{ Opens the e-file towards a king that has
+already moved its f-pawn. } ) ( 3. exd5 { [%also 26] } 3... cxd5
+{ Take back with the c-pawn. The bishop on c8 is free. } 4. Nf3 ( 4. d4 { [%also 32] } 4... Bf5
+{ The bishop comes out before ...e6 shuts it in. } 5. Nf3 e6 ) 4... Bf5 5. d4 e6 ) 3... Bf5
+{ ...Bf5, ...e6, ...c5, as always. } 4. Nf3 ( 4. d4 { [%also 34] } 4... e6
+{ Close the chain behind the bishop. ...c5 comes next. } 5. Nf3 ( 5. Bd3 { [%also 23] } 5... Bxd3
+{ Trade. White loses the good bishop. } 6. Qxd3 ( 6. cxd3 { [%also 4] } 6... Ne7
+{ The knight goes to f5, and no white bishop can chase it. } 7. Nc3 Nf5 8. Nf3 h5 ) 6... Qa5+ ) 5... c5 ) (
+4. d3 { [%also 7] } 4... e6 { Close the chain behind the bishop. ...c5 comes next. } 5. Nf3 c5 6. Be2 Nc6 )
+4... e6 5. d4 ( 5. d3 { [%also 15] } 5... c5 { Hit the centre. It is the same plan as against d4. } 6. Be2
+Nc6 7. c3 Be7 ) 5... c5 6. c3 ( 6. Be2 Nc6 7. O-O cxd4 8. Nxd4 ( 8. Qxd4 { [%also 0] } 8... Nxd4
+{ Your knight on c6 was guarding d4. You win a queen for a pawn. } ) 8... Bc5
+{ Pins the knight to the king. With the f-pawn gone, this diagonal is open. } ) ( 6. Bd3 { [%also 18] } 6...
+Bxd3 { Trade. White loses the good bishop. } 7. Qxd3 ( 7. cxd3 { [%also 12] } 7... cxd4
+{ Trade on d4 as well. Then ...Bb4+ comes with tempo. } 8. Nxd4 Bb4+ 9. Bd2 Bc5 ) 7... Nc6 8. c3 cxd4 ) ( 6.
+dxc5 { [%also 0] } 6... Bxc5 { The bishop takes back and looks at g1. } 7. Nbd2 Bb6 8. Nb3 Ne7 ) 6... Nc6 7.
+Be3 ( 7. Bb5 { [%also 32] } 7... Qb6 { Hits the bishop on b5 and presses on d4. } 8. Bxc6+ bxc6 9. O-O h5 )
+7... Qb6 { Looks at b2 and leans on d4. } 8. Qd2 Nh6
+{ The knight goes to f5 later. White's f-pawn blocks the bishop that
+could take it on h6. } *
 
 [Event "Caro-Kann"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
 [Id "c-pawn"]
 [Name "The c-pawn first"]
 [Icon "bicycle"]
-[Stage "2"]
+[Stage "1"]
 [Key "3"]
 [About "2.c4 fights for d5 before d4 is played. Swap twice and win the pawn back with the knight."]
 
-1. e4 c6 2. c4 d5 3. exd5 (3. cxd5 cxd5 4. exd5 Nf6 5. Nc3 Nxd5) (3. Nc3 d4 {Space, and the knight has to
-move.} 4. Nce2 e5) cxd5 4. cxd5 (4. c5 e5 {White gave you the whole centre.}) Nf6 {Do not hurry with the
-queen. The knight will take on d5.} 5. Nc3 (5. Bb5+ Nbd7 6. Nc3 a6 {Ask the bishop. Then ...b5 and ...Nb6 go
-for the pawn on d5.}) Nxd5 6. Nf3 (6. Bc4 Nb6 {Hits the bishop.} 7. Bb3 Nc6) Nc6 7. d4 e6 8. Bd3 Be7 9. O-O
-O-O {White's pawn on d4 has no neighbours to guard it. Keep a piece in front of it.} *
+1. e4 c6 2. c4 d5 3. exd5 ( 3. cxd5 cxd5 4. exd5 ( 4. e5 { [%also 16] } 4... d4
+{ Push past. The pawn takes c3 from White's knight. } 5. Nf3 e6 6. Qa4+ Nc6 ) 4... Nf6 5. Nc3 Nxd5 ) ( 3. Nc3
+d4 { Space, and the knight has to
+move. } 4. Nce2 e5 ) 3... cxd5 4. cxd5 ( 4. c5 e5
+{ White gave you the whole centre. } ) 4... Nf6 { Do not hurry with the
+queen. The knight will take on d5. }
+5. Nc3 ( 5. Bb5+ Nbd7 6. Nc3 ( 6. Bxd7+ { [%also 0] } 6... Qxd7 { The queen takes back. ...Nxd5 comes next. }
+7. Nf3 Nxd5 8. O-O f6 ) 6... a6 { Ask the bishop. Then ...b5 and ...Nb6 go
+for the pawn on d5. } ) 5... Nxd5
+6. Nf3 ( 6. Bc4 Nb6 { Hits the bishop. } 7. Bb3 Nc6 ) ( 6. Nxd5 { [%also 24] } 6... Qxd5
+{ The queen takes back. No white knight is left to chase her soon. } 7. Nf3 Bf5 8. b3 e6 ) 6... Nc6 7. d4 e6
+8. Bd3 Be7 9. O-O O-O { White's pawn on d4 has no neighbours to guard it. Keep a piece in front of it. } *
 
 [Event "Caro-Kann"]
-[Id "fantasy"]
-[Name "The Fantasy"]
-[Icon "magic-wand"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Id "strange"]
+[Name "Strange second moves"]
+[Icon "alien"]
+[Stage "1"]
+[Key "3"]
+[About "Whatever White does, ...d5 is the answer. Then look at what the odd move has weakened."]
+
+1. e4 c6 2. g3 ( 2. b4 d5 3. e5 ( 3. exd5 { [%also 28] } 3... Nf6
+{ Let the pawn go. After dxc6 your knight takes back and hits b4. } 4. dxc6 Nxc6 5. Nf3 e5 ) 3... Bf5 ) ( 2.
+g4 d5 3. exd5 ( 3. e5 h5 { White cannot hold g4. } ) 3... Qxd5
+{ With the queen
+for once: she hits the rook on h1. } 4. Nf3 Bxg4 ) ( 2. b3 d5 3. Bb2 ( 3. exd5
+{ [%also 43] } 3... cxd5 { Take back with the c-pawn. The bishop on c8 is free. } 4. Bb2 Bf5 5. Nf3 e6 ) 3...
+dxe4 4. Nc3 Nf6 ) ( 2. a3 d5 3. e5 ( 3. exd5 { [%also 42] } 3... cxd5
+{ Take back with the c-pawn. The bishop on c8 is free. } 4. d4 Nf6 5. Nf3 Bf5 ) 3... Bf5 ) ( 2. f3 d5 3. exd5
+cxd5 4. d4 Nc6 ) 2... d5 3. Bg2 { Lets you take. } ( 3. exd5 { [%also 35] } 3... cxd5
+{ Take back with the c-pawn. The bishop on c8 is free. } 4. Bg2 Bf5 5. d3 e6 ) 3... dxe4 4. Bxe4 Nf6
+{ Hits the bishop. } 5. Bg2 e5 { A full
+centre, free of charge. } 6. d3 Bc5 7. Ne2 O-O
+{ You are ahead in development, and the white king is still in
+the middle. } *
+
+[Event "Caro-Kann"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Id "trade"]
+[Name "The plain trade"]
+[Icon "handshake"]
 [Stage "2"]
 [Key "5"]
-[About "3.f3 holds the centre with a pawn, and opens the diagonal to White's king. Hit back with ...e5."]
+[About "White swaps on d5 and develops. Your knight goes to c6, your bishop to g4, and nothing hurts."]
 
-1. e4 c6 2. d4 d5 3. f3 dxe4 4. fxe4 (4. Nc3 exf3 5. Nxf3 Nf6 {A pawn up. The gambits come later on the
-path.}) e5 {The point. If White takes on e5, your queen checks on h4.} 5. Nf3 {Covers h4 and hits e5.} Bg4
-{Pins the knight that guards d4.} 6. Bc4 (6. Nxe5 Bxd1 {The knight was pinned after all.}) (6. dxe5 Qxd1+ 7.
-Kxd1 Nd7 {Goes for e5. White's extra pawn will not live long.} 8. Bf4 O-O-O) Nd7 {Guards e5. Do not take the
-d-pawn: the bishop would take on f7 with check.} 7. c3 (7. Bxf7+ Kxf7 8. Nxe5+ {The queen now sees your bishop
-on g4.} Nxe5 {Takes the knight and guards the bishop. You have two pieces for two pawns.}) Bd6 8. O-O (8. Qb3
-Qe7 {Guards f7. The pawn on b7 is less important.}) Ngf6 9. Be3 O-O {You have an open game and a target on
-e4.} *
-
-[Event "Caro-Kann"]
-[Id "open-door"]
-[Name "The open door"]
-[Icon "door-open"]
-[Stage "2"]
-[Key "9"]
-[About "In the Fantasy White often grabs on e5. Then the check on h4 comes, and e4 falls with it."]
-
-1. e4 c6 2. d4 d5 3. f3 dxe4 4. fxe4 e5 5. dxe5 (5. Bc4 Qh4+ 6. Kf1 exd4) (5. Nc3 exd4 {Here you simply take:
-the knight on c3 is hit as well.}) Qh4+ {No pawn on f2, no knight on f3.} 6. Ke2 (6. g3 {Blocks, and loses a
-rook.} Qxe4+ {A fork of king and rook.} 7. Qe2 Qxh1) (6. Kd2 Qf4+ {Another check first.} 7. Ke1 Qxe4+ 8. Qe2
-Bf5 {Guards the queen and develops.}) Qxe4+ 7. Be3 (7. Kf2 Bc5+ {There is no good square left.} 8. Kg3 Qg6+ 9.
-Kf4 Qf5+ 10. Kg3 Qf2#) Bc5 {Attacks the bishop again.} 8. Qd3 Qxe5 {A pawn up, and White's king is stuck in
-the middle.} *
-
-[Event "Caro-Kann"]
-[Id "d-pawn"]
-[Name "The free d-pawn"]
-[Icon "gift"]
-[Stage "2"]
-[Key "9"]
-[About "In the main line many players guard the knight with 5.Bd3. It takes the queen's eyes off d4."]
-
-1. e4 c6 2. d4 d5 3. Nc3 dxe4 {Take. White's knight comes back and your bishop will hit it.} 4. Nxe4 Bf5 {Out
-with the bishop, and it attacks the knight.} 5. Bd3 Qxd4 {A real pawn. The bishop on d3 stands between the
-white queen and d4.} 6. Nf3 (6. Be3 Qd8 7. Qe2 Bxe4 8. Bxe4 Nf6) (6. Bg5 {Forgets the knight.} Bxe4 7. Bxe4
-Qxe4+) (6. Nc3 Bxd3 7. Qxd3 Qxd3 8. cxd3 Nf6) Qd8 {Home again. White has some time for the pawn, no more than
-that.} 7. O-O Bxe4 {Swap pieces when you are ahead.} 8. Bxe4 Qxd1 {The queens too.} 9. Rxd1 Nf6 {Hits the
-bishop.} 10. Bd3 e6 {A healthy pawn up. Next come ...Nbd7 and ...Be7.} *
+1. e4 { White takes the centre. } 1... c6
+{ A small move with one purpose: next you play ...d5 and the c-pawn stands
+behind it. } 2. d4 d5
+{ Hits e4. White has to decide now. } 3. exd5 cxd5
+{ Take back with the c-pawn. You keep a
+pawn in the centre. } 4. Nf3 ( 4. Qd3 Nc6 5. Nf3 e6 ) ( 4. Bb5+ Nc6
+5. Nf3 ( 5. Bxc6+ { [%also 29] } 5... bxc6 { Take back toward the centre. You have the two bishops. } 6. Nf3
+e6 7. c4 Bd6 ) 5... Bg4 ) 4... Nc6 { Looks at d4. } 5. Nc3 ( 5. Bb5 Bg4 6. h3 ( 6. O-O { [%also 26] } 6... e6
+{ Holds the centre. The knight on f3 stays pinned. } 7. h3 Bxf3 8. Qxf3 Nf6 ) ( 6. Bxc6+ { [%also 13] } 6...
+bxc6 { Take back toward the centre. } 7. O-O e6 8. h3 Bh5 ) 6... Bxf3 7. Qxf3 ( 7. gxf3 { [%also 5] } 7... a6
+{ Ask the bishop. White's king's side is already broken. } 8. Bxc6+ bxc6 9. c4 e6 ) 7... e6
+{ Your light bishop is gone, so the pawns may stand on light squares. } ) ( 5. Bd3 Bg4 6. O-O e6 7. h3
+{ This costs a pawn. } 7... Bxf3 8. Qxf3 ( 8. gxf3 { [%also 0] } 8... Qh4
+{ White's king has lost its cover. The queen goes straight there. } 9. Kg2 Bd6 10. Be3 Nge7 ) 8... Nxd4
+{ Nobody guarded d4 any more, and you hit the queen. } ) ( 5. c3 { [%also 11] } 5... Bf5
+{ The bishop comes out before ...e6 shuts it in. } 6. Bd3 Bxd3 7. Qxd3 e6 ) ( 5. c4 { [%also 8] } 5... Nf6
+{ Develop and guard d5. } 6. Nc3 Bg4 7. cxd5 Nxd5 ) ( 5. Be2 { [%also 6] } 5... Bf5
+{ The bishop comes out before ...e6 shuts it in. } 6. O-O e6 7. c3 Bd6 ) 5... Bg4
+{ Bishop out first, ...e6 after it. That order keeps the bishop from being locked in. } 6. Be2 ( 6. Bb5
+{ [%also 26] } 6... e6 { Holds the centre. The knight on c6 is guarded. } 7. h3 Bxf3 8. Qxf3 Nf6 ) ( 6. Be3
+{ [%also 16] } 6... e6 { Holds d5. The bishop on g4 stays outside. } 7. Be2 Nf6 8. h3 Bh5 ) 6... e6 7. h3 Bh5
+8. Bf4 Bd6 { Offer to swap White's active bishop. } 9. Bxd6 Qxd6 10. O-O Nf6
+{ You castle next. The game is
+level. } *
 
 [Event "Caro-Kann"]
-[Id "c5-knight"]
-[Name "The knight on c5"]
-[Icon "binoculars"]
-[Stage "2"]
-[Key "9"]
-[About "The knight jumps at b7 instead of going back. One pawn move sends it away."]
-
-1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5 5. Nc5 {Hits b7.} (5. Ng5 e6 {Opens your queen's view of the
-knight.}) (5. Qf3 e6 {Guards the bishop.} 6. c3 Nd7) (5. Nc3 e6 6. Nf3 Nf6) b6 {Simple. The pawn moves out of
-the attack and hits the knight.} 6. Nb3 (6. Nd3 Qxd4 {The knight blocks its own queen.}) (6. Nb7 Qc7 {The
-knight cannot get out.}) (6. Ba6 bxc5 7. Bb7 Nd7 {White wins a rook, and you have two pieces for it.}) e6 7.
-Nf3 Nf6 8. Bd3 Bxd3 9. Qxd3 Be7 10. O-O O-O {White's knight took four moves to reach b3. You are fully equal,
-and ...c5 comes.} *
-
-[Event "Caro-Kann"]
-[Id "classical"]
-[Name "The Classical"]
-[Icon "bank"]
-[Stage "3"]
-[Key "11"]
-[About "The main road for a hundred years. White chases your bishop with the h-pawn, and you let it walk to h7."]
-
-1. e4 c6 2. d4 d5 3. Nc3 (3. Nd2 dxe4 4. Nxe4 Bf5 {The same position.}) dxe4 4. Nxe4 Bf5 5. Ng3 {Hits the
-bishop.} Bg6 6. h4 {Threatens h5, which would trap it.} h6 {Makes a hole on h7.} 7. Nf3 (7. h5 Bh7 8. Nf3 Nd7)
-Nd7 {Keeps the knight out of e5.} 8. h5 Bh7 9. Bd3 (9. Ne5 Nxe5 10. dxe5 Qa5+ {A fork: the king and the pawn
-on e5.} 11. Bd2 Qxe5+) Bxd3 10. Qxd3 e6 {Solid. White has space, you have no weak pawn.} 11. Bd2 (11. Bf4 Qa5+
-{Asks the bishop to go back.} 12. Bd2 Bb4 13. c3 Be7) Ngf6 12. O-O-O Be7 {You may castle short. The h-pawn on
-h5 is far from home, and ...c5 is your break.} *
-
-[Event "Caro-Kann"]
-[Id "quiet-classical"]
-[Name "The quiet Classical"]
-[Icon "coffee"]
-[Stage "3"]
-[Key "11"]
-[About "White just develops and castles. So do you, and the h-file may even open for your rook."]
-
-1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5 5. Ng3 Bg6 6. Nf3 (6. Bd3 Qxd4 {The d-pawn hangs here too.} 7. Nf3
-Qd6) (6. f4 {Wants f5.} e6 {Stops it.} 7. Nf3 Nd7) Nd7 7. Bd3 (7. Bc4 e6 8. O-O Ngf6 9. Qe2 Be7) (7. Ne5 Nxe5
-8. dxe5 Qa5+ {The same fork as in the main line.} 9. Bd2 Qxe5+) e6 8. O-O Ngf6 9. Bxg6 {White swaps and opens
-a file for you.} hxg6 {Take towards the centre. The rook on h8 now has a road to h2.} 10. Qe2 Bd6 11. Bg5 Qc7
-{Queen and bishop look at h2, and you can castle on either side.} *
-
-[Event "Caro-Kann"]
-[Id "f4-knight"]
-[Name "The knight to f4"]
-[Icon "footprints"]
-[Stage "3"]
-[Key "11"]
-[About "A plan with a point: bishop to c4, the other knight over e2 to f4, and then blows against e6."]
-
-1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5 5. Ng3 Bg6 6. Bc4 (6. N1e2 Nf6 7. Nf4 e5 {Before White is ready: the
-pawn hits the knight.}) e6 {Shuts the bishop's line to f7.} 7. N1e2 Nf6 8. Nf4 (8. h4 h6 9. Nf4 Bh7 {The
-bishop steps out of reach.}) Bd6 {Hits the knight. Your bishop on g6 may be taken: you get the h-file.} 9. O-O
-Nbd7 10. Nxg6 hxg6 11. c3 Qc7 {She lines up with the bishop against h2, and the rook helps from h8.} *
-
-[Event "Caro-Kann"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
 [Id "exchange"]
 [Name "The Exchange"]
 [Icon "scales"]
-[Stage "3"]
+[Stage "2"]
 [Key "7"]
 [About "The careful version: Bd3, c3 and Bf4. Learn where your pieces go, because it always looks like this."]
 
-1. e4 c6 2. d4 d5 3. exd5 cxd5 4. Bd3 {Keeps your bishop out of f5.} Nc6 5. c3 (5. Nf3 Bg4 6. c3 e6 7. h3 Bh5)
-(5. Bb5 Nf6 {White has moved the bishop twice.}) Nf6 6. Bf4 (6. Nf3 Bg4 {Before h3 can stop it.} 7. h3 Bh5 8.
-Bf4 e6) (6. h3 {No ...Bg4 now. So change the plan.} e5 {White spent a move at the edge.} 7. dxe5 Nxe5 8. Bb5+
-Bd7) Bg4 7. Qb3 {Looks at b7 and d5.} (7. Nf3 e6 8. O-O Bd6) Qd7 {Guards b7.} 8. Nd2 e6 9. Ngf3 Bxf3 {Gives
-the bishop before Ne5 makes trouble.} 10. Nxf3 Bd6 {And swaps the other one.} 11. Bxd6 Qxd6 12. O-O O-O
-{Level. Your plan is ...Rab8 and ...b5-b4 against c3. If the queen takes b7, ...Rab8 wins back the pawn on
-b2.} *
+1. e4 c6 2. d4 d5 3. exd5 cxd5 4. Bd3 { Keeps your bishop out of f5. } 4... Nc6 5. c3 ( 5. Nf3 Bg4 6. c3 e6
+7. h3 Bh5 ) ( 5. Bb5 Nf6 { White has moved the bishop twice. } ) 5... Nf6 6. Bf4 ( 6. Nf3 Bg4
+{ Before h3 can stop it. } 7. h3 ( 7. O-O { [%also 45] } 7... e6 { Holds d5. The knight on f3 stays pinned. }
+8. Bg5 Bd6 9. Nbd2 h6 ) 7... Bh5 8. Bf4 e6 ) ( 6. h3 { No ...Bg4 now. So change the plan. } 6... e5
+{ White spent a move at the edge. } 7. dxe5 Nxe5 8. Bb5+ ( 8. Nf3 { [%also 41] } 8... Nxd3+
+{ Take the bishop, with check. } 9. Qxd3 Bd6 10. Be3 a5 ) ( 8. Bc2 { [%also 25] } 8... Bc5
+{ The bishop takes its best square and looks at f2. } 9. Nf3 Nxf3+ 10. Qxf3 Qe7+ ) ( 8. Qe2 { [%also 22] }
+8... Qe7 { Guards the knight, which was pinned. } 9. Be3 Nxd3+ 10. Qxd3 Qe6 ) 8... Bd7 ) 6... Bg4 7. Qb3
+{ Looks at b7 and d5. } ( 7. Nf3 e6 8. O-O ( 8. Nbd2 { [%also 74] } 8... Bd6
+{ Offer the trade of White's best bishop. } 9. Bxd6 Qxd6 10. O-O O-O ) 8... Bd6 ) ( 7. Qxg4 { [%also 0] }
+7... Nxg4 { Your knight on f6 was guarding g4. You win a queen for a bishop. } ) 7... Qd7 { Guards b7. } 8.
+Nd2 e6 9. Ngf3 Bxf3 { Gives
+the bishop before Ne5 makes trouble. } 10. Nxf3 ( 10. gxf3 { [%also 0] } 10...
+Bd6 { White's pawns are broken. Offer the trade of bishops. } 11. Bg3 Rc8 12. Qd1 O-O ) 10... Bd6
+{ And swaps the other one. } 11. Bxd6 Qxd6 12. O-O O-O
+{ Level. Your plan is ...Rab8 and ...b5-b4 against c3. If the queen takes b7, ...Rab8 wins back the pawn on
+b2. }
+*
 
 [Event "Caro-Kann"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
 [Id "panov"]
 [Name "The Panov Attack"]
 [Icon "lightning"]
-[Stage "3"]
+[Stage "2"]
 [Key "7"]
 [About "4.c4 opens lines and leaves White with a lonely pawn on d4. You stand in front of it and wait."]
 
-1. e4 c6 2. d4 d5 3. exd5 cxd5 4. c4 {Attacks d5.} Nf6 {Guards it.} 5. Nc3 (5. cxd5 Nxd5 6. Nc3 Nc6 7. Nf3 e6)
-e6 {Holds d5 with a pawn. Here the light bishop has to wait, and that is fine.} 6. Nf3 (6. Bg5 Be7 7. Nf3 (7.
-Bxf6 Bxf6 {The bishop takes, so your pawns stay whole.}) O-O) Be7 7. cxd5 (7. Bd3 dxc4 {Wait until the bishop
-has moved, then take: it has to move twice.} 8. Bxc4 O-O) Nxd5 {The knight stands in front of the d-pawn, on a
-square no white pawn can attack.} 8. Bd3 O-O 9. O-O Nc6 10. Re1 Bf6 {Aims at d4.} 11. Be4 Nce7 {Another guard
-for d5. The more pieces come off, the weaker the pawn on d4 gets.} *
+1. e4 c6 2. d4 d5 3. exd5 cxd5 4. c4 { Attacks d5. } 4... Nf6 { Guards it. } 5. Nc3 ( 5. cxd5 Nxd5 6. Nc3 Nc6
+7. Nf3 e6 ) ( 5. Nf3 { [%also 14] } 5... e6 { Hold d5 with a pawn. } 6. Nc3 Be7 ) 5... e6
+{ Holds d5 with a pawn. Here the light bishop has to wait, and that is fine. } 6. Nf3 ( 6. Bg5 Be7 7. Nf3 (
+7. Bxf6 Bxf6 { The bishop takes, so your pawns stay whole. } ) 7... O-O ) 6... Be7 7. cxd5 ( 7. Bd3 dxc4
+{ Wait until the bishop
+has moved, then take: it has to move twice. } 8. Bxc4 O-O ) 7... Nxd5
+{ The knight stands in front of the d-pawn, on a
+square no white pawn can attack. } 8. Bd3 ( 8. Nxd5
+{ [%also 0] } 8... Qxd5 { The queen takes back. White has a lonely pawn on d4. } 9. Bd3 Nd7 10. O-O O-O )
+8... O-O 9. O-O Nc6 10. Re1 Bf6 { Aims at d4. } 11. Be4 Nce7
+{ Another guard
+for d5. The more pieces come off, the weaker the pawn on d4 gets. } *
 
 [Event "Caro-Kann"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
 [Id "panov-push"]
 [Name "The Panov push"]
 [Icon "bulldozer"]
-[Stage "3"]
+[Stage "2"]
 [Key "11"]
 [About "White runs past with c5. Castle, then break the pawns with ...b6 and ...a5."]
 
-1. e4 c6 2. d4 d5 3. exd5 cxd5 4. c4 Nf6 5. Nc3 (5. c5 b6 {Hit the front pawn at once.} 6. cxb6 (6. b4 a5 {And
-its neighbour.}) Qxb6 {The queen looks at b2 and d4.} 7. Nc3 e6) e6 6. c5 {Now nothing presses on d5, and
-White has the queen's side.} Be7 7. Nf3 O-O {King first.} 8. Bd3 b6 {Remember this one: the long chain breaks
-at the front.} 9. b4 (9. cxb6 Qxb6 10. O-O Ba6 {Swaps the bishop that your own pawns shut in.}) a5 {Attacks
-the pawn that holds c5.} 10. Na4 (10. a3 axb4 {The a-pawn cannot take back: the rook on a1 has no guard.})
-(10. b5 bxc5 11. dxc5 Bxc5) Nbd7 {Another look at c5.} 11. a3 axb4 12. axb4 bxc5 13. bxc5 e5 {The other half
-of the plan. Your centre starts to roll.} *
+1. e4 c6 2. d4 d5 3. exd5 cxd5 4. c4 Nf6 5. Nc3 ( 5. c5 b6 { Hit the front pawn at once. } 6. cxb6 ( 6. b4 a5
+{ And
+its neighbour. } ) 6... Qxb6 { The queen looks at b2 and d4. } 7. Nc3 e6 ) 5... e6 6. c5
+{ Now nothing presses on d5, and
+White has the queen's side. } 6... Be7 7. Nf3 O-O { King first. } 8. Bd3 b6
+{ Remember this one: the long chain breaks
+at the front. } 9. b4 ( 9. cxb6 Qxb6 10. O-O Ba6
+{ Swaps the bishop that your own pawns shut in. } ) 9... a5 { Attacks
+the pawn that holds c5. } 10. Na4 ( 10.
+a3 axb4 { The a-pawn cannot take back: the rook on a1 has no guard. } ) ( 10. b5 bxc5 11. dxc5 Bxc5 ) ( 10.
+bxa5 { [%also 0] } 10... bxc5 { Take on c5. White's chain falls apart. } 11. Bd2 c4 12. Bc2 Bb4 ) 10... Nbd7
+{ Another look at c5. } 11. a3 axb4 12. axb4 bxc5 13. bxc5 ( 13. Nxc5 { [%also 0] } 13... Rxa1
+{ The knight has left a4, so the rook on a1 hangs. Take it. } ) ( 13. dxc5 { [%also 0] } 13... e5
+{ Take the centre. White's pawn has left d4. } 14. Be2 d4 15. O-O Bb7 ) 13... e5
+{ The other half
+of the plan. Your centre starts to roll. } *
 
 [Event "Caro-Kann"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Id "advance"]
+[Name "The Advance"]
+[Icon "barricade"]
+[Stage "3"]
+[Key "5"]
+[About "White closes the centre. Remember three moves: ...Bf5, ...e6, ...c5."]
+
+1. e4 c6 2. d4 d5 3. e5 Bf5 { One. } 4. Nf3 ( 4. c3 e6 5. Nf3 ( 5. Bd3 { [%also 26] } 5... Bxd3
+{ Trade. White loses the good bishop. } 6. Qxd3 Nd7 7. Nf3 c5 ) 5... c5 ) ( 4. Ne2 e6 5. Ng3 Bg6
+{ Keep the bishop. } ) 4... e6 { Two. The bishop is outside, so this move does not lock it in. } 5. c3 ( 5.
+Bd3 Bxd3 6. Qxd3 ( 6. cxd3 { [%also 6] } 6... Nd7 { Develop. White has two pawns on the d-file. } 7. O-O Be7
+8. Nc3 h5 ) 6... Qa5+ { The trick
+from the bishop trade: next comes ...Qa6. } 7. c3 Qa6 ) ( 5. Nh4 Qxh4
+{ The knight had no guard. } ) ( 5. c4 { [%also 7] } 5... Bb4+ { Check first. Then finish developing. } 6.
+Nc3 ( 6. Bd2 { [%also 36] } 6... Bxd2+ { Trade. White's d4 has one guard less. } 7. Nbxd2 Nd7 8. Qb3 Qb6 )
+6... Ne7 7. Be2 dxc4 ) ( 5. h3 { [%also 6] } 5... Nd7 { Develop. ...c5 comes next. } 6. Bd3 Bxd3 7. cxd3 Ne7
+) 5... c5 { Three. It
+attacks d4, the foot of the chain that holds e5. } 6. Be2 ( 6. dxc5 Bxc5
+{ Your bishop comes out with it, and e5
+has lost its pawn guard. } ) 6... Nc6 { A second attack on d4. } 7.
+O-O Bg6 { Steps back. If Nh4 and Nxg6 come, your
+rook gets the h-file. } 8. Be3 cxd4 9. cxd4 ( 9. Nxd4
+{ [%also 0] } 9... Nxe5 { The knight left f3, so the pawn on e5 is free. } 10. Qa4+ Nd7 11. c4 Nf6 ) ( 9.
+Bxd4 { [%also 0] } 9... Nh6 { The knight goes to f5 and hits the bishop on d4. } 10. Nbd2 Be7 11. Nb3 Nf5 ) (
+9. Qxd4 { [%also 0] } 9... Nxd4 { Your knight on c6 was guarding d4. You win a queen for a pawn. } ) 9...
+Nge7 { On its way to f5, where it hits d4 and e3. } *
+
+[Event "Caro-Kann"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Id "swap"]
+[Name "The bishop trade"]
+[Icon "coins"]
+[Stage "3"]
+[Key "7"]
+[About "White pushes to e5 and then offers bishops. Swap them and the piece that is often your worst is gone."]
+
+1. e4 c6 2. d4 d5 3. e5 { The pawn goes past yours and takes space. } 3... Bf5
+{ Bishop out before ...e6. This is why
+you play the Caro-Kann. } 4. Bd3 { Natural, and good for you. } 4...
+Bxd3 5. Qxd3 ( 5. cxd3 e6 ) 5... e6 { Now the pawns can
+stand on light squares. } 6. Nf3 ( 6. f4
+{ Shuts in the bishop on c1. } 6... Qa5+ 7. c3 Qa6 ) ( 6. Ne2 { [%also 11] } 6... c5
+{ Hit the centre at once. } 7. c3 Nc6 8. O-O Qb6 ) ( 6. c3 { [%also 9] } 6... Nd7
+{ Develop. ...c5 comes next. } 7. Nf3 c5 8. O-O Ne7 ) 6... Qa5+ { A check to get to
+a6. } 7. c3 Qa6
+{ Offers the queens. Without them White's space is worth little. } 8. Qxa6 ( 8. Qc2 c5
+{ White
+cannot castle short: from a6 you look at f1. } 9. dxc5 Bxc5 ) 8... Nxa6 9. O-O Ne7
+{ The knight heads for f5. Then
+...c5 hits the centre. } *
+
+[Event "Caro-Kann"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
 [Id "short"]
 [Name "The Short Variation"]
 [Icon "ruler"]
@@ -330,13 +439,30 @@ of the plan. Your centre starts to roll.} *
 [Key "9"]
 [About "White develops calmly with Be2 and castles. A favourite plan of strong players, and your ...c5 still works."]
 
-1. e4 c6 2. d4 d5 3. e5 Bf5 4. Nf3 e6 5. Be2 {Named after Nigel Short.} c5 {It costs a second move with this
-pawn, and it is worth it.} 6. Be3 (6. O-O Nc6 7. c3 (7. dxc5 Bxc5) Bg6) cxd4 7. Nxd4 {The knight looks at your
-bishop.} Ne7 {Guards it. On f5 you want to take back with a knight.} 8. O-O (8. c4 Nbc6 9. Qa4 a6) Nbc6 9. Bb5
-(9. Nxf5 Nxf5 {Hits the bishop on e3. The pawn on e5 is loose too.}) a6 {Ask the bishop.} 10. Bxc6+ bxc6 11.
-c4 Qd7 {Guards c6, which the knight on d4 attacks.} 12. Nc3 dxc4 {Opens d5 for your knight.} *
+1. e4 c6 2. d4 d5 3. e5 Bf5 4. Nf3 e6 5. Be2 { Named after Nigel Short. } 5... c5
+{ It costs a second move with this
+pawn, and it is worth it. } 6. Be3 ( 6. O-O Nc6 7. c3 ( 7. dxc5 Bxc5 )
+7... Bg6 ) ( 6. dxc5 { [%also 2] } 6... Bxc5 { The bishop takes back and is developed. } 7. Bd3 Ne7 8. Nbd2
+Nbc6 ) 6... cxd4 7. Nxd4 { The knight looks at your
+bishop. } ( 7. Bxd4 { [%also 0] } 7... Nc6
+{ Develops and hits the bishop on d4. } 8. O-O Nge7 9. c3 Ng6 ) ( 7. Qxd4 { [%also 0] } 7... Ne7
+{ Develop. ...Nbc6 will hit the queen. } 8. Qa4+ Qd7 9. Bb5 Nbc6 ) 7... Ne7
+{ Guards it. On f5 you want to take back with a knight. } 8. O-O ( 8. c4 Nbc6 9. Qa4 ( 9. Nxc6 { [%also 0] }
+9... Nxc6 { The other knight takes back and presses on e5. } 10. cxd5 Qxd5 11. Qxd5 exd5 ) 9... a6 ) 8...
+Nbc6 9. Bb5 ( 9. Nxf5 Nxf5 { Hits the bishop on e3. The pawn on e5 is loose too. } ) ( 9. Nxc6 { [%also 0] }
+9... Nxc6 { The other knight takes back and presses on e5. } 10. f4 d4 11. Bf2 g5 ) 9... a6
+{ Ask the bishop. } 10. Bxc6+ ( 10. Bxa6 { [%also 0] } 10... Rxa6
+{ Your rook on a8 was guarding a6. You win a bishop for a pawn. } ) 10... bxc6 11. c4 ( 11. Nxc6
+{ [%also 0] } 11... Nxc6 { Take back with the knight from e7. That is a knight for a pawn. } ) 11... Qd7
+{ Guards c6, which the knight on d4 attacks. } 12. Nc3 dxc4 { Opens d5 for your knight. } *
 
 [Event "Caro-Kann"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
 [Id "tal"]
 [Name "The Tal Variation"]
 [Icon "fire"]
@@ -344,14 +470,28 @@ c4 Qd7 {Guards c6, which the knight on d4 attacks.} 12. Nc3 dxc4 {Opens d5 for y
 [Key "7"]
 [About "4.h4 has a real threat behind it: g4 and h5 would trap your bishop. Answer with the same move."]
 
-1. e4 c6 2. d4 d5 3. e5 Bf5 4. h4 h5 {If you play ...e6 at once, g4 hunts the bishop down. This pawn stops
-it.} 5. Bg5 (5. c4 e6 6. Nc3 Ne7 7. Nge2 Nd7) (5. Bd3 Bxd3 6. Qxd3 Qa5+ {Heading for a6 again.} 7. Nd2 e6 8.
-Ngf3 Nh6 9. O-O Nf5) (5. g4 hxg4 {Just a pawn.}) Qb6 {White's bishop left the queen's side, so b2 is weak.} 6.
-Bd3 (6. Nf3 Qxb2) Bxd3 7. Qxd3 Qa6 {The queen swap from the bishop trade, by another road.} 8. Qd2 (8. Qxa6
-Nxa6 9. e6 {Tries to break your pawns.} f6 {Hits the bishop. The pawn on e6 is cut off from its friends.}) e6
-{From a6 she looks at f1, so White cannot castle short yet.} 9. Ne2 c5 {The usual blow against d4.} *
+1. e4 c6 2. d4 d5 3. e5 Bf5 4. h4 h5
+{ If you play ...e6 at once, g4 hunts the bishop down. This pawn stops
+it. } 5. Bg5 ( 5. c4 e6 6. Nc3 Ne7 7.
+Nge2 Nd7 ) ( 5. Bd3 Bxd3 6. Qxd3 ( 6. cxd3 { [%also 2] } 6... e6
+{ Close the chain. White has two pawns on the d-file. } 7. Nf3 Nd7 8. Nc3 a5 ) 6... Qa5+
+{ Heading for a6 again. } 7. Nd2 e6 8. Nf3 Nh6 9. O-O Nf5 ) ( 5. g4 hxg4 { Just a pawn. } ) ( 5. Nf3
+{ [%also 9] } 5... e6 { Close the chain. The pawn on h4 is now a weakness. } 6. Bd3 Ne7 7. Bg5 Bg4 ) ( 5.
+Qxh5 { [%also 0] } 5... Rxh5 { Your rook on h8 was guarding h5. You win a queen for a pawn. } ) 5... Qb6
+{ White's bishop left the queen's side, so b2 is weak. } 6. Bd3 ( 6. Nf3 Qxb2 ) 6... Bxd3 7. Qxd3 ( 7. cxd3
+{ [%also 0] } 7... Qxd4 { A free pawn. Your queen hits b2 as well. } 8. Nf3 Qg4 9. Qb3 b6 ) 7... Qa6
+{ The queen swap from the bishop trade, by another road. } 8. Qd2 ( 8. Qxa6 Nxa6 9. e6
+{ Tries to break your pawns. } 9... f6 { Hits the bishop. The pawn on e6 is cut off from its friends. } )
+8... e6 { From a6 she looks at f1, so White cannot castle short yet. } 9. Ne2 c5
+{ The usual blow against d4. } *
 
 [Event "Caro-Kann"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
 [Id "c4-advance"]
 [Name "The Advance with c4"]
 [Icon "hammer"]
@@ -359,71 +499,201 @@ Nxa6 9. e6 {Tries to break your pawns.} f6 {Hits the bishop. The pawn on e6 is c
 [Key "7"]
 [About "White wants the whole board. You wait with ...Ne7, then swap on c4, and a knight lands on d5."]
 
-1. e4 c6 2. d4 d5 3. e5 Bf5 4. c4 e6 5. Nc3 (5. c5 b6 {The front of the chain, as in the Panov.} 6. cxb6 axb6)
-(5. cxd5 cxd5 6. Nc3 Nc6) Ne7 {Guards d5 and can go to f5 or d5 later.} 6. Nf3 Nd7 7. Be2 (7. cxd5 Nxd5 {A
-knight stands well on d5: no white pawn can chase it.} 8. Bd3 Bxd3 9. Qxd3 Be7) dxc4 {Now, because the bishop
-has already moved.} 8. Bxc4 Nb6 {Hits the bishop.} 9. Bb3 Ned5 {No white pawn can chase this knight, and d4
-stays a target.} *
+1. e4 c6 2. d4 d5 3. e5 Bf5 4. c4 e6 5. Nc3 ( 5. c5 b6 { The front of the chain, as in the Panov. } 6. cxb6
+axb6 ) ( 5. cxd5 cxd5 6. Nc3 Nc6 ) 5... Ne7 { Guards d5 and can go to f5 or d5 later. } 6. Nf3 Nd7 7. Be2 (
+7. cxd5 Nxd5 { A
+knight stands well on d5: no white pawn can chase it. } 8. Bd3 ( 8. Nxd5 { [%also 0] } 8...
+exd5 { Take back with the pawn. ...Bb4+ comes next. } 9. Bd3 Bb4+ 10. Bd2 Bxd2+ ) 8... Bxd3 9. Qxd3 Be7 )
+7... dxc4 { Now, because the bishop
+has already moved. } 8. Bxc4 Nb6 { Hits the bishop. } 9. Bb3 Ned5
+{ No white pawn can chase this knight, and d4
+stays a target. } *
 
 [Event "Caro-Kann"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
 [Id "bayonet"]
 [Name "The Bayonet"]
 [Icon "knife"]
-[Stage "4"]
+[Stage "3"]
 [Key "7"]
 [About "4.g4 throws a pawn at your bishop. Go to e4 first, so that f3 spoils the diagonal to White's king."]
 
-1. e4 c6 2. d4 d5 3. e5 Bf5 4. g4 Be4 {Hits the rook on h1. White has to answer with f3.} 5. f3 (5. Nc3 Bxh1)
-Bg6 {The bishop is home, and the pawn moves have opened White's king.} 6. h4 {Threatens to trap the bishop
-with h5.} (6. e6 {A pawn to stop your development.} Qd6 {Hits e6.} 7. exf7+ Bxf7) h5 {Stops it.} 7. e6 (7. g5
-e6 8. Nh3 Ne7) Qd6 {Do not take. The queen wants the check on g3.} 8. exf7+ Bxf7 9. Be3 (9. g5 Qg3+ {There is
-the hole.} 10. Ke2 e6) e5 {The centre is yours, and White's pawns are far ahead of their pieces.} 10. Nc3 Nd7
-11. Qd2 hxg4 {Opens the file for your rook. White's king has the bigger problem.} *
+1. e4 c6 2. d4 d5 3. e5 Bf5 4. g4 Be4 { Hits the rook on h1. White has to answer with f3. } 5. f3 ( 5. Nc3
+Bxh1 ) 5... Bg6 { The bishop is home, and the pawn moves have opened White's king. } 6. h4
+{ Threatens to trap the bishop
+with h5. } ( 6. e6 { A pawn to stop your development. } 6... Qd6 { Hits e6. }
+7. exf7+ Bxf7 ) 6... h5 { Stops it. } 7. e6 ( 7. g5 e6 8. Nh3 Ne7 ) ( 7. gxh5 { [%also 0] } 7... Bxh5
+{ The bishop takes back and hits f3. } 8. e6 fxe6 9. Nh3 Nd7 ) 7... Qd6
+{ Do not take. The queen wants the check on g3. } 8. exf7+ Bxf7 9. Be3 ( 9. g5 Qg3+ { There is
+the hole. }
+10. Ke2 e6 ) 9... e5 { The centre is yours, and White's pawns are far ahead of their pieces. } 10. Nc3 ( 10.
+dxe5 { [%also 0] } 10... Qxe5 { The queen takes back with a look down the e-file. } 11. Qd4 Nd7 12. Nd2 Qe6 )
+10... Nd7 11. Qd2 hxg4 { Opens the file for your rook. White's king has the bigger problem. } *
 
 [Event "Caro-Kann"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
 [Id "vdwiel"]
 [Name "The Van der Wiel"]
 [Icon "hurricane"]
-[Stage "4"]
+[Stage "3"]
 [Key "7"]
 [About "Nc3, g4, Nge2 and h4: White hunts the bishop with everything. Let the pawn go and break with ...c5."]
 
-1. e4 c6 2. d4 d5 3. e5 Bf5 4. Nc3 e6 5. g4 (5. Nf3 Nd7 6. Be2 Ne7) (5. Bd3 Bxd3 6. Qxd3 Ne7) Bg6 6. Nge2
-{Wants Nf4 and h4.} c5 {When they attack at the edge, hit the centre.} 7. h4 (7. Be3 Nc6) h5 {The bishop needs
-h7.} 8. Nf4 Bh7 9. Nxh5 {White has a pawn, and an open king.} Nc6 {Against d4 and e5.} 10. dxc5 Bxc5 {Looks at
-f2.} 11. Bg5 Qb6 {Backs up the bishop against f2, and b2 hangs. Sharp and level: keep attacking.} *
+1. e4 c6 2. d4 d5 3. e5 Bf5 4. Nc3 e6 5. g4 ( 5. Nf3 Nd7 6. Be2 ( 6. Bd3 { [%also 30] } 6... Bxd3
+{ Trade. Then ...c5 hits the centre. } 7. Qxd3 c5 8. dxc5 Bxc5 ) ( 6. Bg5 { [%also 24] } 6... Be7
+{ Offer the trade of bishops. } 7. Bxe7 Nxe7 8. h3 O-O ) 6... Ne7 ) ( 5. Bd3 Bxd3 6. Qxd3 ( 6. cxd3
+{ [%also 5] } 6... Nd7 { Develop. White has two pawns on the d-file. } 7. h4 h5 8. Nce2 Ne7 ) 6... Ne7 ) 5...
+Bg6 6. Nge2 { Wants Nf4 and h4. } 6... c5 { When they attack at the edge, hit the centre. } 7. h4 ( 7. Be3
+Nc6 ) ( 7. dxc5 { [%also 0] } 7... Bxc5 { The bishop takes back and looks at f2. } 8. h4 Qb6 9. Rh2 Nc6 )
+7... h5 { The bishop needs
+h7. } 8. Nf4 ( 8. gxh5 { [%also 0] } 8... Bxh5
+{ The bishop takes back. White's king's side is open. } 9. Bg5 Qc7 10. Qd2 a6 ) 8... Bh7 9. Nxh5
+{ White has a pawn, and an open king. } 9... Nc6 { Against d4 and e5. } 10. dxc5 Bxc5 { Looks at
+f2. } 11.
+Bg5 Qb6 { Backs up the bishop against f2, and b2 hangs. Sharp and level: keep attacking. } *
 
 [Event "Caro-Kann"]
-[Id "blackmar"]
-[Name "The Blackmar gambits"]
-[Icon "bomb"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Id "forgotten"]
+[Name "The forgotten pawn"]
+[Icon "piggy-bank"]
 [Stage "4"]
-[Key "7"]
-[About "White gives the e-pawn for fast development. It is not sound: take it, develop in the usual order, and castle."]
+[Key "5"]
+[About "You attacked e4. When White guards it badly, or not at all, take it."]
 
-1. e4 c6 2. d4 d5 3. Nc3 (3. Be3 dxe4 4. Nd2 Nf6 5. f3 exf3 6. Ngxf3 Bf5) dxe4 4. f3 exf3 {A pawn is a pawn.}
-5. Nxf3 (5. Qxf3 Qxd4 {And another one.} 6. Be3 Qb4) Nf6 6. Bc4 (6. Bd3 {Now f5 is taken away, so pin the
-knight.} Bg4 7. O-O (7. h3 Bxf3 8. Qxf3 Qxd4 9. Be3 Qd8 {Two pawns up. Go home and finish your development.})
-e6 8. Qe1 Bxf3 9. Rxf3 Qxd4+) (6. Bg5 Bf5 7. Bd3 Bxd3) Bf5 {The usual square.} 7. O-O e6 {Closes the bishop's
-line to f7.} 8. Ne5 Bg6 {Guards f7 a second time.} 9. Bg5 (9. g4 Bd6 {Hits the knight.}) Nbd7 {Do not hurry.
-Every swap helps the side with the extra pawn.} 10. Qe2 Be7 {You castle next, and White has little to show for
-the pawn.} *
+1. e4 c6 2. d4 d5 3. Bd3 { Guards e4, but with a piece that you can chase. } ( 3. Nf3 { Leaves e4 hanging. }
+3... dxe4 { Take it. The knight on f3 is hit and has to move. } 4. Ng5 ( 4. Ne5 Nd7 { Ask the knight. } 5.
+Nxd7 ( 5. Bc4 Nxe5 6. dxe5 Qxd1+ { Without queens there is no attack on f7. } 7. Kxd1 Bf5 ) 5... Bxd7 ) 4...
+Nf6 { Holds the extra pawn. } 5. Bc4 e6 { Shuts the line to f7. } 6. Nc3 ( 6. Nxe6 { [%also 0] } 6... Bxe6
+{ Your bishop on c8 was guarding e6. You win a knight for a pawn. } ) ( 6. Bxe6 { [%also 0] } 6... fxe6
+{ The pawn on f7 covers e6. Take, and you have won a bishop for a pawn. } ) 6... Bb4 ) ( 3. c3 dxe4
+{ The pawn on c3 stands where the knight wanted to go. } 4. Nd2 Nf6 ) 3... dxe4 4. Bxe4 Nf6
+{ Develops and hits the bishop. } 5. Bf3 ( 5. Bd3 Qxd4
+{ The bishop blocks its own
+queen, so nothing guards d4. } 6. Nf3 Qd6 ) ( 5. Nc3 Nxe4 6. Nxe4 Bf5
+{ You have the two bishops. } 7. Ng3 Bg6 ) 5... Bf5
+{ The bishop finds the square it always wants in this opening. } 6. Ne2 e6 7. O-O Bd6 *
 
 [Event "Caro-Kann"]
-[Id "hennig"]
-[Name "The Von Hennig Gambit"]
-[Icon "campfire"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Id "twoknights"]
+[Name "The Two Knights"]
+[Icon "horse"]
 [Stage "4"]
-[Key "7"]
-[About "4.Bc4 leaves the pawn on e4 and dreams of f7. You keep the pawn and build the wall on e6."]
+[Key "5"]
+[About "Both white knights come out before the d-pawn. Pin the second one and swap it."]
 
-1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Bc4 (4. Bg5 Nf6 5. Bxf6 exf6 6. Nxe4 f5 {White gave the bishop to get the
-pawn back. You have the two bishops.}) Nf6 {Holds e4.} 5. Nge2 (5. f3 exf3 {The same capture as against the
-Blackmar.} 6. Nxf3 (6. Qxf3 Qxd4) Bf5) (5. Bg5 Bf5) Bf5 {Guards the pawn again.} 6. Ng3 e6 {If the knight
-takes on f5, your e-pawn takes back and holds e4.} 7. O-O Bg6 8. Qe2 Qxd4 {White went for e4 and left d4.} 9.
-Bf4 Nbd7 {Two pawns up for the moment. White will get one of them back.} *
+1. e4 c6 2. Nc3 d5 { The same second move against everything. } 3. Nf3 ( 3. exd5 cxd5 4. d4 ( 4. Bb5+
+{ [%also 10] } 4... Nc6 { Block with the knight and develop it. } 5. Nf3 ( 5. Bxc6+ { [%also 18] } 5... bxc6
+{ Take back toward the centre. You have the two bishops. } 6. Nf3 e6 7. O-O Bd6 ) 5... Bg4 ) ( 4. Nxd5
+{ [%also 0] } 4... Qxd5 { The queen on d8 covers d5. Take, and you have won a knight for a pawn. } )
+4... Nc6 5. Bb5 ( 5. Be3 { [%also 7] } 5... Bf5 { The bishop comes out before ...e6 shuts it in. } 6. Bb5 e6
+7. Bd3 Bg6 ) ( 5. Bf4 { [%also 7] } 5... Bf5 { The bishop comes out before ...e6 shuts it in. } 6. Nf3 e6 7.
+Bb5 Bd6 ) 5... Nf6 ) ( 3. e5 Bf5 4. d4 e6 ) ( 3. d3 e5 4. exd5 cxd5 ) ( 3. Nxd5 { [%also 0] } 3... cxd5
+{ Take back with the pawn from c6. That is a knight for a pawn. } ) 3... Bg4
+{ Not ...dxe4 and ...Bf5 here: with both knights out White hunts
+that bishop. } 4. h3 ( 4. d4 e6 5. h3 Bxf3
+6. Qxf3 ( 6. gxf3 { [%also 0] } 6... Nf6 { White's pawns are broken. Develop and hit e4. } 7. Qd3 Nbd7 8. h4
+Nh5 ) 6... Nf6 ) ( 4. exd5 cxd5 5. Bb5+ ( 5. Nxd5 { [%also 0] } 5... Qxd5
+{ The queen on d8 covers d5. Take, and you have won a knight for a pawn. } ) 5... Nc6 6. h3 ( 6.
+Bxc6+ { [%also 13] } 6... bxc6 { Take back toward the centre. } 7. O-O e6 8. h3 Bh5 ) 6... Bxf3 7. Qxf3 ( 7.
+gxf3 { [%also 0] } 7... e6 { White's pawns are broken. Hold the centre and develop. } 8. Ne2 Nh6 9. c3 Bd6 )
+7... Nf6 ) ( 4. e5 e6 5. d4 c5 { Hits the foot of White's chain. } ) ( 4. Be2 { [%also 20] } 4... e6
+{ Holds d5. The bishop on g4 stays outside. } 5. O-O Nf6 6. e5 Nfd7 ) 4... Bxf3
+{ Give the bishop. Your pawns will stand on light squares,
+and it would only be in the way. } 5. Qxf3 ( 5.
+gxf3 { [%also 4] } 5... e6 { White's pawns are broken. Hold the centre and develop. } 6. d4 Nf6 7. Qd3 Nbd7 )
+5... e6 { A wall that is hard to break. } 6. d4 Nf6 { Attacks e4 a second
+time. } 7. Bd3 ( 7. Qxf6
+{ [%also 0] } 7... Qxf6 { Take back with the queen from d8. That is a queen for a knight. } ) 7... dxe4 8.
+Nxe4 ( 8. Qxe4 { [%also 0] } 8... Nxe4 { Your knight on f6 was guarding e4. You win a queen for a pawn. } ) (
+8. Bxe4 { [%also 0] } 8... Qxd4 { The bishop left the d-file open. The pawn on d4 is free. } 9. O-O Nbd7 10.
+Rd1 Qb6 ) 8... Nxe4 { First swap a pair of knights. } 9. Qxe4 ( 9. Bxe4 { [%also 0] } 9... Nd7
+{ The knight goes to f6 and hits the bishop on e4. } 10. Qd3 Nf6 11. Bf3 Be7 ) 9... Nd7
+{ The other knight comes to f6 and
+hits the queen. } 10. c3 Nf6 *
 
 [Event "Caro-Kann"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Id "fantasy"]
+[Name "The Fantasy"]
+[Icon "magic-wand"]
+[Stage "4"]
+[Key "5"]
+[About "3.f3 holds the centre with a pawn, and opens the diagonal to White's king. Hit back with ...e5."]
+
+1. e4 c6 2. d4 d5 3. f3 dxe4 4. fxe4 ( 4. Nc3 exf3 5. Nxf3 Nf6
+{ A pawn up. The gambits come later on the
+path. } ) 4... e5
+{ The point. If White takes on e5, your queen checks on h4. } 5. Nf3 { Covers h4 and hits e5. } 5... Bg4
+{ Pins the knight that guards d4. } 6. Bc4 ( 6. Nxe5 Bxd1 { The knight was pinned after all. } ) ( 6. dxe5
+Qxd1+ 7. Kxd1 Nd7 { Goes for e5. White's extra pawn will not live long. } 8. Bf4 O-O-O ) 6... Nd7
+{ Guards e5. Do not take the
+d-pawn: the bishop would take on f7 with check. } 7. c3 ( 7. Bxf7+ Kxf7 8. Nxe5+
+{ The queen now sees your bishop
+on g4. } 8... Nxe5
+{ Takes the knight and guards the bishop. You have two pieces for two pawns. } ) ( 7. O-O { [%also 78] } 7...
+Ngf6 { Develop. ...Bd6 and castling come next. } 8. c3 Bd6 ) 7... Bd6 8. O-O ( 8. Qb3 Qe7
+{ Guards f7. The pawn on b7 is less important. } ) 8... Ngf6 9. Be3 O-O
+{ You have an open game and a target on
+e4. } *
+
+[Event "Caro-Kann"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Id "open-door"]
+[Name "The open door"]
+[Icon "door-open"]
+[Stage "4"]
+[Key "9"]
+[About "In the Fantasy White often grabs on e5. Then the check on h4 comes, and e4 falls with it."]
+
+1. e4 c6 2. d4 d5 3. f3 dxe4 4. fxe4 e5 5. dxe5 ( 5. Bc4 Qh4+ 6. Kf1 exd4 ) ( 5. Nc3 exd4
+{ Here you simply take:
+the knight on c3 is hit as well. } ) 5... Qh4+ { No pawn on f2, no knight on f3. } 6.
+Ke2 ( 6. g3 { Blocks, and loses a
+rook. } 6... Qxe4+ { A fork of king and rook. } 7. Qe2 Qxh1 ) ( 6. Kd2 Qf4+
+{ Another check first. } 7. Ke1 Qxe4+ 8. Qe2 Bf5 { Guards the queen and develops. } ) 6... Qxe4+ 7. Be3 ( 7.
+Kf2 Bc5+ { There is no good square left. } 8. Kg3 Qg6+ 9. Kf4 Qf5+ 10. Kg3 Qf2# ) 7... Bc5
+{ Attacks the bishop again. } 8. Qd3 Qxe5 { A pawn up, and White's king is stuck in
+the middle. } *
+
+[Event "Caro-Kann"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
 [Id "apocalypse"]
 [Name "The Apocalypse Attack"]
 [Icon "meteor"]
@@ -431,12 +701,22 @@ Bf4 Nbd7 {Two pawns up for the moment. White will get one of them back.} *
 [Key "7"]
 [About "A big name for a knight on e5. Ask it with your own knight and nothing is left of the storm."]
 
-1. e4 c6 2. Nf3 d5 3. exd5 cxd5 4. Ne5 {White wants Bb5+ and a quick queen.} Nc6 {Offer the trade.} 5. d4 (5.
-Bb5 Bd7 {Breaks the pin.} 6. Bxc6 Bxc6) (5. Qf3 {Threatens mate on f7.} Nxe5 {The knight that helped the queen
-is gone.}) (5. Nxc6 bxc6 {Your b-pawn joins the centre.} 6. d4 e6) a6 {No bishop on b5.} 6. Nxc6 (6. Bf4 Bf5)
-bxc6 7. Bd3 e6 8. O-O Nf6 9. Nd2 Bd6 {Quiet again. You break with ...c5 when you are castled.} *
+1. e4 c6 2. Nf3 d5 3. exd5 cxd5 4. Ne5 { White wants Bb5+ and a quick queen. } 4... Nc6 { Offer the trade. }
+5. d4 ( 5. Bb5 Bd7 { Breaks the pin. } 6. Bxc6 ( 6. Nxd7 { [%also 67] } 6... Qxd7
+{ The queen takes back, and you can castle soon. } 7. O-O e6 8. d4 Nf6 ) 6... Bxc6 ) ( 5. Qf3
+{ Threatens mate on f7. } 5... Nxe5 { The knight that helped the queen
+is gone. } ) ( 5. Nxc6 bxc6
+{ Your b-pawn joins the centre. } 6. d4 e6 ) 5... a6 { No bishop on b5. } 6. Nxc6 ( 6. Bf4 Bf5 ) ( 6. Bxa6
+{ [%also 0] } 6... Rxa6 { The rook on a8 covers a6. Take, and you have won a bishop for a pawn. } )
+6... bxc6 7. Bd3 e6 8. O-O Nf6 9. Nd2 Bd6 { Quiet again. You break with ...c5 when you are castled. } *
 
 [Event "Caro-Kann"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
 [Id "goldman"]
 [Name "The Goldman"]
 [Icon "crown"]
@@ -444,40 +724,252 @@ bxc6 7. Bd3 e6 8. O-O Nf6 9. Nd2 Bd6 {Quiet again. You break with ...c5 when you
 [Key "5"]
 [About "2.Nc3 and 3.Qf3: guard the centre with the queen. Push ...d4 and look out for one nice trick."]
 
-1. e4 c6 2. Nc3 d5 3. Qf3 d4 {Hits the knight and takes space.} 4. Bc4 {Goes for f7 instead of saving the
-knight.} (4. Nce2 e5 5. d3 Nf6) Nf6 {The knight closes the f-file. White's knight still hangs.} 5. e5 {Attacks
-yours too.} (5. Nce2 Nbd7 {Next ...Ne5 hits queen and bishop.}) Nbd7 {The trick. Let it be taken.} 6. exf6 (6. Ne4 Nxe5 {A fork of queen and bishop,
-and a pawn on top.}) Ne5 {Queen and bishop at once, and the knight on c3 hangs as well.} 7. Qe2 Nxc4 8. Qxc4
-dxc3 9. Qxc3 exf6 {Material is level. You have both bishops and White has lost a lot of time.} *
+1. e4 c6 2. Nc3 d5 3. Qf3 d4 { Hits the knight and takes space. } 4. Bc4
+{ Goes for f7 instead of saving the
+knight. } ( 4. Nce2 e5 5. d3 Nf6 ) 4... Nf6
+{ The knight closes the f-file. White's knight still hangs. } 5. e5 { Attacks
+yours too. } ( 5. Nce2 Nbd7
+{ Next ...Ne5 hits queen and bishop. } ) ( 5. Qxf6 { [%also 0] } 5... gxf6
+{ Take back with the pawn from g7. That is a queen for a knight. } ) 5... Nbd7
+{ The trick. Let it be taken. } 6. exf6 ( 6. Ne4 Nxe5 { A fork of queen and bishop,
+and a pawn on top. } )
+6... Ne5 { Queen and bishop at once, and the knight on c3 hangs as well. } 7. Qe2 Nxc4 8. Qxc4 dxc3 9. Qxc3 (
+9. dxc3 { [%also 0] } 9... exf6 { Take the pawn on f6. The bishop on f8 is free. } 10. Be3 Be7 11. Ne2 O-O )
+( 9. bxc3 { [%also 0] } 9... gxf6 { Take the pawn on f6. The g-file opens for your rook. } 10. Ne2 Rg8 11.
+O-O e5 ) 9... exf6 { Material is level. You have both bishops and White has lost a lot of time. } *
 
 [Event "Caro-Kann"]
-[Id "strange"]
-[Name "Strange second moves"]
-[Icon "alien"]
-[Stage "4"]
-[Key "3"]
-[About "Whatever White does, ...d5 is the answer. Then look at what the odd move has weakened."]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Id "d-pawn"]
+[Name "The free d-pawn"]
+[Icon "gift"]
+[Stage "5"]
+[Key "9"]
+[About "In the main line many players guard the knight with 5.Bd3. It takes the queen's eyes off d4."]
 
-1. e4 c6 2. g3 (2. b4 d5 3. e5 Bf5) (2. g4 d5 3. exd5 (3. e5 h5 {White cannot hold g4.}) Qxd5 {With the queen
-for once: she hits the rook on h1.} 4. Nf3 Bxg4) (2. b3 d5 3. Bb2 dxe4 4. Nc3 Nf6) (2. a3 d5 3. e5 Bf5) (2. f3
-d5 3. exd5 cxd5 4. d4 Nc6) d5 3. Bg2 {Lets you take.} dxe4 4. Bxe4 Nf6 {Hits the bishop.} 5. Bg2 e5 {A full
-centre, free of charge.} 6. d3 Bc5 7. Ne2 O-O {You are ahead in development, and the white king is still in
-the middle.} *
+1. e4 c6 2. d4 d5 3. Nc3 dxe4 { Take. White's knight comes back and your bishop will hit it. } 4. Nxe4 Bf5
+{ Out
+with the bishop, and it attacks the knight. } 5. Bd3 ( 5. f3 { [%also 5] } 5... e6
+{ Let the bishop stand. After c3 you take on e4, and ...Qh4+ follows. } 6. c3 Bxe4 7. fxe4 Qh4+ ) 5... Qxd4
+{ A real pawn. The bishop on d3 stands between the
+white queen and d4. } 6. Nf3 ( 6. Be3 Qd8 7. Qe2 Bxe4 8.
+Bxe4 Nf6 ) ( 6. Bg5 { Forgets the knight. } 6... Bxe4 7. Bxe4 Qxe4+ ) ( 6. Nc3 Bxd3 7. Qxd3 ( 7. cxd3
+{ [%also 0] } 7... e6 { You are a pawn up. Close the centre and develop. } 8. Nf3 Qd6 9. Qb3 Qb4 ) 7... Qxd3
+8. cxd3 Nf6 ) 6... Qd8 { Home again. White has some time for the pawn, no more than
+that. } 7. O-O Bxe4
+{ Swap pieces when you are ahead. } 8. Bxe4 Qxd1 { The queens too. } 9. Rxd1 Nf6 { Hits the
+bishop. } 10. Bd3
+e6 { A healthy pawn up. Next come ...Nbd7 and ...Be7. } *
 
 [Event "Caro-Kann"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Id "c5-knight"]
+[Name "The knight on c5"]
+[Icon "binoculars"]
+[Stage "5"]
+[Key "9"]
+[About "The knight jumps at b7 instead of going back. One pawn move sends it away."]
+
+1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5 5. Nc5 { Hits b7. } ( 5. Ng5 e6
+{ Opens your queen's view of the
+knight. } ) ( 5. Qf3 e6 { Guards the bishop. } 6. c3 Nd7 ) ( 5. Nc3 e6 6.
+Nf3 Nf6 ) 5... b6 { Simple. The pawn moves out of
+the attack and hits the knight. } 6. Nb3 ( 6. Nd3 Qxd4
+{ The knight blocks its own queen. } ) ( 6. Nb7 Qc7 { The
+knight cannot get out. } ) ( 6. Ba6 bxc5 7. Bb7 (
+7. dxc5 { [%also 0] } 7... Qxd1+ { Trade queens with check. The bishop on a6 hangs next. } ) 7... Nd7
+{ White wins a rook, and you have two pieces for it. } ) 6... e6 7. Nf3 Nf6 8. Bd3 Bxd3 9. Qxd3 ( 9. cxd3
+{ [%also 0] } 9... Nbd7 { Develop. White has a weak pawn on d3. } 10. O-O Rc8 11. Be3 Qc7 ) 9... Be7 10. O-O
+O-O { White's knight took four moves to reach b3. You are fully equal,
+and ...c5 comes. } *
+
+[Event "Caro-Kann"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Id "classical"]
+[Name "The Classical"]
+[Icon "bank"]
+[Stage "5"]
+[Key "11"]
+[About "The main road for a hundred years. White chases your bishop with the h-pawn, and you let it walk to h7."]
+
+1. e4 c6 2. d4 d5 3. Nc3 ( 3. Nd2 dxe4 4. Nxe4 Bf5 { The same position. } ) 3... dxe4 4. Nxe4 Bf5 5. Ng3
+{ Hits the
+bishop. } 5... Bg6 6. h4 { Threatens h5, which would trap it. } ( 6. c3 { [%also 6] } 6... e6
+{ Lets the bishop on f8 out. } 7. Bd3 Nf6 8. Nf3 Nbd7 ) 6... h6 { Makes a hole on h7. } 7. Nf3 ( 7. h5 Bh7 8.
+Nf3 Nd7 ) ( 7. Bxh6 { [%also 0] } 7... Nxh6
+{ Your knight on g8 was guarding h6. You win a bishop for a pawn. } ) 7... Nd7
+{ Keeps the knight out of e5. } 8. h5 Bh7 9. Bd3 ( 9. Ne5 Nxe5 10. dxe5 Qa5+
+{ A fork: the king and the pawn
+on e5. } 11. Bd2 Qxe5+ ) 9... Bxd3 10. Qxd3 ( 10. cxd3 { [%also 0] } 10... e6
+{ Develop. White has a weak pawn on d3. } 11. Qe2 Ngf6 12. Bd2 a5 ) 10... e6
+{ Solid. White has space, you have no weak pawn. } 11. Bd2 ( 11. Bf4 Qa5+ { Asks the bishop to go back. } 12.
+Bd2 Bb4 13. c3 ( 13. Bxb4 { [%also 0] } 13... Qxb4+ { The queen takes back, with check. } 14. Nd2 Ngf6 15.
+O-O-O O-O ) 13... Be7 ) 11... Ngf6 12. O-O-O Be7
+{ You may castle short. The h-pawn on
+h5 is far from home, and ...c5 is your break. } *
+
+[Event "Caro-Kann"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Id "quiet-classical"]
+[Name "The quiet Classical"]
+[Icon "coffee"]
+[Stage "5"]
+[Key "11"]
+[About "White just develops and castles. So do you, and the h-file may even open for your rook."]
+
+1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5 5. Ng3 Bg6 6. Nf3 ( 6. Bd3 Qxd4 { The d-pawn hangs here too. } 7.
+Nf3 Qd6 ) ( 6. f4 { Wants f5. } 6... e6 { Stops it. } 7. Nf3 Nd7 ) 6... Nd7 7. Bd3 ( 7. Bc4 e6 8. O-O ( 8.
+Bxe6 { [%also 0] } 8... fxe6 { Take back with the pawn from f7. That is a bishop for a pawn. } 9. O-O Ngf6
+10. Qe2 Be7 ) 8... Ngf6 9. Qe2 Be7 ) ( 7. Ne5 Nxe5 8. dxe5 Qa5+ { The same fork as in the main line. } 9. Bd2
+Qxe5+ ) ( 7. h4 { [%also 27] } 7... h6 { Gives the bishop a home on h7. } ) ( 7. c3 { [%also 9] } 7... e6
+{ Lets the bishop on f8 out. } 8. Bd3 Ngf6 9. Bxg6 hxg6 ) ( 7. Nh4 { [%also 7] } 7... e6
+{ Let White take on g6. The h-file opens for your rook. } 8. Nxg6 hxg6 9. Qf3 Ngf6 ) 7... e6 8. O-O Ngf6 9.
+Bxg6 { White swaps and opens
+a file for you. } 9... hxg6
+{ Take towards the centre. The rook on h8 now has a road to h2. } 10. Qe2 Bd6 11. Bg5 Qc7
+{ Queen and bishop look at h2, and you can castle on either side. } *
+
+[Event "Caro-Kann"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Id "f4-knight"]
+[Name "The knight to f4"]
+[Icon "footprints"]
+[Stage "5"]
+[Key "11"]
+[About "A plan with a point: bishop to c4, the other knight over e2 to f4, and then blows against e6."]
+
+1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5 5. Ng3 Bg6 6. Bc4 ( 6. N1e2 Nf6 7. Nf4 e5
+{ Before White is ready: the
+pawn hits the knight. } ) 6... e6 { Shuts the bishop's line to f7. } 7. N1e2 (
+7. Bxe6 { [%also 0] } 7... fxe6
+{ The pawn on f7 covers e6. Take, and you have won a bishop for a pawn. } 8. Nf3 Nf6 9. O-O Be7 )
+7... Nf6 8. Nf4 ( 8. h4 h6 9. Nf4 ( 9. Bxh6 { [%also 0] } 9... Rxh6
+{ Your rook on h8 was guarding h6. You win a bishop for a pawn. } ) 9... Bh7
+{ The
+bishop steps out of reach. } ) 8... Bd6
+{ Hits the knight. Your bishop on g6 may be taken: you get the h-file. } 9. O-O Nbd7 10. Nxg6 hxg6 11. c3 Qc7
+{ She lines up with the bishop against h2, and the rook helps from h8. } *
+
+[Event "Caro-Kann"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Id "blackmar"]
+[Name "The Blackmar gambits"]
+[Icon "bomb"]
+[Stage "5"]
+[Key "7"]
+[About "White gives the e-pawn for fast development. It is not sound: take it, develop in the usual order, and castle."]
+
+1. e4 c6 2. d4 d5 3. Nc3 ( 3. Be3 dxe4 4. Nd2 Nf6 5. f3 exf3 6. Ngxf3 ( 6. Ndxf3 { [%also 0] } 6... Bf5
+{ You are a pawn up. The bishop comes out before ...e6. } 7. Nh3 e6 8. Bd3 Nbd7 ) ( 6. Qxf3 { [%also 0] }
+6... Nbd7 { You are a pawn up. Develop. } 7. Bd3 Nd5 8. Bg5 h6 ) ( 6. gxf3 { [%also 0] } 6... Nbd7
+{ You are a pawn up. Develop. } 7. Qe2 Nd5 8. Ne4 g6 ) 6... Bf5 ) 3... dxe4 4. f3 exf3 { A pawn is a pawn. }
+5. Nxf3 ( 5. Qxf3 Qxd4 { And another one. } 6. Be3 Qb4 ) ( 5. gxf3 { [%also 0] } 5... Nf6
+{ You are a pawn up. Develop. } 6. Be3 Qb6 7. Qc1 Bf5 ) 5... Nf6 6. Bc4 ( 6. Bd3
+{ Now f5 is taken away, so pin the
+knight. } 6... Bg4 7. O-O ( 7. h3 Bxf3 8. Qxf3 ( 8. gxf3 { [%also 0] }
+8... Qxd4 { Take this one too. You are two pawns up. } 9. f4 e6 10. Qe2 Bb4 ) 8... Qxd4 9. Be3 Qd8
+{ Two pawns up. Go home and finish your development. } ) 7... e6 8. Qe1 Bxf3 9. Rxf3 ( 9. gxf3 { [%also 0] }
+9... Qxd4+ { Take the pawn, with check. You are two pawns up. } 10. Kh1 Nbd7 11. Be3 Qb4 ) 9... Qxd4+ ) ( 6.
+Bg5 Bf5 7. Bd3 Bxd3 ) 6... Bf5 { The usual square. } 7. O-O e6 { Closes the bishop's
+line to f7. } 8. Ne5 (
+8. Bxe6 { [%also 0] } 8... Bxe6
+{ The bishop on f5 covers e6. Take, and you have won a bishop for a pawn. } ) 8... Bg6
+{ Guards f7 a second time. } 9. Bg5 ( 9. g4 Bd6 { Hits the knight. } ) ( 9. Nxg6 { [%also 0] } 9... hxg6
+{ Take toward the centre. The h-file opens, and you are a pawn up. } 10. a4 Nbd7 11. a5 a6 ) 9... Nbd7
+{ Do not hurry.
+Every swap helps the side with the extra pawn. } 10. Qe2 ( 10. Nxd7 { [%also 0] } 10... Qxd7
+{ The queen takes back. You are a pawn up. } 11. Ne2 Bd6 12. c3 Nd5 ) 10... Be7
+{ You castle next, and White has little to show for
+the pawn. } *
+
+[Event "Caro-Kann"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Id "hennig"]
+[Name "The Von Hennig Gambit"]
+[Icon "campfire"]
+[Stage "5"]
+[Key "7"]
+[About "4.Bc4 leaves the pawn on e4 and dreams of f7. You keep the pawn and build the wall on e6."]
+
+1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Bc4 ( 4. Bg5 Nf6 5. Bxf6 exf6 6. Nxe4 f5
+{ White gave the bishop to get the
+pawn back. You have the two bishops. } ) 4... Nf6 { Holds e4. } 5. Nge2 (
+5. f3 exf3 { The same capture as against the
+Blackmar. } 6. Nxf3 ( 6. Qxf3 Qxd4 ) ( 6. gxf3 { [%also 0] }
+6... b5 { You are a pawn up. Win time on the bishop. } 7. Bb3 e6 8. Nge2 Nbd7 ) 6... Bf5 ) ( 5. Bg5 Bf5 )
+5... Bf5 { Guards the pawn again. } 6. Ng3 e6
+{ If the knight
+takes on f5, your e-pawn takes back and holds e4. } 7. O-O ( 7. Bxe6 { [%also 0] } 7... Bxe6
+{ Take back with the bishop from f5. That is a bishop for a pawn. } ) 7... Bg6 8. Qe2 Qxd4
+{ White went for e4 and left d4. } 9. Bf4 Nbd7
+{ Two pawns up for the moment. White will get one of them back. } *
+
+[Event "Caro-Kann"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
 [Id "smothered"]
 [Name "The smothered mate"]
 [Icon "skull"]
-[Stage "4"]
+[Stage "6"]
 [Key "9"]
 [About "4...Nd7 is Karpov's way. It holds one famous trap, so know it before you try it."]
 [Other "1"]
 
-1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Nd7 {Not ...Bf5 this time. You prepare ...Ngf6 and take back with a
-knight.} 5. Qe2 {Looks clumsy. It sets the trap: after ...Ngf6 comes Nd6 mate, because your e-pawn is pinned.}
-(5. Nf3 Ngf6 6. Nxf6+ Nxf6 7. Bc4 Bf5) (5. Bc4 Ngf6 6. Ng5 e6 {Shuts the bishop out of f7.} 7. Qe2 Nb6 {Hits
-the bishop.} 8. Bd3 h6 9. N5f3 c5) (5. Ng5 Ngf6 6. Bd3 e6 7. N1f3 Bd6 {Not ...h6 yet: the knight would take on
-e6.} 8. Qe2 h6 {Now it is time, because the bishop has left f8 and the king can step out.} 9. Ne4 Nxe4 10.
-Qxe4 Qc7) Ndf6 {The other knight. The d-file is open, so your queen guards d6 and there is no mate.} 6. Nf3
-(6. Nxf6+ Nxf6 7. Nf3 Bg4) (6. Ng3 Qxd4 {The queen on e2 does not guard d4.} 7. Nf3 Qd8) Nxe4 7. Qxe4 Nf6
-{Hits the queen. You are back in a normal Caro-Kann.} 8. Qh4 Bf5 9. c3 e6 *
+1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Nd7
+{ Not ...Bf5 this time. You prepare ...Ngf6 and take back with a
+knight. } 5. Qe2
+{ Looks clumsy. It sets the trap: after ...Ngf6 comes Nd6 mate, because your e-pawn is pinned. } ( 5. Nf3
+Ngf6 6. Nxf6+ Nxf6 7. Bc4 Bf5 ) ( 5. Bc4 Ngf6 6. Ng5 ( 6. Nxf6+ { [%also 35] } 6... exf6
+{ Take with the e-pawn. The bishop on f8 is free. } 7. Nf3 Bd6 8. O-O O-O ) 6... e6
+{ Shuts the bishop out of f7. } 7. Qe2 ( 7. Nxe6 { [%also 0] } 7... fxe6
+{ The pawn on f7 covers e6. Take, and you have won a knight for a pawn. } 8. Nf3 Bd6 9. O-O Nd5 ) (
+7. Bxe6 { [%also 0] } 7... fxe6 { Take back with the pawn from f7. That is a bishop for a pawn. } 8. N1f3 h6
+9. Nxe6 Qe7 ) 7... Nb6 { Hits
+the bishop. } 8. Bd3 h6 9. N5f3 c5 ) ( 5. Ng5 Ngf6 6. Bd3 e6 7. N1f3 ( 7. Nxe6
+{ [%also 0] } 7... fxe6 { Take back with the pawn from f7. That is a knight for a pawn. } 8. Qe2 c5 9. Nf3
+Nb6 ) 7... Bd6 { Not ...h6 yet: the knight would take on
+e6. } 8. Qe2 h6
+{ Now it is time, because the bishop has left f8 and the king can step out. } 9. Ne4 Nxe4 10. Qxe4 ( 10. Bxe4
+{ [%also 0] } 10... O-O { Castle. ...c5 comes next. } 11. Bd2 c5 12. g4 cxd4 ) 10... Qc7 ) 5... Ndf6
+{ The other knight. The d-file is open, so your queen guards d6 and there is no mate. } 6. Nf3 ( 6. Nxf6+
+Nxf6 7. Nf3 Bg4 ) ( 6. Ng3 Qxd4 { The queen on e2 does not guard d4. } 7. Nf3 Qd8 ) 6... Nxe4 7. Qxe4 Nf6
+{ Hits the queen. You are back in a normal Caro-Kann. } 8. Qh4 Bf5 9. c3 e6 *

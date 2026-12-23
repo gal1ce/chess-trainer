@@ -26,7 +26,7 @@ def test_a_bot_replies_with_a_legal_move():
         r = client.post("/api/play/move", json={"moves": ["e2e4"], "elo": elo}).json()
         b = chess.Board()
         b.push_uci("e2e4")
-        assert chess.Move.from_uci(r["uci"]) in b.legal_moves
+        assert chess.Move.from_uci(r["uci"]) in b.legal_moves and (r["wp"] is None or 20 < r["wp"] < 80)
     assert client.post("/api/play/move", json={"moves": ["e2e5"], "elo": 600}).status_code == 400
     assert client.post("/api/play/move", json={"moves": MATE, "elo": 600}).status_code == 400
 
@@ -51,7 +51,7 @@ def test_finished_game_is_filed():
 
 def test_strongest():
     r = client.post("/api/play/move", json={"moves": ["e2e4", "e7e5", "d1h5", "b8c6", "f1c4", "a7a6"], "elo": 3600, "think": 0.3})
-    assert r.status_code == 200 and r.json()["san"] == "Qxf7#"
+    assert r.status_code == 200 and r.json()["san"] == "Qxf7#" and r.json()["wp"] > 99
     bot = {"id": "x1", "name": "X", "title": "", "elo": 3600, "about": "", "face": "abc1", "country": "US"}
     play.check_bots([bot])
     for bad in ({"elo": 3601}, {"face": "<svg>"}, {"country": "usa"}):
@@ -121,3 +121,58 @@ def test_titles_and_faces_for_people(tmp_path, monkeypatch):
     client.put("/api/settings", json={"titles": {}})
     assert client.post("/api/own/face/u-some_one-1", files={"files": ("a.png", PNG)}).json()["faces"]["u-some_one-1"]
     assert client.get("/api/own/face-u-some_one-1").content == PNG
+
+
+def test_real_players_open_as_they_did():
+    rnd = random.Random(1)
+    first = {w: {play._own_book(chess.Board(), w, rnd).uci() for _ in range(80)} for w in play.PLAYERS}
+    assert first["fischer"] == {"e2e4"} and {"e2e4", "d2d4"} <= first["hikaru"] and {"e2e4", "d2d4"} <= first["carlsen"]
+    assert {"e2e4"} <= first["tal"] & first["polgar"] and {"e2e4", "d2d4"} <= first["kasparov"]
+    caro = {play._own_book(chess.Board("rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1"), "gotham", rnd).uci() for _ in range(80)}
+    assert "c7c6" in caro
+    najdorf = ["e2e4", "c7c5", "g1f3", "d7d6", "d2d4", "c5d4", "f3d4", "g8f6", "b1c3"]
+    r = client.post("/api/play/move", json={"moves": najdorf, "elo": 2785, "bot": "fischer"}).json()
+    assert r["uci"] == "a7a6"
+    for w in play.PLAYERS:                                     # every move in the books is a move in some position of its colour
+        for side in play._games_of(w).values():
+            assert len(side) > 100 and all(chess.Move.from_uci(u) and n > 1 for c in side.values() for u, n in c.items())
+
+
+@pytest.mark.parametrize("who", play.PLAYERS)
+def test_real_players_find_the_mate_out_of_book(who):
+    b = chess.Board("6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1")
+    assert all(play.choose(b, 2800, random.Random(i), who=who).uci() == "a1a8" for i in range(5))
+
+
+def test_their_styles_differ():
+    b = chess.Board("3qr1k1/ppp2pp1/2n4p/8/8/2N4P/PPP2PP1/3QR1K1 w - - 0 20")
+    swap = chess.Move.from_uci("d1d8")
+    assert play._like(b, swap, "carlsen") > 1 > play._like(b, swap, "hikaru")
+    swaps = (swap, chess.Move.from_uci("e1e8"))               # queens or rooks: about equally good
+    did = {w: sum(play.choose(b, 2800, random.Random(i), who=w) in swaps for i in range(12)) for w in ("carlsen", "hikaru")}
+    assert did["carlsen"] > did["hikaru"]
+    gift = chess.Board("r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 8")
+    offer, calm = chess.Move.from_uci("c4f7"), chess.Move.from_uci("h2h3")
+    assert play._like(gift, offer, "tal") > 2 * play._like(gift, offer, "carlsen") and play._like(gift, calm, "tal") == 1
+
+
+def test_real_players_are_added_once():
+    kept, flag = db.get_setting("bots"), db.get_setting("bots_real")
+    try:
+        mine = [{"id": "x1", "name": "Mine", "title": "", "elo": 700, "about": ""}]
+        db.set_setting("bots", mine)
+        db.ex("DELETE FROM settings WHERE key='bots_real'")
+        db.init()
+        got = db.get_setting("bots")
+        assert [b["id"] for b in got] == ["x1", "fischer", "tal", "kasparov", "hikaru", "carlsen", "gotham", "polgar"]
+        play.check_bots(got)
+        db.set_setting("bots", mine)                           # deleted again: they stay away
+        db.init()
+        assert db.get_setting("bots") == mine
+        db.set_setting("bots_real", True)                      # someone who was given the first three before the others came
+        db.init()
+        assert [b["id"] for b in db.get_setting("bots")] == ["x1", "tal", "kasparov", "gotham", "polgar"]
+        assert set(db.get_setting("bots_real")) == set(play.PLAYERS)
+    finally:
+        db.set_setting("bots", kept)
+        db.set_setting("bots_real", flag)

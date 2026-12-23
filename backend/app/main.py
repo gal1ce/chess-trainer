@@ -200,7 +200,7 @@ def profile_finds(after: float = 0):
 @app.post("/api/play/move")
 async def play_move(request: Request):
     b = await request.json()
-    return await run_in_threadpool(play.reply, b["moves"], b["elo"], b.get("think"))
+    return await run_in_threadpool(play.reply, b["moves"], b["elo"], b.get("think"), str(b.get("bot") or ""))
 
 
 @app.post("/api/play/finish")
@@ -412,6 +412,15 @@ async def course_judge(cid: str, request: Request):
     b = await request.json()
     try:
         return await run_in_threadpool(course.judge, cid, b["moves"], b.get("uci"))
+    except KeyError:
+        raise HTTPException(404, "no such course")
+
+
+@app.post("/api/courses/{cid}/why")
+async def course_why(cid: str, request: Request):
+    b = await request.json()
+    try:
+        return await run_in_threadpool(course.why, cid, b["moves"], bool(b.get("ask")))
     except KeyError:
         raise HTTPException(404, "no such course")
 

@@ -1,12 +1,14 @@
 import { celebrate } from './celebrate'
 import { Chess } from 'chess.js'
 import { api } from '../api'
-import { loadHistory } from '../history.svelte'
-import { bots, type Bot } from '../people.svelte'
+import { history, loadHistory } from '../history.svelte'
+import { bots, REAL, type Bot } from '../people.svelte'
 import { play } from '../sound'
 import { START } from '../stage.svelte'
 import { judge, type Rating } from '../rating'
 import { pace, prefs } from '../theme.svelte'
+import { line, react, type Said } from './talk'
+import type { Say } from './voices'
 import type { Look } from '../review/explore.svelte'
 
 /** A game against a bot. It lives outside the page, so it goes on while the player looks at something else, and it is kept
@@ -39,6 +41,38 @@ class BotGame {
   #looking = false
   #known = new Map<string, Rating>()
   opening = $state('')
+  /** what the bot has said, by the length of the game when it said it */
+  #said = $state.raw<Said[]>([])
+  #told: string[] = []
+  #wp: number | null = null     // the bot's win chance the last time it looked; not known after moves were taken back
+  #idle: ReturnType<typeof setTimeout> | undefined
+  /** the remark that belongs to the position shown; an old one has had its time */
+  get says(): { text: string; old: boolean; now: boolean; key: string } | null {
+    if (!prefs.v.talk || !this.bot) return null
+    const s = this.#said.findLast(x => x.ply <= this.at)
+    return s ? { text: s.text, old: this.at - s.ply > 3 && !this.end, now: this.back == null && s.ply === this.at, key: s.ply + s.text } : null
+  }
+  #say(say: string, text = this.bot ? line(this.bot.id, say as Say) : '') {
+    if (!prefs.v.talk || !this.bot) return
+    this.#told = [...this.#told, say]
+    this.#said = [...this.#said, { ply: this.moves.length, text }]
+    // the end has its own sounds; otherwise just after the piece has landed
+    if (!this.end) play('talk', this.moves.length ? 260 : 120)
+    this.keep()
+  }
+  /** its own move has landed */
+  #remark(wp: number | null) {
+    const was = this.#wp, b = this.bot!, i = this.moves.length - 2
+    if (wp != null) this.#wp = wp
+    if (!prefs.v.talk || this.end) return
+    const r = react({ id: b.id, c: this.#c, color: this.color, opening: this.opening, was, now: wp, sign: i < 0 ? null : this.rated(i), signs: prefs.v.ratePlay, streak: i >= 6 && [i, i - 2, i - 4, i - 6].every(k => ['best', 'excellent', 'great', 'brilliant'].includes(this.rated(k) ?? '')),
+      left: this.tc ? { bot: this.#has(flip(this.color)), me: this.#has(this.color), low: this.low } : null, told: this.#told, last: this.#said.at(-1)?.ply ?? -9 })
+    if (r) this.#say(r.say, r.text)
+    // someone who thinks for long is spoken to once
+    clearTimeout(this.#idle)
+    const n = this.moves.length
+    if (!this.#told.includes('idle')) this.#idle = setTimeout(() => { if (this.bot && !this.end && this.mine && this.moves.length === n && !document.hidden) this.#say('idle') }, 75_000)
+  }
   /** null: a game without clocks */
   tc = $state.raw<Tc | null>(null)
   /** what both had when the move that is being thought about began, and what was left after every move */
@@ -96,7 +130,7 @@ class BotGame {
    *  wants to wait that long for a bot */
   #think() {
     const has = this.#left[flip(this.color)], n = this.moves.length
-    const s = (has / 110 + this.tc!.inc * 0.45) * (n < 12 ? 0.4 : 1) * (0.35 + 1.5 * Math.random() ** 1.7)
+    const s = (has / 110 + this.tc!.inc * 0.45) * (n < 12 ? 0.4 : 1) * (0.35 + 1.5 * Math.random() ** 1.7) * (REAL[this.bot!.id]?.pace ?? 1)
     return Math.min(9, Math.max(has < 10 ? 0.25 : 0.4, s))
   }
 
@@ -141,11 +175,15 @@ class BotGame {
     this.opening = ''
     this.#c = new Chess()
     this.bot = bot; this.color = color; this.end = null; this.saved = null; this.err = ''; this.thinking = false
+    this.#said = []; this.#told = []; this.#wp = 50; clearTimeout(this.#idle)
     this.#read()
+    const before = history.games.filter(x => x.bot === bot.id).sort((a, b) => (b.end_time ?? 0) - (a.end_time ?? 0)).slice(0, 3).map(x => x.result), row = before.length === 3 && before.every(r => r === before[0])
+    // now and then it just says hello, whatever happened last time
+    this.#say(!before.length || before[0] === 'draw' || Math.random() < 0.25 ? 'start' : before[0] === 'win' ? (row ? 'rowWon' : 'lastLost') : row ? 'rowLost' : 'lastWon')
     this.#run()
     this.reply()
   }
-  leave() { clearInterval(this.#timer); this.tc = null; this.#turn++; this.bot = null; this.end = null; this.thinking = false; this.#c = new Chess(); this.#read() }
+  leave() { clearInterval(this.#timer); clearTimeout(this.#idle); this.tc = null; this.#turn++; this.bot = null; this.end = null; this.thinking = false; this.#c = new Chess(); this.#read() }
   #read() {
     const h = this.#c.history({ verbose: true })
     this.moves = h.map(m => ({ uci: m.from + m.to + (m.promotion ?? ''), san: m.san, from: m.from, to: m.to }))
@@ -159,7 +197,7 @@ class BotGame {
     try {
       if (this.bot && !this.end) {
         this.#now = Date.now()
-        localStorage.setItem(LS, JSON.stringify({ bot: this.bot, color: this.color, moves: this.moves.map(m => m.san), tc: this.tc, left: { w: this.#has('w'), b: this.#has('b') }, after: this.#after, looks: this.looks, opening: this.opening }))
+        localStorage.setItem(LS, JSON.stringify({ bot: this.bot, color: this.color, moves: this.moves.map(m => m.san), tc: this.tc, left: { w: this.#has('w'), b: this.#has('b') }, after: this.#after, looks: this.looks, opening: this.opening, said: this.#said, told: this.#told, wp: this.#wp }))
       } else localStorage.removeItem(LS)
     } catch { /* private window */ }
   }
@@ -172,6 +210,7 @@ class BotGame {
       const c = new Chess()
       for (const m of s.moves) c.move(m)
       this.looks = s.looks ?? {}; this.opening = s.opening ?? ''
+      this.#said = s.said ?? []; this.#told = s.told ?? []; this.#wp = s.wp ?? null
       this.#c = c; this.color = s.color; this.tc = s.tc ?? null
       if (this.tc) { this.#left = s.left; this.#after = s.after; this.#from = this.#now = Date.now(); this.#warned = s.left[s.color] < this.low }
       this.bot = bots().find(b => b.id === s.bot.id) ?? s.bot
@@ -199,9 +238,10 @@ class BotGame {
     // with little time on the clocks nobody waits for a sign
     const hurry = !!this.tc && this.tc.base + 40 * this.tc.inc < 480
     try {
-      const [r] = await Promise.all([api.post<{ san: string; opening?: string | null }>('/api/play/move', { moves: this.moves.map(m => m.uci), elo: this.bot.elo, ...(this.tc ? { think } : {}) }), hurry ? null : this.#shown(me)])
+      const [r] = await Promise.all([api.post<{ san: string; opening?: string | null; wp?: number | null }>('/api/play/move', { moves: this.moves.map(m => m.uci), elo: this.bot.elo, bot: this.bot.id, ...(this.tc ? { think } : {}) }), hurry ? null : this.#shown(me)])
       // a reply that comes at once feels like a machine, and there is no time to see your own move land
-      const least = this.tc ? think * 1000 : (this.moves.length < 8 ? 450 : 650) + Math.random() * 900
+      // what it says at the start is to be read before it opens the game; no clock runs yet
+      const least = !this.moves.length && prefs.v.talk ? 2600 : this.tc ? think * 1000 : (this.moves.length < 8 ? 450 : 650) + Math.random() * 900
       await new Promise(f => setTimeout(f, Math.max(0, least - (performance.now() - since))))
       if (me !== this.#turn) return
       this.#tick()
@@ -211,7 +251,7 @@ class BotGame {
       this.#press()
       this.thinking = false
       this.#read()
-      this.#over()
+      if (!this.#over()) this.#remark(r.wp ?? null)
     } catch (e: any) {
       if (me !== this.#turn) return
       this.thinking = false
@@ -243,7 +283,7 @@ class BotGame {
     this.hinting = true; this.err = ''
     try {
       const l = this.looks[fen] ?? await api.post<Look>('/api/look', { fen })
-      if (this.mine && fen === this.fens.at(-1) && l.lines[0]) { this.#hint = { fen, uci: l.lines[0].uci, all: false }; play('hint') }
+      if (this.mine && fen === this.fens.at(-1) && l.lines[0]) { this.#hint = { fen, uci: l.lines[0].uci, all: false }; play('hint'); if (!this.#told.includes('hint')) this.#say('hint') }
     } catch (e: any) { this.err = `No hint: ${e.message}` } finally { this.hinting = false }
   }
   takeBack() {
@@ -254,7 +294,9 @@ class BotGame {
     // the time that has gone by is not given back
     if (this.tc) { this.#now = Date.now(); this.#left = { w: this.#has('w'), b: this.#has('b') }; this.#from = this.#now; this.#cap = Infinity; this.#after = this.#after.slice(0, this.#c.history().length) }
     this.err = ''
+    this.#said = this.#said.filter(s => s.ply <= this.#c.history().length); this.#wp = null
     this.#read()
+    if (this.#told.filter(t => t === 'takeback').length < 2) this.#say('takeback')
   }
   /** ends it without a result; it is not kept anywhere */
   abort() { if (this.bot && !this.end) this.leave() }
@@ -264,7 +306,7 @@ class BotGame {
     if (this.moves.length < 2) { this.leave(); return }
     this.#finish({ result: 'loss', how: 'by resignation', resigned: true })
   }
-  #finish(end: End) { this.#left = { w: this.#has('w'), b: this.#has('b') }; clearInterval(this.#timer); this.end = end; this.#read(); this.save(); if (end.result === 'win') celebrate() }
+  #finish(end: End) { this.#left = { w: this.#has('w'), b: this.#has('b') }; clearInterval(this.#timer); clearTimeout(this.#idle); this.end = end; this.#read(); this.#say(end.result === 'draw' ? 'draw' : end.result === 'loss' ? (end.resigned ? 'resigned' : end.flag ? 'flagged' : 'mated') : end.flag ? 'outOfTime' : 'beaten'); this.save(); if (end.result === 'win') celebrate() }
   async save() {
     if (!this.end || !this.bot || this.saved) return
     const me = this.#turn

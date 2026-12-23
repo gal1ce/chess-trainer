@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte'
+  import { onMount, untrack } from 'svelte'
   import OnBoard from '../board/OnBoard.svelte'
   import Report from '../review/Report.svelte'
   import GameChart from '../review/GameChart.svelte'
@@ -12,6 +12,7 @@
   import Flag from '../ui/Flag.svelte'
   import Colour from '../play/Colour.svelte'
   import Seg from '../ui/Seg.svelte'
+  import Says from '../play/Says.svelte'
   import Title from '../ui/Title.svelte'
   import { game as g, tcOf, tcText } from '../play/game.svelte'
   import { bots, botPlayer, card, mePlayer } from '../people.svelte'
@@ -41,7 +42,7 @@
   }
   function openOwn() { if (tc) { mins = tc.base / 60; plus = tc.inc } setOwn() }
   /** each can be switched on and off at any time, also in the middle of a game */
-  const HELP = [{ k: 'ratePlay', l: 'Move signs', t: 'Every move gets a sign, such as !! or ??' }, { k: 'playBar', l: 'Win chance', t: 'The bar beside the board' }, { k: 'playBest', l: 'Best move', t: 'An arrow shows the best move all the time' }] as const
+  const HELP = [{ k: 'ratePlay', l: 'Move signs', t: 'Every move gets a sign, such as !! or ??' }, { k: 'playBar', l: 'Win chance', t: 'The bar beside the board' }, { k: 'playBest', l: 'Best move', t: 'An arrow shows the best move all the time' }, { k: 'talk', l: 'Chat', t: 'The bot says something now and then' }] as const
   function aid(k: (typeof HELP)[number]['k']) {
     const on = !prefs.v[k]
     // the bar can be switched off for the whole app; whoever asks for it here wants to see it
@@ -66,6 +67,16 @@
   const played = $derived(g.moves.map((_, i) => ({ color: i % 2 ? 'b' : 'w', fen: g.fens[i], spent: g.spent(i), loss: 0 })))
   /** the player's chances after every move; one Stockfish has not looked at yet stands where the one before it did */
   const chances = $derived.by(() => { let v = 50; return g.fens.map((f, i) => { const l = g.looks[f]; if (l) v = (i % 2 ? 'b' : 'w') === color ? l.wp : 100 - l.wp; return v }) })
+  /** the bot's words stay while the player thinks. Whoever moves at once still gets the time to read them */
+  let words = $state.raw<{ key: string; text: string } | null>(null), since = 0
+  $effect(() => {
+    const s = g.says, w = untrack(() => words)
+    if (s?.now) { if (w?.key !== s.key) { words = s; since = performance.now() } return }
+    if (!w) return
+    if (!g.bot || !prefs.v.talk || g.back != null) { words = null; return }
+    const t = setTimeout(() => (words = null), Math.max(0, since + 1800 + w.text.length * 60 - performance.now()))
+    return () => clearTimeout(t)
+  })
   let sure = $state<'abort' | 'resign' | null>(null)
   $effect(() => { g.bot; g.end; sure = null })
   /** after the game: the report first, the moves one click away */
@@ -103,7 +114,7 @@
   <OnBoard fen={g.fens[g.at]} orientation={color} lastMove={last ? [last.from, last.to] : null} rating={g.rated(g.at - 1)} movable={g.back == null && g.mine ? color : 'none'} premove={g.back == null && !g.end && !g.mine ? color : null}
            marks={g.hint ? [{ sq: g.hint.uci.slice(0, 2), kind: 'hint' }] : []} arrows={g.hint?.all ? [{ from: g.hint.uci.slice(0, 2), to: g.hint.uci.slice(2, 4), kind: 'hint' }] : g.best ? [{ from: g.best.slice(0, 2), to: g.best.slice(2, 4), kind: 'best' }] : []}
            bar={prefs.v.playBar ? { now: chances[g.at], was: g.at ? chances[g.at - 1] : undefined } : null}
-           onmove={(m) => g.play(m.san)} top={botPlayer(them, other)} bottom={mePlayer(color)} clocks={g.tc ? { base: g.tc.base, left: g.clock, turn: g.back == null ? g.running : null, low: g.low } : null} />
+           onmove={(m) => g.play(m.san)} says={prefs.v.talk ? { now: words, late: g.moves.length > 0 } : null} top={botPlayer(them, other)} bottom={mePlayer(color)} clocks={g.tc ? { base: g.tc.base, left: g.clock, turn: g.back == null ? g.running : null, low: g.low } : null} />
 {:else}
   <!-- the first move may be made at once: it starts the game -->
   <OnBoard fen={START} orientation={color} bar={prefs.v.playBar ? { now: 50 } : null} movable={side === 'w' && bot ? 'w' : 'none'} onmove={(m) => { start(bot, 'w'); return g.play(m.san) }} top={bot ? botPlayer(bot, other) : null} bottom={mePlayer(color)} clocks={tc ? { base: tc.base, left: () => tc?.base ?? null, turn: null } : null} />
@@ -143,9 +154,12 @@
   </div>
 {:else if them}
   <section class="sec" aria-label="The game">
-    <div class="sec-head">
-      <div class="say" aria-live="polite">{#key g.end ? 'end' : g.thinking}<h1 in:rise={{ y: 5, ms: 260 }}>{g.end ? `${g.end.result === 'win' ? 'You won' : g.end.result === 'loss' ? 'You lost' : 'A draw'} ${g.end.how}` : g.thinking ? `${them.name} is thinking` : 'Your move'}</h1>{/key}
-        <p class="muted clip">{g.opening || `You are ${color === 'w' ? 'White' : 'Black'}${g.tc ? `, ${timeControl(tcText(g.tc))}` : ''}`}</p></div>
+    <div class="sec-head" class:talks={prefs.v.talk}>
+      <div class="say" class:over={!!g.end} class:said={!!words} aria-live="polite">
+        <div class="head">{#key g.end ? 'end' : g.thinking}<h1 in:rise={{ y: 5, ms: 260 }}>{g.end ? `${g.end.result === 'win' ? 'You won' : g.end.result === 'loss' ? 'You lost' : 'A draw'} ${g.end.how}` : g.thinking ? `${them.name} is thinking` : 'Your move'}</h1>{/key}
+          <p class="muted clip">{g.opening || `You are ${color === 'w' ? 'White' : 'Black'}${g.tc ? `, ${timeControl(tcText(g.tc))}` : ''}`}</p></div>
+        {#if words}<div class="here">{#key words.key}<Says text={words.text} by={them.name} late={g.moves.length > 0} />{/key}</div>{/if}
+      </div>
       {#if g.err}<p class="err" role="alert">{g.err}</p>{/if}
       {#if g.end && prefs.v.ratePlay}<div in:rise={{ y: 6, ms: 300 }}><Seg label="Show" options={[{ v: 'report', l: 'Report' }, { v: 'moves', l: 'Moves' }]} value={tab} onchange={(v) => (tab = v as typeof tab)} /></div>{/if}
     </div>
@@ -193,7 +207,7 @@
 <style>
   .set { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-3) var(--s-4); align-items: center; } .set > span { align-self: start; line-height: 2.25rem; } .tcs { min-width: 0; }
   .pick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; } .pick button { padding: 0; font-weight: 550; } .pick button[aria-pressed='true'], .pick button[aria-pressed='true']:hover { background: var(--text); color: var(--surface); }
-  .aids { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .aids { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .own { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); padding-top: var(--s-2); } .own label { display: flex; align-items: center; gap: var(--s-2); color: var(--muted); } .own input { width: 4.5rem; }
   .bots { display: flex; flex-direction: column; gap: 2px; margin: 0 -0.75rem; }
   .first { padding-top: var(--in); gap: var(--s-5, 1.5rem); } .one { display: flex; align-items: center; gap: var(--s-4); min-width: 0; } .one .nm { gap: 0.6rem; } .one h1.nm { font-size: var(--fs-2xl, 1.625rem); } .one .nm .muted { font-weight: 400; }
@@ -208,6 +222,11 @@
   /* the corner belongs to the board's own buttons */
   .bh { padding-right: 4.5rem; }
   .say { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-right: 4.5rem; } .say h1 { font-size: var(--fs-xl); }
+  .head { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  /* where the bot's picture is in the panel its words hang from it (Seat). Elsewhere the picture is above the board: the words stand
+     in the place of this line, with the name, in room for two lines so nothing below moves */
+  .here { display: contents; } :global(.shell.arena) .here { display: none; }
+  :global(.shell:not(.arena)) .talks .say { min-height: 5.625rem; } :global(.shell:not(.arena)) .say.over { gap: var(--s-3); } :global(.shell:not(.arena)) .said:not(.over) .head { display: none; }
   .ctl { display: flex; flex-direction: column; gap: var(--s-2); } .ctl > .btn, .ctl > .big { width: 100%; }
   .keys { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; } .keys button { padding-inline: 0; min-width: 0; }
   .words { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); } .wide { grid-column: 1 / -1; }

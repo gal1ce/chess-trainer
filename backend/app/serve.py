@@ -29,7 +29,11 @@ def running(port: int, show: bool) -> bool:
         print("The code has changed: starting again…")
         for _ in range(240):                    # it builds the pages first
             time.sleep(0.5)
-            if (n := ask(port, "/api/update")) and n.get("started") != u.get("started"):
+            n = ask(port, "/api/update")
+            if n and n.get("job", {}).get("phase") == "failed":
+                print(*n["job"].get("log", [])[-15:], n["job"].get("error"), sep="\n", file=sys.stderr)
+                break
+            if n and n.get("started") != u.get("started"):
                 break
     print(f"Lossless is running: http://127.0.0.1:{port}")
     if show:

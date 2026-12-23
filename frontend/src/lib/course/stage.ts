@@ -48,6 +48,12 @@ async function ready(): Promise<Kit> {
 /** the covers are built one in a frame, so that the page stays responsive while they arrive */
 let queue: Promise<unknown> = Promise.resolve()
 const slot = () => (queue = queue.then(() => new Promise(requestAnimationFrame)))
+/** when every cover asked for so far has its picture */
+export async function settled() {
+  for (let q; q !== queue;) { q = queue; await q; await new Promise(requestAnimationFrame) }
+}
+/** The cover closed last keeps what it holds, for the graphics card forgets its programs with the last one that uses them. */
+let spare: Stage | undefined
 
 /** any CSS colour, also a color-mix, as the browser itself would paint it */
 const dot = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!
@@ -76,7 +82,7 @@ function shade() {
 export class Stage {
   private scene = new Scene(); private cam = new PerspectiveCamera(24, 1, 1, 80); private men: Man[] = []
   private tiles: InstancedMesh; private paint: { base: Color; mark: number }[] = []; private mark: Color
-  private raf = 0; private ms = 0; private turn = { t0: 0, ms: 0 }; private ctx: CanvasRenderingContext2D
+  private raf = 0; private ms = 0; private turn = { t0: 0, ms: 0, back: 0 }; private ctx: CanvasRenderingContext2D
   private aim = new Vector3(); private far = 20; private low = 0.6; private own: { dispose(): void }[] = []
 
   static async on(canvas: HTMLCanvasElement, kinds: string[], side: 'w' | 'b', colour: string, mark: string) {
@@ -137,8 +143,8 @@ export class Stage {
     this.paint.forEach((t, i) => (t.mark = on.has(i) ? 1 : 0))
     this.wake()
   }
-  /** the board turns to its place while the opening is played */
-  swing(ms: number) { this.turn = { t0: performance.now(), ms }; this.wake() }
+  /** the board turns to its place while the opening is played; `back` is the time it takes to turn away first, 0 where it is not seen yet */
+  swing(ms: number, back: number) { this.turn = { t0: performance.now(), ms, back }; this.wake() }
 
   size(w: number, h: number) {
     if (!w || !h) return
@@ -182,7 +188,8 @@ export class Stage {
     const c = new Color()
     this.paint.forEach((t, i) => this.tiles.setColorAt(i, c.copy(t.base).lerp(this.mark, t.mark * 0.8)))
     this.tiles.instanceColor!.needsUpdate = true
-    this.look(REST - 0.4 * (1 - out(part(this.turn.t0, this.turn.ms))))
+    const { t0, ms, back } = this.turn, away = back ? inOut(part(t0, back)) : 1, home = part(t0 + back, ms - back)
+    this.look(REST - 0.4 * away * (1 - (back ? inOut(home) : out(home))))
     return busy
   }
   private render() {
@@ -217,5 +224,12 @@ export class Stage {
     this.canvas.animate({ opacity: [0, 1] }, { duration: 340, easing: 'ease' })
     c.animate({ opacity: [1, 0] }, { duration: 340, easing: 'ease' }).finished.catch(() => {}).then(() => c.remove())
   }
-  close() { cancelAnimationFrame(this.raf); this.leave(); stages.delete(this); this.own.forEach(o => o.dispose()) }
+  /** the picture at rest is on the canvas, also when it is closed while something moves */
+  rest(f: Frame) { if (this.raf || this.k.live === this) { this.leave(); this.ms = this.turn.ms = this.turn.back = 0; this.show(f, 0); if (!lost(this.k)) { this.pose(performance.now()); this.still() } } }
+  close() {
+    cancelAnimationFrame(this.raf); this.raf = 0; this.leave(); stages.delete(this)
+    if (stages.size) return this.free()
+    spare?.free(); spare = this
+  }
+  private free() { this.own.forEach(o => o.dispose()) }
 }

@@ -300,6 +300,27 @@ def template(f: dict) -> dict:
     return {"why_not": " ".join(why), "what_to_notice": " ".join(notice), "what_best_does": " ".join(does)}
 
 
+def template_why(f: dict) -> dict:
+    """What a move is for, in the same fields as template(). `course` is what the opening course says about it."""
+    m, best, says = f["move"], f["best"], f.get("course") or {}
+    why = [says["note"]] if says.get("note") else []
+    if m["captures"]:
+        why.append(f"{m['san']} takes the {_p(m['captures'])}.")
+    elif m["gives_check"]:
+        why.append(f"{m['san']} gives check.")
+    if f["threat_before"] and f["threat_before"]["gain"] >= 15 and not f["threat_before"]["executed"]:
+        why.append(f"It has to do with {f['threat_before']['move']}, which was threatened.")
+    if not why:
+        why.append(f"{m['san']} is {'the best move' if m['class'] == 'best' else 'a good move' if m['class'] == 'good' else 'playable' if m['loss'] < 10 else 'not a good move'} here.")
+    notice = f"The win chance of {f['side']} is {m['win_after']}% after it."
+    if says.get("continues"):
+        notice += f" The course goes on with {' '.join(says['continues'][:4])}."
+    does = ""
+    if best["san"] and best["san"] != m["san"] and m["loss"] >= 1:
+        does = f"The engine's first choice is {best['san']}, with {best['win']}% instead of {m['win_after']}%."
+    return {"why_not": " ".join(why), "what_to_notice": notice, "what_best_does": does}
+
+
 def for_game_move(game_id: str, ply: int) -> dict:
     import json
     row = db.one("SELECT data FROM moves WHERE game_id=? AND ply=?", game_id, ply)

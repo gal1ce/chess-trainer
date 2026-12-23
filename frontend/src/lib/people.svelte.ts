@@ -10,6 +10,17 @@ export type Bot = { id: string; name: string; title: string; elo: number; about:
   face?: string
   /** its flag, a two-letter code */
   country?: string }
+/** the bots that are real players: whose photo it is, what their rating is, and how fast they play (1 is as fast as the others).
+ *  Licences: public/players/LICENSES.md */
+export const REAL: Record<string, { by: string; url: string; elo: number; peak: string; pace: number }> = {
+  fischer: { by: 'Bert Verhoeff for Anefo, CC0', url: 'https://commons.wikimedia.org/wiki/File:Bobby_Fischer_1972_(cropped).jpg', elo: 2785, peak: 'July 1972', pace: 0.9 },
+  hikaru: { by: 'ChessKelly, CC BY 4.0, cropped', url: 'https://commons.wikimedia.org/wiki/File:Hikaru_Nakamura_at_the_2026_Naroditsky_Memorial_Rapid_and_Blitz_(v2).jpg', elo: 2816, peak: 'October 2015', pace: 0.5 },
+  carlsen: { by: 'Frans Peeters, CC BY-SA 2.0, cropped', url: 'https://commons.wikimedia.org/wiki/File:Magnus_Carlsen_Tata_2023_-_71_(cropped_v4).jpg', elo: 2882, peak: 'May 2014', pace: 0.9 },
+  tal: { by: 'Harry Pot for Anefo, CC BY-SA 3.0 NL, cropped', url: 'https://commons.wikimedia.org/wiki/File:Mikhail_Tal_1962.jpg', elo: 2705, peak: 'January 1980', pace: 0.8 },
+  gotham: { by: 'ChesscomRU, CC BY 3.0, cropped', url: 'https://commons.wikimedia.org/wiki/File:Rozman_2023_interview_with_Lazavik.jpg', elo: 2421, peak: 'August 2018', pace: 0.65 },
+  kasparov: { by: 'Rob Bogaerts for Anefo, CC0, cropped', url: 'https://commons.wikimedia.org/wiki/File:Kasparov_aan_zet_tegen_Jan_Timman_in_de_KRO-schaakweek,_Bestanddeelnr_933-5156.jpg', elo: 2851, peak: 'July 1999', pace: 0.9 },
+  polgar: { by: 'Przemysław Jahr / Wikimedia Commons, CC BY-SA 3.0, cropped', url: 'https://commons.wikimedia.org/wiki/File:Judit_Polg%C3%A1r_2013.jpg', elo: 2735, peak: 'July 2005', pace: 0.8 },
+}
 export const bots = (): Bot[] => settings.v.bots ?? []
 
 type Profile = { title: string | null; photo: string | null; country?: string; later?: boolean }
@@ -31,7 +42,7 @@ const profile = (p: Player) => (p.site ? people.v[p.site.toLowerCase()] : undefi
 /** the player's own file first, then the picture on chess.com */
 export function photoOf(p: Player): string | null {
   const who = keyOf(p), mine = !p.anon && own.v.faces?.[who]
-  return mine ? `/api/own/face-${who}?v=${mine}` : p.bot ? null : profile(p)?.photo ?? null
+  return mine ? `/api/own/face-${who}?v=${mine}` : p.bot ? (p.bot in REAL ? `/players/${p.bot}.webp` : null) : profile(p)?.photo ?? null
 }
 /** the one on chess.com */
 export const siteCountry = (p: Player) => profile(p)?.country

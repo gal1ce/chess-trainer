@@ -164,6 +164,7 @@ def events(move, capture, note):
         "wrong": (mix((note(N["C4"], 200, 0.2), 0, 1), (note(N["A3"], 300, 0.2), 115, 0.95)), 0.46),
         "low": (mix((note(N["A4"], 130, 0.2), 0, 1), (note(N["A4"], 130, 0.2), 150, 1), (note(N["A4"], 160, 0.2), 300, 1)), 0.44),
         "hint": (note(N["D5"], 300), 0.32),
+        "talk": (mix((note(N["E5"], 120, 0.3), 0, 0.7), (note(N["G5"], 200, 0.3), 85, 1)), 0.34),      # a bot says something
         "done": (mix(*[(note(N[k], 520), t, 0.9) for k, t in (("C4", 0), ("E4", 105), ("G4", 210), ("C5", 330))], (note(N["G5"], 560), 330, 0.35)), 0.55),
         # a run upwards that opens into a ringing chord, and its last note again as the sign snaps shut (1.1 s, see Sign.svelte)
         "brilliant": (mix(*[(note(N[k], ms), t, g) for k, t, ms, g in (("G4", 0, 260, 0.55), ("C5", 62, 300, 0.65), ("E5", 124, 340, 0.75), ("G5", 186, 420, 0.85),

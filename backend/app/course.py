@@ -1,10 +1,12 @@
 """Opening courses: one opening each, cut into variations from easy to hard, and what opponents really play against it.
 
 A course is a PGN file in app/courses. Every game in it is a variation; its headers say where it stands on the path:
-Id, Name, About, Stage (1 to 4), Key (the ply whose position it is known by), Other (a different system for the same
+Id, Name, About, Stage (the chapter it belongs to), Key (the ply whose position it is known by), Other (a different system for the same
 opponent moves, so its moves may differ from the rest of the course), Tolerance (win% its moves may lose, if more than usual).
 The first game also says what the course looks like among the others: Blurb, Colour, and Cover, the variation whose main line its
-picture plays. tests/test_course.py checks the files. Progress is kept for each line, from the first move to an end of the tree."""
+picture plays; and Chapters, "Name|what the opponent does; ...": the variations are grouped by what the opponent plays.
+A comment with [%also 12] at an opponent's move marks a side reply, played in 12 of 100 games that come to that position: the lines
+behind it are there to be known, but the way goes on without them. tests/test_course.py checks the files. Progress is kept for each line, from the first move to an end of the tree."""
 import io
 import json
 import logging
@@ -20,15 +22,17 @@ import chess
 import chess.pgn
 import httpx
 
-from . import db, engine
+from . import claude, db, engine, explain
 from .chesscore import classify, wp
 from .srs import DAY, INTERVAL
 
 log = logging.getLogger("course")
 DIR = Path(__file__).parent / "courses"
-STAGES = ["First steps", "What you will meet", "The main variations", "Rare and sharp"]
+STAGES = "First steps|; What you will meet|; The main variations|; Rare and sharp|"      # a course without chapters of its own
+ALSO = re.compile(r"\[%also (\d+)\]")
 PLIES = 24                    # how far into my games replies are looked up
 ENOUGH = 5                    # with fewer games of my own than this, Lichess fills in
+JUDGE_NODES = 300_000         # someone waits for this answer: enough to tell a good move from a bad one in an opening
 SAN = re.compile(r"\{[^}]*\}|\d+\.+|[^\s{}]+")
 
 
@@ -41,11 +45,15 @@ def _lines(node: chess.pgn.GameNode, b: chess.Board, path: list[dict], moves: di
         here = moves.setdefault(b.epd(), [])
         if uci not in here:
             here.append(uci)
-        step = {"uci": uci, "san": b.san(c.move), "note": " ".join(" ".join(c.comments).split())}
+        said = " ".join(c.comments)
+        step = {"uci": uci, "san": b.san(c.move), "note": " ".join(ALSO.sub("", said).split())}
+        if also := ALSO.search(said):
+            step["also"] = int(also[1])
         b.push(c.move)
         out += _lines(c, b, [*path, step], moves)
         b.pop()
-    return out or [{"id": " ".join(s["uci"] for s in path), "moves": path, "fen": b.fen()}]
+    return out or [{"id": " ".join(s["uci"] for s in path), "moves": path, "fen": b.fen(),
+                    "also": max((i for i, s in enumerate(path) if "also" in s), default=None)}]     # where the (last) side reply is played
 
 
 def _variation(g: chess.pgn.Game, side: str, moves: dict[str, list[str]]) -> dict:
@@ -83,7 +91,7 @@ def _read(cid: str, f: Path) -> dict:
             if g.errors:
                 raise g.errors[0]
             side, name = g.headers.get("Side", side), g.headers["Event"]
-            look = look or {k.lower(): g.headers[k] for k in ("Blurb", "Colour", "Cover")}
+            look = look or {k.lower(): g.headers[k] for k in ("Blurb", "Colour", "Cover")} | {"chapters": g.headers.get("Chapters", STAGES)}
             moves: dict[str, list[str]] = {}
             vs.append(_variation(g, side, moves))
             for epd, played in moves.items():
@@ -94,7 +102,18 @@ def _read(cid: str, f: Path) -> dict:
     cover = next((v for v in vs if v["id"] == look.get("cover")), None)
     if not cover:
         raise ValueError("no variation for the cover")
-    return {"id": cid, "name": name, "side": side, "variations": vs, "book": book, "theirs": theirs,
+    also, main = {}, set()                                 # how often side replies are played, by position
+    for l in (l for v in vs for l in v["lines"]):
+        b = chess.Board()
+        for m in l["moves"]:
+            if "also" in m:
+                also.setdefault(b.epd(), {})[m["uci"]] = m["also"]
+            else:
+                main.add((b.epd(), m["uci"]))
+            b.push_uci(m["uci"])
+    also = {e: {u: n for u, n in us.items() if (e, u) not in main} for e, us in also.items()}
+    chapters = [dict(zip(("name", "how"), map(str.strip, x.split("|")))) for x in look["chapters"].split(";")]
+    return {"id": cid, "name": name, "side": side, "chapters": chapters, "variations": vs, "book": book, "theirs": theirs, "also": also,
             "blurb": look["blurb"], "colour": look["colour"], "cover": [s["uci"] for s in cover["lines"][0]["moves"]]}
 
 
@@ -122,7 +141,7 @@ def get(cid: str) -> dict:
             p = seen.get((v["id"], l["id"]))
             lines.append(l | {"known": bool(p and p["known"]), "due": bool(p and p["due"] <= now), "tried": bool(p)})
         vs.append({k: x for k, x in v.items() if k != "tolerance"} | {"lines": lines, "met": met[v["id"]]})
-    return {"id": cid, "name": c["name"], "side": c["side"], "stages": STAGES, "variations": vs,
+    return {"id": cid, "name": c["name"], "side": c["side"], "chapters": c["chapters"], "variations": vs,
             "min": db.get_setting("met_min"), "max": db.get_setting("met_max"), "opened": _opened().get(cid, []), "lichess": bool(db.get_setting("lichess_token"))}
 
 
@@ -198,7 +217,7 @@ def judge(cid: str, moves: list[str], uci: str | None) -> dict:
     book = {"uci": mine, "san": b.san(chess.Move.from_uci(mine))} if mine else None
     if book and uci in (None, mine):
         return {"ok": True, "course": True, "loss": 0.0, "best": book, "book": book}
-    nodes = int(db.get_setting("analysis_nodes"))
+    nodes = min(JUDGE_NODES, int(db.get_setting("analysis_nodes")))
     with engine.interactive():
         top = engine.analyse(b, nodes, 3)
         if not top:
@@ -211,6 +230,26 @@ def judge(cid: str, moves: list[str], uci: str | None) -> dict:
         cp = top[rank]["cp"] if rank is not None else engine.eval_move(b, m, nodes)["cp"]
     loss = round(max(0.0, wp(top[0]["cp"]) - wp(cp)), 1)
     return {"ok": classify(loss, rank == 0, rank) in ("best", "good"), "course": False, "loss": loss, "best": best, "book": book}
+
+
+def why(cid: str, moves: list[str], asked: bool = False) -> dict:
+    """What the last of these moves is for: the engine's facts and the course's own words, then the writer's explanation: at once when
+    explanations are switched on, else when it was asked for. `ask` names the writer that can still be asked."""
+    c = load(cid)
+    if not moves:
+        raise ValueError("There is no move to explain yet.")
+    before, b, n = _board(moves[:-1]), _board(moves), len(moves)
+    # the first line that comes this way speaks for the course, so the same move has one explanation; one with a note goes first
+    here = [l["moves"] for v in c["variations"] for l in v["lines"] if [s["uci"] for s in l["moves"][:n]] == moves]
+    line = next((l for l in here if l[n - 1]["note"]), here[0] if here else None)
+    says = {"opening": c["name"], "note": line[n - 1]["note"], "continues": [s["san"] for s in line[n:n + 6]]} if line else None
+    prev = _board(moves[:-2]) if n > 1 else None
+    ctx = {"fen": before.fen(), "uci": b.peek().uci(), "last": moves[-2] if prev else None, "prev_fen": prev.fen() if prev else None,
+           "why": {"reader": "White" if c["side"] == "w" else "Black", "course": says}} | ({"asked": True} if asked else {})
+    with engine.interactive():
+        r = explain.for_ctx(ctx, want_prose=True)
+    can = r["status"] in ("facts", "error") and claude.enabled(asked=True)
+    return r | {"ask": claude.written_by(claude.model_key()) if can else None}
 
 
 # ---------------------------------------------------------------------------------------------------- my own games
@@ -368,6 +407,14 @@ def _who(gid: str) -> dict:
     return {"name": g[them], "elo": g[f"{them}_elo"], "result": g["result"], "at": g["end_time"], "site": g["source"] == "chesscom"}
 
 
+def _as_often(c: dict, epd: str) -> dict[str, int]:
+    """The course's replies to a position with weights: side replies as often as people play them, the main ones share the rest."""
+    all_, also = sorted(c["theirs"].get(epd, [])), c["also"].get(epd, {})
+    main = [u for u in all_ if u not in also]
+    out = {u: also[u] if u in also else max(5, (100 - sum(also.values())) // len(main)) for u in all_}
+    return {u: n for u, n in out.items() if n} or dict.fromkeys(all_, 1)
+
+
 def reply(cid: str, moves: list[str], rnd: random.Random | None = None) -> dict:
     """The opponent's answer, drawn as often as it is really played: from my games, from Lichess where I have few, and from the
     course where neither knows the position."""
@@ -382,7 +429,7 @@ def reply(cid: str, moves: list[str], rnd: random.Random | None = None) -> dict:
         if li := _lichess(b):
             source, seen = "lichess", li
     if not seen:
-        source, seen = "course", dict.fromkeys(sorted(c["theirs"].get(epd, [])), 1)
+        source, seen = "course", _as_often(c, epd)
     if not seen:
         return {"uci": None}
     uci = rnd.choices(list(seen), list(seen.values()))[0]

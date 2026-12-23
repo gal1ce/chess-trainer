@@ -1,20 +1,30 @@
+<script module lang="ts">
+  import type { Course } from './course.svelte'
+  /** the course at hand with its lines, kept so that coming back shows at once what is next */
+  let full = $state.raw<Course | null>(null)
+</script>
+
 <script lang="ts">
   import { onMount } from 'svelte'
   import { api } from '../api'
   import { piece } from '../art.svelte'
   import { go, onControl } from '../router.svelte'
   import Diorama from './Diorama.svelte'
-  import { courses, loadCourses, onward, type Course, type Listed } from './course.svelte'
+  import { courses, loadCourses, onward, type Listed } from './course.svelte'
 
   /** All the courses: the one learned last, large and ready to go on, and the others as cards. Each has its opening on the cover. */
   onMount(loadCourses)
   const latest = $derived(courses.list.filter(c => c.seen).sort((a, b) => b.seen! - a.seen!)[0] ?? null)
   const others = $derived(courses.list.filter(c => c !== latest))
-  let full = $state.raw<Course | null>(null)
   $effect(() => { const id = latest?.id; if (id) api.get<Course>(`/api/courses/${id}`).then(c => (full = c)).catch(() => {}) })
   const next = $derived(full && full.id === latest?.id ? onward(full) : null)
   const link = (c: Listed) => `#/courses?c=${c.id}`
   const films: Record<string, { play: () => void } | undefined> = $state({})
+  /** a cover plays when the pointer rests on it, not when it only passes */
+  let rest: ReturnType<typeof setTimeout> | undefined
+  const over = (id: string) => { clearTimeout(rest); rest = setTimeout(() => films[id]?.play(), 300) }
+  const out = () => clearTimeout(rest)
+  onMount(() => out)
   const met = (c: Listed) => c.met.n ? `Met in ${c.met.n} of your games, ${c.met.w} won` : 'Not met in your games yet'
   function onkey(e: KeyboardEvent) {
     if (e.key !== 'Enter' || !latest || onControl(e) || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('.jump, .menu')) return
@@ -32,9 +42,9 @@
   {:else if !courses.list.length}<div class="skel" style="height: 26rem"></div>
   {:else}
     {#if latest}
-      <!-- svelte-ignore a11y_no_static_element_interactions -->
-      <section class="latest" aria-label="Go on with {latest.name}" onpointerenter={() => films[latest.id]?.play()}>
-        <div class="art"><Diorama bind:this={films[latest.id]} moves={latest.cover} side={latest.side} colour={latest.colour} autoplay /></div>
+      <section class="latest" aria-label="Go on with {latest.name}">
+        <!-- svelte-ignore a11y_no_static_element_interactions -->
+        <div class="art" onpointerenter={() => over(latest.id)} onpointerleave={out}><Diorama bind:this={films[latest.id]} moves={latest.cover} side={latest.side} colour={latest.colour} autoplay /></div>
         <div class="tx">
           <h2>{latest.name}</h2>
           {@render side(latest)}
@@ -49,7 +59,7 @@
       {#if latest}<h2 class="more">More courses</h2>{/if}
       <ul class="cards">
         {#each others as c (c.id)}
-          <li><a class="course" href={link(c)} onpointerenter={() => films[c.id]?.play()} onfocus={() => films[c.id]?.play()}>
+          <li><a class="course" href={link(c)} onpointerenter={() => over(c.id)} onpointerleave={out} onfocus={() => over(c.id)} onblur={out}>
             <div class="art"><Diorama bind:this={films[c.id]} moves={c.cover} side={c.side} colour={c.colour} /></div>
             <div class="tx">
               <h3 class="nm">{c.name}</h3>

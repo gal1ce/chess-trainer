@@ -190,7 +190,9 @@
     if (m) commit(pr.from, pr.to, m.san, p)
     else resync()
   }
-  function resync() { cg?.set({ fen, lastMove: lastMove ? (lastMove as Key[]) : undefined }) }
+  /** the piece goes back. Chessground has already passed the turn on and dropped the legal moves: they come back too,
+   *  so the next try works at once */
+  function resync() { cg?.set({ ...config(), fen }) }
 
   // move glide: 240 ms, 150 ms on "fast", 420 ms on "slow", none on "off"
   function animCfg() {

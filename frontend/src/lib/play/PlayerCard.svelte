@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Dialog } from 'bits-ui'
   import { own } from '../art.svelte'
-  import { bots, botPlayer, card, dropFace, keyOf, photoOf, putFace, setTitle, siteCountry, titleOf, titles, type Bot } from '../people.svelte'
+  import { bots, botPlayer, card, dropFace, keyOf, photoOf, putFace, REAL, setTitle, siteCountry, titleOf, titles, type Bot } from '../people.svelte'
   import { saveSetting, saveSettings, settings } from '../stores.svelte'
   import { game } from './game.svelte'
   import Face from '../ui/Face.svelte'
@@ -25,7 +25,8 @@
   const shown = $derived(bot ? botPlayer(bot, 'b') : what?.player)
   const given = $derived(shown && !bot ? titleOf({ ...shown, title: undefined }, true) : '')
   const MIN = 200, MAX = 3600
-  const says = $derived(!bot ? '' : bot.elo < 500 ? 'Leaves pieces standing.' : bot.elo < 850 ? 'Errs as often as people around 650.' : bot.elo < 1400 ? 'Sees most simple threats.' : bot.elo < 2000 ? 'Rarely lets anything go.' : bot.elo <= 2800 ? 'Hardly ever errs.' : bot.elo < 3300 ? 'Stockfish. Stronger than any person.' : 'Stockfish, and it takes its time.')
+  const real = $derived(bot ? REAL[bot.id] : undefined)
+  const says = $derived(!bot ? '' : real?.elo === bot.elo ? `Highest FIDE rating, ${real.peak}.` : bot.elo < 500 ? 'Leaves pieces standing.' : bot.elo < 850 ? 'Errs as often as people around 650.' : bot.elo < 1400 ? 'Sees most simple threats.' : bot.elo < 2000 ? 'Rarely lets anything go.' : bot.elo <= 2800 ? 'Hardly ever errs.' : bot.elo < 3300 ? 'Stockfish. Stronger than any person.' : 'Stockfish, and it takes its time.')
   function close(id?: string) { const w = card.v; card.v = null; if (id) w?.done?.(id) }
   /** closed without saving: a photo already given to a bot that was never added goes too */
   function cancel() { const w = card.v; close(); if (w?.fresh && w.bot && own.v.faces[w.bot.id]) dropFace(w.bot.id).catch(() => {}) }
@@ -64,7 +65,7 @@
             <input type="file" accept="image/*" bind:this={file} onchange={photo} hidden />
             <button type="button" class="small" onclick={() => file?.click()}>{photoOf(shown) ? 'Change photo' : 'Add a photo'}</button>
             {#if bot && !photoOf(shown)}<button type="button" class="small quiet" onclick={() => (bot!.face = Math.random().toString(36).slice(2, 10))}>Another face</button>{/if}
-            {#if own.v.faces[who]}<button type="button" class="small quiet" onclick={() => run(() => dropFace(who))}>Remove</button>{/if}</div>
+            {#if own.v.faces[who]}<button type="button" class="small quiet" onclick={() => run(() => dropFace(who))}>Remove</button>{:else if real}<a class="by muted" href={real.url} target="_blank" rel="noreferrer">Photo: {real.by}</a>{/if}</div>
           <div class="fields">
             {#if bot}<label><span class="small muted">Name</span><input name="name" bind:value={bot.name} maxlength="30" required spellcheck="false" autocomplete="off" /></label>
             {:else if what.player!.me}<label><span class="small muted">Name</span><input name="name" bind:value={name} maxlength="32" placeholder={settings.v.main_account || 'You'} spellcheck="false" autocomplete="off" /></label>{/if}
@@ -95,6 +96,7 @@
   :global(.card-h) { grid-column: 1 / -1; font-size: var(--fs-xl); font-weight: 640; overflow-wrap: anywhere; }
   form { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: var(--s-5); padding: var(--s-5); }
   .pic { display: flex; flex-direction: column; align-items: center; gap: var(--s-2); }
+  .by { font-size: var(--fs-xs, 0.6875rem); line-height: 1.35; text-align: center; overflow-wrap: anywhere; }
   .fields { display: flex; flex-direction: column; gap: var(--s-4); }
   label, .f { display: flex; flex-direction: column; gap: var(--s-1); min-width: 0; } .f { gap: var(--s-2); }
   input { width: 100%; }

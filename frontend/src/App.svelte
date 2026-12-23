@@ -34,6 +34,7 @@
   import Progress from './lib/pages/Progress.svelte'
   import Review from './lib/pages/Review.svelte'
   import Update from './lib/ui/Update.svelte'
+  import Updating from './lib/ui/Updating.svelte'
   import Settings from './lib/pages/Settings.svelte'
   import Setup from './lib/pages/Setup.svelte'
   import Profile from './lib/pages/Profile.svelte'
@@ -265,7 +266,7 @@
   </div>
   <Jump bind:open={jump} />
   <PlayerCard />
-  {#if !setup}<Notice /><Update />{/if}
+  {#if !setup}<Notice /><Update />{/if}<Updating />
 </Tooltip.Provider>
 
 <style>

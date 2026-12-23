@@ -85,6 +85,37 @@ def test_source_says_when_it_has_changed(monkeypatch):
         updates.start_again()
 
 
+@pytest.mark.skipif(system.WINDOWS, reason="run.sh is for Linux and macOS")
+@pytest.mark.parametrize("case", ["good", "pages do not build", "code does not start"])
+def test_starting_again_keeps_the_old_one_until_the_new_one_works(case, monkeypatch, tmp_path):
+    monkeypatch.delenv("CT_UPDATE_CURRENT")
+    called = []
+    for f in ("backend/app/main.py", "backend/app/serve.py", "backend/app/__init__.py", "frontend/index.html", "bin/npm"):
+        (tmp_path / f).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / f).write_text("")
+    (tmp_path / "frontend/node_modules").mkdir()
+    (tmp_path / "bin/npm").write_text("#!/bin/sh\nprintf '\\033[32mbuilt in 3 s\\033[0m\\n'\nexit " + ("1" if case == "pages do not build" else "0"))
+    (tmp_path / "bin/npm").chmod(0o755)
+    if case == "code does not start":
+        (tmp_path / "backend/app/main.py").write_text("raise SystemExit('half written')")
+    monkeypatch.setenv("PATH", f"{tmp_path / 'bin'}:/usr/bin:/bin")
+    monkeypatch.setattr(db, "ROOT", tmp_path)
+    monkeypatch.setattr(updates, "restart", lambda: called.append(1))
+    assert updates.start_again()["steps"][0]["name"] == "Building the pages"
+    for _ in range(100):
+        if called or updates._job["phase"] == "failed":
+            break
+        time.sleep(0.05)
+    job = updates.check()["job"]
+    assert "built in 3 s" in job["log"], "live, and without colour codes"
+    states = [x["state"] for x in job["steps"]]
+    if case == "good":
+        assert called and job["phase"] == "restarting" and states == ["done", "done", "working"]
+    else:
+        assert not called and "as it was" in job["error"]
+        assert states == (["failed", "waiting", "waiting"] if case == "pages do not build" else ["done", "failed", "waiting"])
+
+
 @pytest.mark.skipif(system.WINDOWS, reason="there install.ps1 does it: .github/workflows/packages.yml")
 @pytest.mark.parametrize("case", ["good", "wrong file", "does not run"])
 def test_a_whole_update(case, monkeypatch, tmp_path):
@@ -117,7 +148,7 @@ def test_a_whole_update(case, monkeypatch, tmp_path):
     monkeypatch.setenv("CT_UPDATE_FEED", f"http://127.0.0.1:{srv.server_port}/latest.json")
     try:
         assert updates.check()["reason"] is None
-        assert updates.apply()["phase"] == "downloading"
+        assert updates.apply()["steps"][0]["state"] == "working"
         for _ in range(100):
             if updates._job["phase"] == "failed":
                 break

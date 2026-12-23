@@ -182,6 +182,8 @@ must not assume that the board is on its left. Upright windows only follow the w
 Every player has a face (`ui/Face.svelte`): their own file, else the chess.com picture, else a drawn face for a bot (`ui/faces.ts`, DiceBear Lorelei, CC0) and a plain outline for a person. The face is always the
 same one for a name. Beside the board stand picture, title, name, rating and flag, with the captured pieces under them; the name always
 stands at the top, also while nothing is captured. A title is a small filled badge (`ui/Title.svelte`): one colour per rank, grey for anything made up.
+During a game a bot speaks (`play/talk.ts` decides when, `play/voices.ts` and `voices-more.ts` have the lines, one voice per bot; a fork or pin of its own it mentions only once it has won the piece): only after its own move has landed, never naming a better move, at most every few moves; always in the same place, hanging right under its picture with a tip towards it, in room kept above the "Your move" line, with a soft sound of its own (`talk`); the words stay while the player thinks. Not on the board: a bubble that turns up somewhere else each time was tried and is unwanted. "Chat" beside the other aids switches it off.
+Seven bots are real players (`REAL` in `people.svelte.ts`): a real photo under a free licence (`public/players`, credited in their window), their highest FIDE rating, their own openings and a style.
 Who someone is gets changed in a window (`play/PlayerCard.svelte`), opened from the name beside the board or a bot's pencil;
 forms do not unfold inside a list. In a review any move can be tried for both sides (`review/explore.svelte.ts`). What was tried
 stands in the move list under the move it replaces; there is no button for it, a move on the board starts it. Stockfish's best moves for whatever position is on the board
@@ -269,17 +271,22 @@ system's reduced-motion setting cuts everything to 1 ms.
 - **Squares runs**: seconds, questions, bonus seconds and "within" are four free numbers; 0 means none. The clock stands still while
   an answer is shown.
 - **Squares times**: the board shows one run (the last, or an older one) with every answer listed beside it, or the usual time over all runs.
+- **Updating** (`ui/Updating.svelte`): "Start again" and "Update now" cover the whole window with one animation: the first rank of the board in use, from edge to edge, and a pawn that walks it as the work goes on. Its squares light up behind it; on the last one it becomes a queen and the new version opens out of the dark. One line says what happens, no program output. When a step fails the pawn falls, the old version still runs, and the output is behind "What went wrong".
 - **Jump list** (`Ctrl K` or `/`): any page or game by opponent or opening.
 - **Openings** are recognised by position: the most played moves, followed for as long as 35% of the games go along.
-- **Path** (`course/Path.svelte`): an opening course is a stairway of thick blocks, easy at the top, sharp at the bottom. Every variation has a sign of its own (`[Icon]` in the
-  course file, drawings in `course/signs.ts`), standing on the block; never the same sign twice in a course, and never a plain chess piece for all of them. Each of the four parts has
-  its own colour (green, orange, red, plum): the only place where colour means "part". Yellow and raised is the variation at hand, a green check is known. A block rises under the pointer and sinks when pressed.
+- **Path** (`course/Path.svelte`): an opening course is a list of chapters, one for each thing the opponent can do, easy at the top, sharp at the bottom. A chapter is one row (number, name, their moves,
+  progress); one is open at a time and shows its variations as a stairway of thick blocks. Every variation has a sign of its own (`[Icon]` in the
+  course file, drawings in `course/signs.ts`), standing on the block; never the same sign twice in a course, and never a plain chess piece for all of them. Each chapter has
+  its own colour (`--s1` to `--s8`): the only place where colour means "part". Yellow and raised is the variation at hand, a green check is known. A block rises under the pointer and sinks when pressed.
   What lies further on is grey with a lock and lights up when it opens; the next one to do breathes. The dashes under a name are its lines and fill while they are played, and the
   player's own picture stands on the block at hand. Each part has a person who plays the other side (`course/cast.ts`), and in a round the seat is taken by whoever really played the move.
+- **Side replies**: under the lines of a variation stands "What if they play something else?", sorted by the position they come from, with how often people play it. They are extra: a variation counts as
+  known without them, and they are learned at most eight at a time.
 - The path can be put away (Hide, key P) and stays away until asked for again (`coursePath`); its button then stands in the head of what is left. Board and panel then stand
   in the middle as on Play (`.paired`): a narrow text never lies at the left of a wide empty side.
 - **Shelf** (`course/Shelf.svelte`, `#/courses`): the courses are never a menu. The one learned last lies on top, large, with what comes next and the page's one primary button; the others are cards below it.
   The cover (`course/Diorama.svelte`) is the opening itself on a small board in three dimensions (`course/stage.ts`, three.js; the Staunton set in `course/set` is CC0), seen from the player's corner, in the colour of the course (`[Colour]`, `[Cover]`, `[Blurb]` in the first
+  The first time the page is opened, all covers in sight appear together, and only then the opening plays, once. After that a cover is a kept picture that is there at once; it plays again only when the pointer rests on it (300 ms).
   game of the file). It plays the opening through once on arrival and again under the pointer, while the board turns into place; without WebGL it is drawn flat in the player's own pieces; with animation off it stands still. The arrow before the name of a course leads back here.
 - **Coach** (`course/Coach.svelte`): everything a lesson has to say comes from one person in one bubble, right above the buttons: notes, hints, verdicts. She nods or shakes her head, the bubble
   turns green or red for a moment. Short, concrete sentences; no exclamation marks, no points or streaks.

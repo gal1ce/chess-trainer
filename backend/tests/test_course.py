@@ -18,9 +18,12 @@ def test_file(cid):
     c = course.load(cid)
     vs = c["variations"]
     assert len({v["id"] for v in vs}) == len(vs)
-    assert [v["stage"] for v in vs] == sorted(v["stage"] for v in vs), "from easy to hard"
+    assert [v["stage"] for v in vs] == sorted(v["stage"] for v in vs), "chapter by chapter"
+    assert {v["stage"] for v in vs} == set(range(1, len(c["chapters"]) + 1)), "no empty chapter"
     for v in vs:
-        assert 1 <= v["stage"] <= len(course.STAGES) and v["piece"] and v["about"]
+        assert v["piece"] and v["about"]
+        assert v["lines"][0]["also"] is None, "the main line comes first"
+        assert all(("w" if l["also"] % 2 == 0 else "b") != c["side"] for l in v["lines"] if l["also"] is not None), "a side reply is theirs"
         assert all(len(l["moves"]) >= v["key"] - 1 for l in v["lines"][:1])
         if v["other"]:
             continue
@@ -92,7 +95,7 @@ def test_reply_is_what_they_played(met):
         r = course.reply("london", moves, random.Random(seed))
         assert (r["san"], r["source"], r["n"]) == ("Nc6", "games", 6), "the 350 is below the limit"
         assert r["who"]["elo"] == 640 and r["who"]["result"] == "win" and not r["who"]["site"], "someone who really played it"
-    assert course.get("london")["variations"][1]["met"]["n"] == 6
+    assert next(v for v in course.get("london")["variations"] if v["id"] == "mirror")["met"]["n"] == 6
     db.set_setting("met_min", 0)
     try:
         assert course.reply("london", moves)["total"] == 7
@@ -198,7 +201,7 @@ def test_listing(met):
     london = next(c for c in all_ if c["id"] == "london")
     assert london["met"] == {"n": 6, "w": 6}, "each game once, only above the limit"
     assert not any(c["met"]["n"] for c in all_ if c["side"] == "b"), "they were played with White"
-    assert london["cover"][:3] == ["d2d4", "d7d5", "c1f4"] and london["variations"] == 29
+    assert london["cover"][:3] == ["d2d4", "d7d5", "c1f4"] and london["variations"] == 38
     assert all(c["blurb"] and c["colour"].startswith("#") for c in all_)
     assert len({c["colour"] for c in all_}) == len(all_), "told apart by their colour"
 
@@ -246,6 +249,15 @@ def test_reply_knows_a_position_by_another_road():
     assert r["source"] == "course" and r["uci"] in {"e4g3", "e4c5", "f1d3", "e4g5", "d1f3", "e4c3"}
 
 
+def test_blunders_are_not_played_as_often_as_real_replies():
+    c = course.load("french-advance")
+    moves = "e2e4 e7e6 d2d4 d7d5 e4e5 c7c5 c2c3 b8c6 g1f3 d8b6 a2a3 c5d4 c3d4".split()
+    got = course.reply("french-advance", moves)
+    shares = course._as_often(c, course._board(moves).epd())
+    assert got["source"] == "course" and "b6d4" not in shares, "nobody gives the queen for a pawn there"
+    assert shares["g8e7"] == 61
+
+
 def test_a_game_from_a_position():
     setup = '[SetUp "1"]\n[FEN "4k3/8/8/8/8/8/3P4/4K3 w - - 0 1"]\n\n'
     assert course._first_moves(f'{setup}1. d4 Kd7 *') == [("4k3/8/8/8/8/8/3P4/4K3 w - -", "d2d4"), ("4k3/8/8/8/3P4/8/8/4K3 b - -", "e8d7")]
@@ -259,3 +271,34 @@ def test_a_course_for_black():
     assert all(v["key"] % 2 and v["piece"][0] == "w" for v in c["variations"]), "known by what White does"
     assert course.judge("open-game", ["e2e4", "e7e5", "g1f3"], None)["best"]["san"] == "Nc6"
     assert course.reply("open-game", ["e2e4", "e7e5"])["uci"]
+
+
+def test_why(monkeypatch):
+    from app import claude, explain
+    on = {"claude_on": False, "there": False}
+    monkeypatch.setattr(claude, "enabled", lambda asked=False: on["there"] and (asked or on["claude_on"]))
+    r = course.why("london", ["d2d4", "d7d5", "c1f4"])
+    assert "bishop" in r["template"]["why_not"] and r["facts"]["course"]["continues"][0] == "Nf6" and r["status"] == "facts"
+    assert explain.by_key(r["key"])["template"] == r["template"]
+    asked = []
+    prose = {"why_not": "Bf4 brings the bishop out before e3.", "what_to_notice": "Nf6 is the usual answer.", "what_best_does": "", "line_notes": []}
+    assert r["ask"] is None
+    on["there"] = True                                      # switched off, but this one can be asked for
+    line = ["d2d4", "d7d5", "c1f4"]
+    assert course.why("london", line)["status"] == "facts" and course.why("london", line)["ask"]
+    assert course.why("london", line, asked=True)["status"] == "queued" and explain.by_key(r["key"])["status"] == "queued"
+    monkeypatch.setattr(claude, "run", lambda *a: asked.append(a) or prose)
+    b = chess.Board()
+    for u in ("d2d4", "d7d5"):
+        b.push_uci(u)
+    ctx = {"fen": b.fen(), "uci": "c1f4", "why": {"reader": "White", "course": r["facts"]["course"]}}
+    assert explain.run_job(r["key"], ctx) == "defer"
+    explain.run_job(r["key"], ctx | {"user": True, "asked": True})
+    assert explain.by_key(r["key"])["prose"] == prose
+    assert "their own move" in asked[0][0] and "why a move is played" in asked[0][1]
+    # a move the course does not know, and one of the opponent's
+    assert course.why("london", ["d2d4", "d7d5", "a2a3"])["facts"]["course"] is None
+    assert course.why("london", ["d2d4", "d7d5"])["facts"]["side"] == "Black"
+    assert explain.key(b.fen(), "c1f4") != r["key"]
+    with pytest.raises(ValueError):
+        course.why("london", [])

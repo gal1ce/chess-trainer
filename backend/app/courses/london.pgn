@@ -1,7 +1,14 @@
 [Event "London System"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
 [Colour "#b0483f"]
 [Cover "setup"]
 [Blurb "One setup against almost everything: bishop to f4, pawns on c3, d4 and e3. Little to memorise, and a real attack on the king behind it."]
+[Chapters "The house you build|...d5 and ...e6; Black copies you|...Nc6, ...Bf5 or ...c6; The pawn on c5|...c5, often with ...Qb6; The bishop on g7|...g6, ...d6 or ...b6; First moves that wait|...c6, ...d6, ...g6, ...b6 and others; Pawns thrown at you|...e5, ...f6 or ...f5; Other ways to play it|You leave the usual road"]
 [Id "setup"]
 [Name "The setup"]
 [Icon "blueprint"]
@@ -9,51 +16,72 @@
 [Key "8"]
 [About "Black develops quietly with ...e6 and ...Bd6. This is the shape every other line starts from."]
 
-1. d4 {Takes the centre and opens the way for the bishop on c1.} d5 2. Bf4 {The London move. The bishop comes
-out before e3 closes the door behind it.} Nf6 3. e3 {Holds d4 and lets the other bishop out.} e6 4. Nf3
-{Develops and keeps an eye on e5, the square this opening is about.} Bd6 5. Bg3 {Let Black take if they want:
-hxg3 opens the h-file for your rook.} O-O 6. Bd3 {Points at h7, right where Black has just castled.} c5 7. c3
-{The pawns on c3, d4 and e3 are the London triangle. Nothing gets through it easily.} Nc6 8. Nbd2 {The last
-minor piece. From here it supports e4 and Ne5.} b6 (8... Re8 9. Ne5 {The knight settles on e5. If Black takes
-it, your pawn takes back and pushes the f6 knight away.}) 9. Ne5 {The knight settles on e5, where pieces and
-pawns support it. Next comes f4.} Bb7 10. f4 {Now the knight cannot be shifted by taking it once. Your attack
-on the king is ready to start.} *
+1. d4 { Takes the centre and opens the way for the bishop on c1. } 1... d5 2. Bf4
+{ The London move. The bishop comes
+out before e3 closes the door behind it. } 2... Nf6 3. e3
+{ Holds d4 and lets the other bishop out. } 3... e6 4. Nf3
+{ Develops and keeps an eye on e5, the square this opening is about. } 4... Bd6 ( 4... c5 { [%also 25] } 5.
+c3 { The triangle, as always against ...c5. } ) 5. Bg3
+{ Let Black take if they want:
+hxg3 opens the h-file for your rook. } 5... O-O ( 5... Ne4 { [%also 11] } 6.
+Bd3 { Do not hurry to take it. The bishop hits the knight, and if it takes on g3 your h-file opens. } 6...
+Nxg3 7. hxg3 h6 8. c4 ) ( 5... Nc6 { [%also 9] } 6. Nbd2
+{ Black's c-pawn is blocked, so d4 is safe. Develop. } 6... Bxg3 7. hxg3 O-O 8. Ne5 ) ( 5... c5 { [%also 8] }
+6. Nbd2 { The setup can be built in any order. c3 comes next. } 6... O-O 7. c3 Nc6 8. Bd3 ) 6. Bd3
+{ Points at h7, right where Black has just castled. } 6... c5 ( 6... b6 { [%also 18] } 7. c3
+{ The triangle first. Black's bishop goes to b7, and nothing else changes. } 7... Bb7 8. Nbd2 c5 9. O-O ) 7.
+c3 { The pawns on c3, d4 and e3 are the London triangle. Nothing gets through it easily. } 7... Nc6 8. Nbd2
+{ The last
+minor piece. From here it supports e4 and Ne5. } 8... b6 ( 8... Re8 9. Ne5
+{ The knight settles on e5. If Black takes
+it, your pawn takes back and pushes the f6 knight away. } ) 9. Ne5
+{ The knight settles on e5, where pieces and
+pawns support it. Next comes f4. } 9... Bb7 ( 9... Bxe5
+{ [%also 0] } 10. dxe5 { Take back with the pawn. It pushes the f6 knight away. } 10... Nd7 11. f4 f5 12.
+exf6 ) ( 9... Nxe5 { [%also 0] } 10. dxe5
+{ The pawn takes back and attacks the bishop and the knight at once. One of them is lost. } ) 10. f4
+{ Now the knight cannot be shifted by taking it once. Your attack
+on the king is ready to start. } *
 
 [Event "London System"]
-[Id "mirror"]
-[Name "The mirror knight"]
-[Icon "flip-horizontal"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Id "offer"]
+[Name "The knight comes later"]
+[Icon "door-open"]
 [Stage "1"]
-[Key "4"]
-[About "Black answers with ...Nc6 and blocks their own c-pawn. The reply you meet most."]
+[Key "6"]
+[About "Black plays ...e6 and ...Bd6 before the knight. One of the replies you meet most, and it changes nothing for you."]
 
-1. d4 d5 2. Bf4 Nc6 3. e3 {Same setup. The knight on c6 stands in front of the c-pawn, so Black will find it
-hard to attack d4.} Nf6 (3... Bf5 4. Bb5 {Pins the knight to the king. With ...Nc6 played early this is worth
-having.} e6 5. Nf3 Bd6 6. Ne5 {A second attacker on c6.}) (3... e5 {A pawn given away: it is attacked twice
-and defended once.} 4. dxe5 g5 {Trying to win the pawn back by force.} 5. Bg3) 4. Nf3 e6 (4... Bg4 5. Be2
-{Breaks the pin at once.} e6 6. c4 {With the c6 knight in the way Black cannot answer this in the usual
-manner.}) 5. Bd3 {Back to the normal shape. If the knight goes to b4, the bishop steps back to e2 and the
-knight has to leave again.} Bd6 (5... Nb4 6. Be2 {The bishop only steps back. The knight on b4 will be chased
-away by c3.} c5 7. c3 Nc6 8. Nbd2) 6. Bg3 O-O 7. O-O {King safe first. Then c4 opens the centre while the
-knight on c6 blocks Black's own pawn.} b6 8. c4 *
-
-[Event "London System"]
-[Id "bishop"]
-[Name "The other bishop out"]
-[Icon "copy"]
-[Stage "1"]
-[Key "4"]
-[About "Black copies you with ...Bf5. The b7 pawn is left without its guard."]
-
-1. d4 d5 2. Bf4 Bf5 3. e3 e6 (3... Nf6 4. c4 {Hits the centre at once. The queen is coming to b3, where b7 has
-lost its guard.} e6 5. Nc3) 4. c4 {The bishop has left c8, so the queen's side is thin. Open it.} Nf6 (4...
-Bxb1 5. Rxb1 Bb4+ 6. Ke2 {Looks odd and is right. Blocking with the queen loses her, and soon the bishop on b4
-will be the one in trouble.}) (4... Bb4+ 5. Nc3) 5. Nc3 {Develops and adds weight on d5.} c6 (5... Bb4 6. Qb3
-{Attacks the bishop and the b7 pawn behind it.}) 6. Qb3 {Looks at b7. Black has to find a way to guard it.}
-Qb6 7. c5 {Gains space with tempo. If the queens come off, your a-file opens and the b-pawn can march.} Qxb3
-8. axb3 *
+1. d4 d5 ( 1... e6 2. Bf4 { The same move against everything. } 2... d5 ( 2... c5 { [%also 11] } 3. e3
+{ Hold d4 with a pawn. If Black takes, the e-file opens for you. } 3... cxd4 ( 3... Nc6 { [%also 13] } 4. c3
+{ The triangle. Nothing gets through on d4. } 4... Nf6 5. Nf3 ) 4. exd4 Nc6 ( 4... d5 { [%also 29] } 5. Nf3
+{ The open e-file. Knight to f3, pawn to c3, bishop to d3: always the same. } 5... Nc6 6. c3 Nf6 7. Nbd2 ) (
+4... Nf6 { [%also 16] } 5. c3 { Holds d4. The open e-file, by another road. } ) 5. Nf3 ) ( 2... d6
+{ [%also 8] } 3. Nf3 { Covers e5, the square Black's pawn wants to reach. } 3... h6 ( 3... Be7 { [%also 15] }
+4. Nbd2 { Prepares e4. Black has left that square alone. } 4... Nf6 5. e4 O-O 6. c3 ) ( 3... Nf6
+{ [%also 14] } 4. e3 { Quiet and good. You are back in your own shapes. } 4... Be7 5. h3 O-O 6. c4 ) ( 3...
+Ne7 { [%also 8] } 4. e4 { The knight on e7 does not look at e4, so take the whole centre. } 4... Nd7 5. h4 a6
+6. Bd3 ) 4. e4 a6 5. Bd3 ) 3. e3 ) 2. Bf4 e6 3. e3 { Your usual move. Black has only changed the order. }
+3... Bd6 ( 3... Nc6 { [%also 6] } 4. Nf3 { With a knight on c6 nothing presses on d4. } 4... Bd6 5. Bg3 Bxg3
+6. hxg3 ) 4. Bg3 { Step back and let Black decide. Taking on g3 opens the h-file for you. } 4... Nf6 ( 4...
+Bxg3 5. hxg3 { Towards the centre, and your rook looks at h7 before Black has castled. } 5... Nf6 ( 5... h6
+{ [%also 20] } 6. c4 { Black spends a move on h7, so you spend one on the centre. } 6... Nf6 7. g4 c5 8. dxc5
+) ( 5... Nc6 { [%also 16] } 6. Nf3 { Black's c-pawn is blocked. Develop and look at e5. } 6... Nf6 7. Nbd2
+O-O 8. Ne5 ) ( 5... Qd6 { [%also 10] } 6. c4 { Hits d5 before Black has moved a knight. } 6... Nf6 7. Nc3
+dxc4 8. Nf3 ) 6. Nf3 ) 5. Nf3 { And you are back in the setup. } *
 
 [Event "London System"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
 [Id "hold"]
 [Name "The modest bishop"]
 [Icon "shield"]
@@ -61,169 +89,286 @@ Qb6 7. c5 {Gains space with tempo. If the queens come off, your a-file opens and
 [Key "8"]
 [About "Black puts the bishop on e7 and does not offer a trade."]
 
-1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. Nf3 Be7 5. Bd3 {Nobody is asking the f4 bishop to move, so it stays.} O-O
-(5... Nh5 6. Bg3 {Let them take: hxg3 gives your rook the h-file.} Nxg3 7. hxg3) 6. Nbd2 c5 7. c3 Nc6 8. h3
-{Makes a home on h2, so ...Nh5 no longer wins the bishop.} b6 9. O-O Bb7 10. Ne5 *
+1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. Nf3 Be7 5. Bd3 { Nobody is asking the f4 bishop to move, so it stays. } 5...
+O-O ( 5... Nh5 6. Bg3 { Let them take: hxg3 gives your rook the h-file. } 6... Nxg3 7. hxg3 ) 6. Nbd2 c5 7.
+c3 Nc6 8. h3 { Makes a home on h2, so ...Nh5 no longer wins the bishop. } 8... b6 9. O-O Bb7 10. Ne5 *
 
 [Event "London System"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
 [Id "trade"]
 [Name "Trading bishops"]
 [Icon "handshake"]
-[Stage "2"]
+[Stage "1"]
 [Key "9"]
 [About "Black gives up the good bishop on g3 and opens a file for you."]
 
-1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. Nf3 Bd6 5. Bg3 Bxg3 6. hxg3 {Always towards the centre. The rook on h1 is
-developed without moving.} O-O (6... c5 7. c3 Nc6 8. Nbd2) 7. Bd3 {Bishop and rook now look at the same pawn:
-h7.} c5 (7... Nbd7 8. Nbd2 c5 9. c3) (7... h6 8. Nbd2) 8. c3 Nc6 9. Nbd2 {Finish the setup before attacking.
-The h-file will not run away.} Re8 {Careless: it leaves h7 alone.} 10. Ne5 {Opens the queen's road to h5.
-Rook, bishop and queen all meet on h7.} *
+1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. Nf3 Bd6 5. Bg3 Bxg3 6. hxg3
+{ Always towards the centre. The rook on h1 is
+developed without moving. } 6... O-O ( 6... c5 7. c3 Nc6 8.
+Nbd2 ) ( 6... Nc6 { [%also 32] } 7. Nbd2
+{ The c-pawn is blocked and the bishops are gone. Next the other knight goes to e5. } 7... O-O 8. Ne5 g6 9.
+Bb5 ) 7. Bd3 { Bishop and rook now look at the same pawn:
+h7. } 7... c5 ( 7... Nbd7 8. Nbd2 c5 9. c3 ) ( 7...
+h6 8. Nbd2 ) 8. c3 Nc6 9. Nbd2 { Finish the setup before attacking.
+The h-file will not run away. } 9... Re8
+{ Careless: it leaves h7 alone. } 10. Ne5
+{ Opens the queen's road to h5.
+Rook, bishop and queen all meet on h7. } *
 
 [Event "London System"]
-[Id "pawns"]
-[Name "The pawn at c5"]
-[Icon "hand-fist"]
-[Stage "2"]
-[Key "6"]
-[About "The most natural plan for Black: ...c5 and ...Nc6, straight at d4."]
-
-1. d4 d5 2. Bf4 Nf6 3. e3 c5 4. c3 {Guards d4, so that a capture there can be answered with a pawn.} Nc6 (4...
-e6 5. Nf3 {Guards e5 and gets ready to castle.} Nc6 6. Nbd2) 5. Nf3 e6 (5... Bg4 6. Nbd2 {Guards the f3
-knight, so the pin means nothing.} e6 7. Bd3) 6. Nbd2 Bd6 (6... Be7 7. h3 {A square on h2 for the bishop.} O-O
-8. Bd3 b6 9. O-O) (6... Nh5 7. Bg5 {Steps aside with a tempo on the queen.}) 7. Bg3 O-O 8. Bd3 {The same
-picture as in the setup, reached by another road.} Qe7 9. Ne5 {Before Black can play ...e5.} *
-
-[Event "London System"]
-[Id "queen"]
-[Name "The queen at b2"]
-[Icon "crown"]
-[Stage "2"]
-[Key "8"]
-[About "...Qb6 attacks the pawn your bishop left behind."]
-
-1. d4 d5 2. Bf4 Nf6 3. e3 c5 4. c3 Qb6 5. Qb3 {Guards b2 and offers a trade that opens your a-file.} c4 (5...
-Qxb3 6. axb3 {The a-file is open and the rook already stands on it.} Nc6 7. Nf3) (5... Nc6 6. Nd2 {No hurry.
-Let Black be the one to trade.}) 6. Qc2 {Black has locked the centre. That makes your e4 break stronger.} Nc6
-(6... Bf5 {Looks clever: if you take the bishop, ...Qxb2 hits the rook in the corner.} 7. Qxf5 {Take it
-anyway.} Qxb2 8. Qc8# {The bishop that left c8 was the one guarding it.}) 7. Nd2 {Supports e4, the break this
-structure asks for.} g6 8. e4 {Now. Black's queen and knight are not ready for an open centre.} *
-
-[Event "London System"]
-[Id "englund"]
-[Name "The Englund Gambit"]
-[Icon "gift"]
-[Stage "2"]
-[Key "2"]
-[About "1...e5 gives a pawn for one trap. Know the trap and you are simply better."]
-
-1. d4 e5 2. dxe5 {Take it.} Nc6 (2... d6 3. Nf3 {Develop. The extra pawn may go back.} dxe5 4. Qxd8+ Kxd8 5.
-Nxe5 {The knight takes the pawn and looks at f7, where it would hit king and rook.}) (2... Bc5 3. Nf3 {Guards
-e5 and covers g5 and d4.} d6 4. Bf4 {The London bishop holds e5.} Nc6 5. e3) 3. Nf3 {Guards the pawn with a
-developing move.} Qe7 4. Bf4 {Holds e5. Black will now give the check the gambit is about.} Qb4+ 5. Bd2 {The
-only good answer: it blocks and attacks the queen.} Qxb2 6. Nc3 {The move to remember. Bc3 loses to ...Bb4.
-Now Nb5 or Rb1 is coming with tempo.} Bb4 (6... Nb4 7. Nd4 {Guards c2 and b5.}) 7. Rb1 {Chases the queen while
-Black is undeveloped.} Qa3 8. Rb3 {Again with tempo.} Qa5 9. e4 *
-
-[Event "London System"]
-[Id "center"]
-[Name "The pawn thrown at e5"]
-[Icon "baseball"]
-[Stage "2"]
-[Key "4"]
-[About "2...e5 gives up a pawn to chase the bishop. It costs Black more than it brings."]
-
-1. d4 d5 2. Bf4 e5 {Gives a pawn to gain moves on the bishop.} 3. Bxe5 {Free. There is nothing behind it.} f6
-(3... Nc6 4. Nf3 {Guards the bishop. Black has nothing for the pawn.}) 4. Bg3 {Back to safety, a pawn up.} Nc6
-(4... Bd6 5. e3 {If Black takes on g3, the h-file opens for you.} Bxg3 6. hxg3) 5. e3 Nh6 6. c4 *
-
-[Event "London System"]
-[Id "storm"]
-[Name "The pawn storm"]
-[Icon "cloud-lightning"]
-[Stage "2"]
-[Key "4"]
-[About "...f6 and ...g5 chase the bishop and leave the king without a roof."]
-
-1. d4 d5 2. Bf4 f6 3. e3 {Do not chase anything. The holes round Black's king will still be there.} g5 {Now
-there is no pawn left to block the way to e8.} (3... Nc6 4. Bb5 {Pins the knight, so ...e5 loses its support.}
-e5 5. dxe5 fxe5 6. Qh5+ {The f-pawn is gone, so the king can be checked from here.} g6 7. Qxe5+ Qe7 8. Qxh8
-{The rook in the corner was the point.}) (3... Bf5 4. c4 {Open the centre while Black has made no developing
-move with a knight.}) 4. Qh5+ {Before saving the bishop. The king has to walk.} Kd7 5. Bg3 {Now the bishop
-goes home. Black's king stands in the way of everything.} c6 6. h4 {Break up the pawns while the king is out.} *
-
-[Event "London System"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
 [Id "check"]
 [Name "The early check"]
 [Icon "siren"]
-[Stage "2"]
+[Stage "1"]
 [Key "4"]
 [About "...Bb4+ meets c3, and the bishop has wasted a move."]
 
-1. d4 e6 2. Bf4 Bb4+ 3. c3 {Blocks with a pawn you wanted to move anyway.} Ba5 (3... Be7 4. e3 Nf6 5. Bd3
-{Your setup with a move extra.}) (3... Bd6 4. Bxd6 {Doubles Black's pawns.} cxd6 5. e4 {The bishop is gone
-from your side, so the pawns may take the whole centre.}) 4. e3 {No need to chase the bishop. It is out of
-play on a5.} Nf6 5. Nf3 d5 (5... O-O 6. Bd3 d5 7. O-O) 6. Bd3 O-O 7. O-O *
+1. d4 e6 2. Bf4 Bb4+ 3. c3 { Blocks with a pawn you wanted to move anyway. } 3... Ba5 ( 3... Be7 4. e3 Nf6 5.
+Bd3 { Your setup with a move extra. } ) ( 3... Bd6 4. Bxd6 { Doubles Black's pawns. } 4... cxd6 5. e4
+{ The bishop is gone
+from your side, so the pawns may take the whole centre. } ) ( 3... Bxc3+ { [%also 0] }
+4. Nxc3 { Take with the knight and develop it. Black gave a bishop for a pawn. } ) 4. e3
+{ No need to chase the bishop. It is out of
+play on a5. } 4... Nf6 5. Nf3 d5 ( 5... O-O 6. Bd3 d5 7. O-O ) 6.
+Bd3 O-O 7. O-O *
 
 [Event "London System"]
-[Id "indian"]
-[Name "The King's Indian wall"]
-[Icon "wall"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Id "mirror"]
+[Name "The mirror knight"]
+[Icon "flip-horizontal"]
 [Stage "2"]
-[Key "6"]
-[About "...g6, ...Bg7 and ...d6. Black waits, then plays ...e5 or ...c5."]
-
-1. d4 Nf6 2. Bf4 {The same move against everything.} g6 3. e3 Bg7 4. Nf3 {Also stops ...e5 for now.} d6 (4...
-O-O 5. Be2 {Against a fianchetto the bishop has nothing to do on d3. Here it is safe from ...e5-e4.} d6 6. h3)
-5. h3 {A home on h2. In this line Black will hunt the bishop with ...Nh5.} O-O (5... c5 6. Be2) 6. Be2 c5
-(6... Nbd7 7. O-O Qe8 {Prepares ...e5.} 8. c4 {Take space on the queen's side, because Black is busy on the
-other one.} e5 9. Bh2) (6... Nc6 7. O-O) 7. c3 {The triangle again. It makes the bishop on g7 stare at a
-wall.} b6 (7... cxd4 8. exd4 {With the e-pawn, so the e-file opens for your rook.}) (7... Qb6 8. Qb3 {The same
-answer to ...Qb6 as always.}) 8. O-O Bb7 9. Nbd2 *
-
-[Event "London System"]
-[Id "classic"]
-[Name "The classic move order"]
-[Icon "vinyl-record"]
-[Stage "2"]
-[Key "6"]
-[About "2.Nf3 first and the bishop a move later. It avoids some sharp replies, but it lets ...c5 come sooner."]
-[Other "1"]
-
-1. d4 d5 (1... Nf6 2. Nf3 e6 3. Bf4 c5 4. e3) 2. Nf3 {The knight first. e5 is covered before anything else.}
-Nf6 (2... e6 3. Bf4 Nf6 4. e3) 3. Bf4 {Now the London.} c5 4. e3 Nc6 5. Nbd2 {c3 can wait a move. Black shows
-the plan first.} e6 6. c3 {And you are back in the setup.} *
-
-[Event "London System"]
-[Id "counter"]
-[Name "The Steinitz Countergambit"]
-[Icon "boxing-glove"]
-[Stage "3"]
 [Key "4"]
-[About "2...c5 at once. Black attacks d4 before you are set up."]
+[About "Black answers with ...Nc6 and blocks their own c-pawn. The reply you meet most."]
 
-1. d4 d5 2. Bf4 c5 3. e3 {Calm and strong: d4 is held, and dxc5 is now a threat.} cxd4 (3... Nc6 4. c3 {Back
-to familiar ground.} Nf6 5. Nf3) (3... e6 4. c3) 4. exd4 {The e-file opens for your rook.} Nc6 5. c3 {Now
-nothing can get at d4.} Nf6 6. Bd3 {Takes f5 away from Black's bishop.} Bg4 (6... g6 7. Nf3 Bg7 8. h3) 7. Qb3
-{The bishop has left c8, so b7 is loose. You know this one.} Qd7 8. Nd2 *
+1. d4 d5 2. Bf4 Nc6 3. e3
+{ Same setup. The knight on c6 stands in front of the c-pawn, so Black will find it
+hard to attack d4. } 3...
+Nf6 ( 3... Bf5 4. Bb5 { Pins the knight to the king. With ...Nc6 played early this is worth
+having. } 4... e6
+( 4... a6 { [%also 26] } 5. Bxc6+ { Take it. Black gets doubled pawns on the c-file, and they stay weak. }
+5... bxc6 6. Nf3 Nf6 7. c4 ) ( 4... Qd7 { [%also 17] } 5. Nf3
+{ Develop. The knight will jump to e5 and hit the queen and c6. } 5... a6 6. Ne5 Qe6 7. Bxc6+ ) ( 4... Nf6
+{ [%also 15] } 5. Nf3 { Develop. Ne5 comes next, with a second attacker on c6. } 5... e6 ( 5... a6
+{ [%also 29] } 6. Bxc6+ { Take, then open the centre with c4 while Black's pawns are broken. } 6... bxc6 7.
+c4 ) ( 5... Qd7 { [%also 14] } 6. Nbd2 { Supports the other knight before it jumps to e5. } 6... a6 7. Ne5
+Qe6 8. Bxc6+ ) ( 5... Bd7 { [%also 11] } 6. Nbd2
+{ The pin is gone, so nothing is urgent. Finish your setup. } 6... e6 7. c3 Bd6 8. O-O ) 6. Ne5 Bd6 7. Nxc6 )
+( 4... Bd7 { [%also 8] } 5. Nf3 { Black has moved one bishop twice. Develop. } 5... a6 6. Bxc6 Bxc6 7. Ne5 )
+5. Nf3 Bd6 ( 5... a6 { [%also 22] } 6. Bxc6+
+{ Take at once. Black gets doubled pawns on the c-file, and they stay weak. } 6... bxc6 7. Nbd2 Bd6 8. O-O )
+( 5... Ne7 { [%also 14] } 6. c3 { No hurry. The pin holds, so build the triangle. } 6... a6 7. Be2 Ng6 8. Bg3
+) ( 5... Nf6 { [%also 10] } 6. Ne5 { Now two pieces attack the pinned knight. } 6... Bd6 7. Nxc6 Qd7 8. Nxa7
+) ( 5... Bb4+ { [%also 8] } 6. c3 { Blocks the check and chases the bishop with one move. } 6... Bd6 7. Nbd2
+a6 8. Ba4 ) ( 5... Qd7 { [%also 8] } 6. Ne5 { Hits the queen and the pinned knight together. } 6... Qc8 7.
+Nxc6 Qd7 8. Nxa7 ) 6. Ne5 { A second attacker on c6. } ) ( 3... e5
+{ A pawn given away: it is attacked twice
+and defended once. } 4. dxe5 g5
+{ Trying to win the pawn back by force. } ( 4... Nxe5 { [%also 10] } 5. Bxe5
+{ The bishop on f4 was guarding the pawn. You win a knight for it. } ) 5. Bg3 ) ( 3... a6 { [%also 8] } 4.
+Nf3 { Black stops Bb5 and spends a move on it. Develop. } 4... Nf6 ( 4... Bg4 { [%also 20] } 5. h3
+{ Ask the bishop. If it takes, the queen takes back and you have the two bishops. } 5... Bxf3 6. Qxf3 e6 7.
+c3 ) ( 4... h6 { [%also 19] } 5. Bd3 { Another small move from Black. You put a piece on its best square. }
+5... Nf6 6. c3 Bg4 7. Nbd2 ) 5. c4 e6 ( 5... Bg4 { [%also 26] } 6. Nbd2
+{ Guards the f3 knight, and the pawn on c4 as well. } 6... e6 7. a3 Bd6 8. Bg3 ) ( 5... dxc4 { [%also 14] }
+6. Bxc4 { The bishop takes back and stands well. Black has given up the centre. } 6... Bf5 7. Nbd2 e6 8. O-O
+) 6. Nbd2 ) 4. Nf3 e6 ( 4... Bg4 5. Be2 { Breaks the pin at once. } 5... e6 ( 5... Bxf3 { [%also 15] } 6.
+Bxf3 { Take back with the bishop. Your pawns stay whole and you have the two bishops. } 6... e6 7. Nd2 h6 8.
+c4 ) ( 5... Ne4 { [%also 6] } 6. O-O { The knight attacks nothing that falls. Castle. } 6... e6 7. h3 h5 8.
+c4 ) 6. c4 { With the c6 knight in the way Black cannot answer this in the usual
+manner. } ) ( 4... Bf5
+{ [%also 27] } 5. c4
+{ The bishop has left c8, so open the queen's side. If Black takes on c4, your bishop takes back. } 5... e6 (
+5... dxc4 { [%also 26] } 6. Bxc4 { The bishop on f1 was guarding the pawn. It takes back and is developed. }
+6... e6 7. Nbd2 Bd6 8. Bg5 ) ( 5... Nb4 { [%also 7] } 6. Qa4+
+{ Black wants the fork on c2, but your check comes first and wins the knight. } 6... c6 7. Qxb4 e5 8. Qxb7 )
+6. Nbd2 Bd6 7. Bg3 ) 5. Bd3
+{ Back to the normal shape. If the knight goes to b4, the bishop steps back to e2 and the
+knight has to leave again. }
+5... Bd6 ( 5... Nb4 6. Be2 { The bishop only steps back. The knight on b4 will be chased
+away by c3. } 6...
+c5 7. c3 Nc6 8. Nbd2 ) ( 5... Bb4+ { [%also 13] } 6. c3
+{ The pawn move you wanted anyway, and the bishop has to move again. } 6... Bd6 7. Nbd2 Nd7 8. Bxd6 ) ( 5...
+Be7 { [%also 9] } 6. c3 { The triangle. Your bishop stays on f4, because nobody attacks it. } 6... O-O 7.
+Nbd2 Bd6 8. h4 ) 6. Bg3 O-O ( 6... Bxg3 { [%also 38] } 7. hxg3
+{ The h-file opens, and your bishop on d3 already looks at h7. } 7... Bd7 8. Nbd2 Qe7 9. c4 ) ( 6... Bd7
+{ [%also 12] } 7. Nbd2 { There is no threat to answer, so finish developing. } 7... Bxg3 8. hxg3 ) 7. O-O
+{ King safe first. Then c4 opens the centre while the
+knight on c6 blocks Black's own pawn. } 7... b6 8. c4 *
 
 [Event "London System"]
-[Id "poison"]
-[Name "The Poisoned Pawn"]
-[Icon "skull"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Id "bishop"]
+[Name "The other bishop out"]
+[Icon "copy"]
+[Stage "2"]
+[Key "4"]
+[About "Black copies you with ...Bf5. The b7 pawn is left without its guard."]
+
+1. d4 d5 2. Bf4 Bf5 3. e3 e6 ( 3... Nf6 4. c4
+{ Hits the centre at once. The queen is coming to b3, where b7 has
+lost its guard. } 4... e6 ( 4... c6
+{ [%also 18] } 5. Nf3 { The Slav bishop, by another road. } ) ( 4... dxc4 { [%also 10] } 5. Bxc4
+{ The bishop on f1 was guarding the pawn. It takes back, and the centre is yours. } 5... e6 6. Nc3 ) 5. Nc3 )
+( 3... a6 { [%also 6] } 4. Nf3 { Black has spent a move at the edge. Develop. } 4... Nc6 ( 4... e6
+{ [%also 27] } 5. Bd3 { Offer to trade the bishop that stands so well on f5. } 5... Bxd3 6. Qxd3 Nf6 7. Nbd2
+) ( 4... Nf6 { [%also 16] } 5. Nbd2 { Guards e4 before Black's pieces can jump there. } 5... e6 6. Be2 Bd6 7.
+Ne5 ) 5. Bd3 Bxd3 6. Qxd3 ) 4. c4 { The bishop has left c8, so the queen's side is thin. Open it. } 4... Nf6
+( 4... Bxb1 5. Rxb1 Bb4+ 6. Ke2
+{ Looks odd and is right. Blocking with the queen loses her, and soon the bishop on b4
+will be the one in trouble. }
+) ( 4... Bb4+ 5. Nc3 ) ( 4... Bd6 { [%also 10] } 5. Bg3
+{ Step back. If Black takes there, your rook gets the h-file. } 5... Nf6 6. Nf3 c6 7. Nbd2 ) ( 4... dxc4
+{ [%also 9] } 5. Bxc4
+{ This is why the pawn could go to c4: the bishop on f1 was guarding it. It takes back, is developed, and Black has no pawn on d5 any more. }
+5... Bd6 6. Ne2 Nd7 7. O-O ) ( 4... c5 { [%also 6] } 5. cxd5
+{ Trade first. Then the knight comes out with an attack on d5. } 5... exd5 6. Nc3 ) 5. Nc3
+{ Develops and adds weight on d5. } 5... c6 ( 5... Bb4 6. Qb3
+{ Attacks the bishop and the b7 pawn behind it. } ) ( 5... Bd6 { [%also 17] } 6. Bg3
+{ As always: step back and let Black open your h-file. } 6... Bxg3 7. hxg3 Nbd7 8. Nf3 ) ( 5... c5
+{ [%also 10] } 6. cxd5 { Open the centre while Black's king is still at home. } 6... Nxd5 7. Bxb8 Nxc3 8.
+bxc3 ) 6. Qb3 { Looks at b7. Black has to find a way to guard it. } 6... Qb6 7. c5
+{ Gains space with tempo. If the queens come off, your a-file opens and the b-pawn can march. } 7... Qxb3 (
+7... Bxc5 { [%also 0] } 8. dxc5 { A bishop for two pawns: that is a good deal for you. } 8... Qxc5 9. Nf3 Qb6
+10. Bd6 ) ( 7... Qxc5 { [%also 0] } 8. dxc5 { The d-pawn was guarding it. The queen is gone. } ) 8. axb3 *
+
+[Event "London System"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Id "pin"]
+[Name "The pin on your knight"]
+[Icon "push-pin"]
+[Stage "2"]
+[Key "6"]
+[About "...Bg4 comes out early and looks at your queen. Put the knight in between and break the pin with the bishop."]
+
+1. d4 d5 2. Bf4 Nf6 ( 2... Bg4 { Before you have moved a knight, the bishop attacks nothing. } 3. h3
+{ Ask it where it wants to go. } 3... Bh5 ( 3... Bf5 4. e3 ) ( 3... Bxh3 { [%also 0] } 4. Rxh3
+{ The rook takes. You are a bishop up for one pawn. } ) 4. c4
+{ The bishop has left the queen's side, so that is where you open the game. } ) 3. e3 Bg4 4. Nf3
+{ The knight steps in between. It is pinned, but only one piece looks at it. } 4... e6 ( 4... Bxf3 5. Qxf3
+{ With the queen: your pawns stay whole and you have the two bishops. } 5... e6 6. Bd3 ) 5. Be2
+{ Breaks the pin at once. } 5... Bd6 ( 5... c5 { [%also 21] } 6. c3
+{ The triangle. The pin does not bother you: the bishop on e2 has broken it. } 6... Bd6 7. Qa4+ Nc6 8. Ba6 )
+6. Bg3 O-O ( 6... Bxg3 { [%also 50] } 7. hxg3 { The rook on h1 gets an open file. } 7... Nbd7 8. Nbd2 c5 9.
+c3 ) 7. Nbd2 c5 8. c3 { The triangle stands, and the pin has brought Black nothing. } *
+
+[Event "London System"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Id "slav"]
+[Name "The Slav bishop"]
+[Icon "castle-turret"]
+[Stage "2"]
+[Key "8"]
+[About "...c6 first, then ...Bf5. Solid, and slow."]
+
+1. d4 d5 2. Bf4 c6 3. e3 Nf6 ( 3... Bf5 4. c4 { Aims at b7 again. } 4... e6 ( 4... dxc4 { [%also 3] } 5. Bxc4
+{ Take back with the bishop. The pawn on c4 was never really hanging. } 5... e6 6. Nf3 Nf6 7. Nbd2 ) 5. Nc3
+Nf6 ( 5... Bd6 { [%also 19] } 6. Bxd6 { Trade this time. Then c5 comes with an attack on the queen. } 6...
+Qxd6 7. Nf3 Nf6 8. c5 ) ( 5... Bb4 { [%also 19] } 6. Qb3 { Attacks the bishop and looks at b7 behind it. }
+6... Bxc3+ 7. bxc3 Ne7 8. Nf3 ) 6. Qb3 ) ( 3... Qb6 4. Qc1
+{ Guards b2. There is no ...c5 yet, so nothing is lost by standing back. } 4... Bf5 5. Nf3 ) 4. Nf3 Bf5 (
+4... Bg4 5. h3 { Asks the bishop. If it takes, you have two bishops. } 5... Bxf3 ( 5... Bh5 { [%also 58] } 6.
+Nbd2 { Guards the f3 knight. The pin is harmless now. } 6... Nbd7 7. c3 e6 8. Qb3 ) ( 5... Bxh3 { [%also 0] }
+6. Rxh3 { The rook takes back. A bishop for one pawn is a good deal for you. } ) 6. Qxf3 e6 7. Bd3 ) ( 4...
+e6 { [%also 16] } 5. Bd3 { The usual square: the bishop looks at h7. } 5... Bd6 6. c3 c5 7. Nbd2 ) ( 4... g6
+{ [%also 9] } 5. h3 { A home on h2, before the knight comes to h5 to hunt the bishop. } 5... Bg7 6. c3 O-O 7.
+Nbd2 ) 5. c4 { Now that the bishop is
+out, the queen's side is the place to play. } 5... e6 ( 5... dxc4
+{ [%also 3] } 6. Bxc4 { The bishop on f1 was the guard. It takes back, and you stand well in the centre. }
+6... e6 7. Nbd2 Nbd7 8. O-O ) 6. Nc3 { Develops, and Qb3 is next. } 6... Nbd7 ( 6... Bb4 7. Qb3 ) 7. Qb3
+{ Hits b7, as always when the bishop has left. } 7... Qb6 8. c5 *
+
+[Event "London System"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Id "pawns"]
+[Name "The pawn at c5"]
+[Icon "hand-fist"]
 [Stage "3"]
 [Key "6"]
-[About "...Qb6 before c3. This time b2 is bait."]
+[About "The most natural plan for Black: ...c5 and ...Nc6, straight at d4."]
 
-1. d4 d5 2. Bf4 c5 3. e3 Qb6 4. Nc3 {Lets b2 hang on purpose. The knight is going to b5.} Qxb2 {Greedy, and
-already losing.} (4... Nf6 5. Nf3 {The named Poisoned Pawn position. Nb5 is still coming.} Qxb2 6. Nb5
-{Threatens the fork on c7. Black has to spend a move on it while the queen is running out of squares.} Na6 7.
-a3 {Shuts the queen in: Rb1 or Ra2 follows.}) (4... c4 5. Nxd5 {The pawn on d5 has no guard. If ...Qa5+, the
-knight goes back to c3 with a pawn in its pocket.} Qa5+ 6. Nc3) (4... e6 5. Nb5 {Heads for c7. Black has to
-answer.} Na6 6. c3) 5. Nxd5 {Better than Nb5: the knight takes a pawn and hits c7 as well.} Kd8 (5... cxd4 6.
-Nc7+ Kd8 7. Qxd4+ {A check that also attacks the queen.}) 6. Rb1 {Chases the queen while Black's king is
-stuck.} Qxa2 7. Bc7+ *
+1. d4 d5 2. Bf4 Nf6 3. e3 c5 4. c3 { Guards d4, so that a capture there can be answered with a pawn. } 4...
+Nc6 ( 4... e6 5. Nf3 { Guards e5 and gets ready to castle. } 5... Nc6 6. Nbd2 ) 5. Nf3 e6 ( 5... Bg4 6. Nbd2
+{ Guards the f3
+knight, so the pin means nothing. } 6... e6 7. Bd3 ) ( 5... Qb6 { [%also 42] } 6. Qb3
+{ The same answer to ...Qb6 as always. } 6... c4 7. Qxb6 axb6 8. Nbd2 ) ( 5... Bf5 { [%also 12] } 6. dxc5
+{ The bishop on f8 is still shut in, so nobody guards c5. Take the pawn and hold it with b4. } 6... e6 7. b4
+Ne4 8. Nbd2 ) 6. Nbd2 Bd6 ( 6... Be7 7. h3 { A square on h2 for the bishop. } 7... O-O 8. Bd3 b6 9. O-O ) (
+6... Nh5 7. Bg5 { Steps aside with a tempo on the queen. } ) 7. Bg3 O-O ( 7... Bxg3 { [%also 6] } 8. hxg3
+{ Towards the centre, and the rook gets its file. } ) 8. Bd3
+{ The same
+picture as in the setup, reached by another road. } 8... Qe7 9. Ne5
+{ Before Black can play ...e5. } *
 
 [Event "London System"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Id "queen"]
+[Name "The queen at b2"]
+[Icon "crown"]
+[Stage "3"]
+[Key "8"]
+[About "...Qb6 attacks the pawn your bishop left behind."]
+
+1. d4 d5 2. Bf4 Nf6 3. e3 c5 4. c3 Qb6 5. Qb3 { Guards b2 and offers a trade that opens your a-file. } 5...
+c4 ( 5... Qxb3 6. axb3 { The a-file is open and the rook already stands on it. } 6... Nc6 7. Nf3 ) ( 5... Nc6
+6. Nd2 { No hurry.
+Let Black be the one to trade. } ) 6. Qc2
+{ Black has locked the centre. That makes your e4 break stronger. } 6... Nc6 ( 6... Bf5
+{ Looks clever: if you take the bishop, ...Qxb2 hits the rook in the corner. } 7. Qxf5 { Take it
+anyway. }
+7... Qxb2 8. Qc8# { The bishop that left c8 was the one guarding it. } ) 7. Nd2
+{ Supports e4, the break this
+structure asks for. } 7... g6 8. e4
+{ Now. Black's queen and knight are not ready for an open centre. } *
+
+[Event "London System"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
 [Id "exchange"]
 [Name "The open e-file"]
 [Icon "road-horizon"]
@@ -231,64 +376,82 @@ stuck.} Qxa2 7. Bc7+ *
 [Key "7"]
 [About "Black trades on d4. You get the e-file and the square e5."]
 
-1. d4 d5 2. Bf4 Nf6 3. e3 c5 4. c3 cxd4 5. exd4 {Always with the e-pawn. The half-open e-file is yours.} Nc6
-6. Bd3 {Keeps Black's bishop off f5, its best square.} Bg4 (6... g6 7. Nf3 Bg7 (7... Bf5 8. O-O) 8. h3 {Keeps
-the pin away and gives the bishop h2.} O-O 9. O-O) (6... Qb6 7. Qb3) 7. Qb3 {Hits b7.} Qd7 (7... Qc8 8. Nd2)
-(7... Na5 8. Qa4+ {Check, and the knight is left on the rim.} Bd7 9. Qc2) 8. Nd2 e6 9. Ngf3 Bd6 10. Bxd6 *
+1. d4 d5 2. Bf4 Nf6 3. e3 c5 4. c3 cxd4 5. exd4 { Always with the e-pawn. The half-open e-file is yours. }
+5... Nc6 6. Bd3 { Keeps Black's bishop off f5, its best square. } 6... Bg4 ( 6... g6 7. Nf3 Bg7 ( 7... Bf5 8.
+O-O ) 8. h3 { Keeps
+the pin away and gives the bishop h2. } 8... O-O ( 8... Bxh3 { [%also 0] } 9. Rxh3
+{ The rook takes. A bishop for a pawn. } ) 9. O-O ) ( 6... Qb6 7. Qb3 ) 7. Qb3 { Hits b7. } 7... Qd7 ( 7...
+Qc8 8. Nd2 ) ( 7... Na5 8. Qa4+ { Check, and the knight is left on the rim. } 8... Bd7 9. Qc2 ) 8. Nd2 e6 9.
+Ngf3 Bd6 ( 9... Bxf3 { [%also 24] } 10. Nxf3 { The other knight takes its place, and your pawns stay whole. }
+10... Bd6 11. Be3 h6 12. O-O ) 10. Bxd6 *
 
 [Event "London System"]
-[Id "slav"]
-[Name "The Slav bishop"]
-[Icon "castle-turret"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Id "counter"]
+[Name "The Steinitz Countergambit"]
+[Icon "boxing-glove"]
 [Stage "3"]
-[Key "8"]
-[About "...c6 first, then ...Bf5. Solid, and slow."]
+[Key "4"]
+[About "2...c5 at once. Black attacks d4 before you are set up."]
 
-1. d4 d5 2. Bf4 c6 3. e3 Nf6 (3... Bf5 4. c4 {Aims at b7 again.} e6 5. Nc3 Nf6 6. Qb3) (3... Qb6 4. Qc1
-{Guards b2. There is no ...c5 yet, so nothing is lost by standing back.} Bf5 5. Nf3) 4. Nf3 Bf5 (4... Bg4 5.
-h3 {Asks the bishop. If it takes, you have two bishops.} Bxf3 6. Qxf3 e6 7. Bd3) 5. c4 {Now that the bishop is
-out, the queen's side is the place to play.} e6 6. Nc3 {Develops, and Qb3 is next.} Nbd7 (6... Bb4 7. Qb3) 7.
-Qb3 {Hits b7, as always when the bishop has left.} Qb6 8. c5 *
+1. d4 d5 2. Bf4 c5 3. e3 { Calm and strong: d4 is held, and dxc5 is now a threat. } 3... cxd4 ( 3... Nc6 4.
+c3 { Back
+to familiar ground. } 4... Nf6 ( 4... Bf5 { [%also 22] } 5. Nf3
+{ Develop first. Then Bd3 offers to trade Black's good bishop. } 5... e6 6. Bd3 Bxd3 7. Qxd3 ) ( 4... Qb6
+{ [%also 15] } 5. Qb3 { Guards b2 and offers a trade that opens your a-file. } 5... c4 ( 5... Qxb3
+{ [%also 12] } 6. axb3 { The rook on a1 has an open file without moving. } 6... f6 7. Nf3 cxd4 8. exd4 ) 6.
+Qc2 e5 7. dxe5 ) ( 4... e6 { [%also 11] } 5. Nf3 { The pawn at c5 again. Go on building. } 5... Nf6 6. Nbd2 )
+( 4... cxd4 { [%also 9] } 5. exd4 { With the e-pawn, as always. The file opens for your rook. } ) ( 4... f6
+{ [%also 5] } 5. Nf3 { Covers e5, the square Black is preparing. } 5... Bg4 6. Be2 cxd4 7. cxd4 ) 5. Nf3 ) (
+3... e6 4. c3 ) 4. exd4 { The e-file opens for your rook. } 4... Nc6 5. c3 { Now
+nothing can get at d4. }
+5... Nf6 ( 5... Bf5 { [%also 31] } 6. Nf3 { Let the bishop stand there. Bd3 will offer to trade it. } 6... e6
+7. Bd3 Bxd3 8. Qxd3 ) 6. Bd3 { Takes f5 away from Black's bishop. } 6... Bg4 ( 6... g6 7. Nf3 Bg7 8. h3 ) 7.
+Qb3 { The bishop has left c8, so b7 is loose. You know this one. } 7... Qd7 8. Nd2 *
 
 [Event "London System"]
-[Id "grunfeld"]
-[Name "The Grünfeld setup"]
-[Icon "sword"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Id "poison"]
+[Name "The Poisoned Pawn"]
+[Icon "skull"]
 [Stage "3"]
 [Key "6"]
-[About "...d5 with ...g6. The bishop on g7 bites on your triangle."]
+[About "...Qb6 before c3. This time b2 is bait."]
 
-1. d4 d5 2. Bf4 g6 3. e3 Bg7 4. Nf3 Nf6 (4... Bg4 5. h3) 5. h3 {The bishop gets h2 before ...Nh5 comes.} O-O
-6. Be2 {Modest and solid. Bd3 would bite on the g6 pawn.} c5 (6... Nbd7 7. O-O) (6... c6 7. O-O) 7. c3 Nc6
-(7... Qb6 8. Qb3) 8. O-O Qb6 9. Qb3 *
-
-[Event "London System"]
-[Id "hedgehog"]
-[Name "The Queen's Indian setup"]
-[Icon "binoculars"]
-[Stage "3"]
-[Key "6"]
-[About "...e6 with ...b6. The bishop on b7 fights for e4."]
-
-1. d4 Nf6 2. Bf4 e6 3. e3 b6 (3... c5 4. c3 {The triangle.} b6 (4... Qb6 5. Qb3) 5. Nf3 Bb7 6. Nbd2 {Takes e4
-under control.}) 4. Nf3 Bb7 5. Bd3 {Looks at h7 and controls e4.} Be7 (5... Nh5 6. Bg3) (5... d6 6. h3) 6. h3
-{Room for the bishop. ...Nh5 was coming.} O-O (6... c5 7. c3) 7. O-O c5 8. c3 d6 (8... Ba6 {Trades your best
-attacker.} 9. Bxa6 Nxa6 10. Qe2 {Hits the knight and finishes development.}) 9. Nbd2 *
-
-[Event "London System"]
-[Id "hunt"]
-[Name "Hunting the bishop"]
-[Icon "crosshair"]
-[Stage "3"]
-[Key "8"]
-[About "...Nh5 goes after the f4 bishop straight away."]
-
-1. d4 Nf6 2. Bf4 d6 3. Nf3 {Holds e5 back.} Nh5 (3... g6 4. e3 Bg7 5. h3) (3... Nbd7 4. e3 g6 5. h3) 4. Bg5
-{Do not let it be taken. Provoke a pawn first.} h6 (4... g6 5. e4) 5. Bd2 {Safe. The knight on h5 now stands
-alone and will have to go back.} Nf6 (5... g6 6. Nc3 Bg7 7. e4 {The whole centre, while Black's knight is on
-the rim.}) 6. c4 {Space. Black has spent three moves to push one pawn.} *
+1. d4 d5 2. Bf4 c5 3. e3 Qb6 4. Nc3 { Lets b2 hang on purpose. The knight is going to b5. } 4... Qxb2
+{ Greedy, and
+already losing. } ( 4... Nf6 5. Nf3 { The named Poisoned Pawn position. Nb5 is still coming. }
+5... Qxb2 6. Nb5
+{ Threatens the fork on c7. Black has to spend a move on it while the queen is running out of squares. } 6...
+Na6 ( 6... Qxb5 { [%also 0] } 7. Bxb5+ { The bishop on f1 was guarding the knight. The queen is gone. } ) 7.
+a3 { Shuts the queen in: Rb1 or Ra2 follows. } ) ( 4... c4 5. Nxd5
+{ The pawn on d5 has no guard. If ...Qa5+, the
+knight goes back to c3 with a pawn in its pocket. } 5... Qa5+
+6. Nc3 ) ( 4... e6 5. Nb5 { Heads for c7. Black has to
+answer. } 5... Na6 ( 5... Qxb5 { [%also 0] } 6. Bxb5+
+{ The bishop on f1 guards b5. Black loses the queen for a knight. } ) 6. c3 ) 5. Nxd5
+{ Better than Nb5: the knight takes a pawn and hits c7 as well. } 5... Kd8 ( 5... cxd4 6. Nc7+ Kd8 7. Qxd4+
+{ A check that also attacks the queen. } ) 6. Rb1 { Chases the queen while Black's king is
+stuck. } 6... Qxa2
+( 6... Qxb1 { [%also 0] } 7. Qxb1 { The queen takes back. Black gave a queen for a rook. } ) 7. Bc7+ *
 
 [Event "London System"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
 [Id "benoni"]
 [Name "The Benoni push"]
 [Icon "caret-double-up"]
@@ -296,120 +459,612 @@ the rim.}) 6. c4 {Space. Black has spent three moves to push one pawn.} *
 [Key "4"]
 [About "1...Nf6 and 2...c5. You may go past the pawn."]
 
-1. d4 Nf6 2. Bf4 c5 3. e3 {Stays inside your system.} Qb6 (3... cxd4 4. exd4 {The structure with the open
-e-file.} d5 5. c3) (3... d5 4. c3 {The pawn at c5, by another move order.}) (3... g6 4. c3 Bg7 5. Nf3) (3...
-Nd5 4. Bg3) 4. Nc3 {As in the Poisoned Pawn. If the queen takes, Nb5 hits c7.} Qxb2 5. Nb5 {Threatens the
-fork.} Nd5 6. Rb1 {Chases the queen.} Qxa2 7. Ra1 {Chases her again. She can only go back, so Black has
-nothing better than repeating moves.} *
+1. d4 Nf6 2. Bf4 c5 3. e3 { Stays inside your system. } 3... Qb6 ( 3... cxd4 4. exd4
+{ The structure with the open
+e-file. } 4... d5 ( 4... Qb6 { [%also 23] } 5. Nf3
+{ Leave b2 alone. While the queen eats a pawn, you bring out a piece with every move. } 5... Qxb2 6. Nbd2 Qb6
+7. Bd3 ) ( 4... d6 { [%also 19] } 5. Nf3 { Covers e5 and develops. } 5... g6 6. Be2 Bg7 7. O-O ) ( 4... Nc6
+{ [%also 17] } 5. Nf3 { Guards d4 once more. This is the structure with the open e-file. } 5... d5 6. c3 Bg4
+7. Nbd2 ) 5. c3 ) ( 3... d5 4. c3 { The pawn at c5, by another move order. } ) ( 3... g6 4. c3 Bg7 5. Nf3 ) (
+3... Nd5 4. Bg3 ) 4. Nc3 { As in the Poisoned Pawn. If the queen takes, Nb5 hits c7. } 4... Qxb2 5. Nb5
+{ Threatens the
+fork. } 5... Nd5 ( 5... Qxb5 { [%also 0] } 6. Bxb5
+{ The bishop takes. Black loses the queen for a knight. } ) 6. Rb1 { Chases the queen. } 6... Qxa2 ( 6...
+Qxb1 { [%also 0] } 7. Qxb1 { The queen on d1 guards b1. Black loses a queen for a rook. } ) 7. Ra1
+{ Chases her again. She can only go back, so Black has
+nothing better than repeating moves. } *
 
 [Event "London System"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Id "indian"]
+[Name "The King's Indian wall"]
+[Icon "wall"]
+[Stage "4"]
+[Key "6"]
+[About "...g6, ...Bg7 and ...d6. Black waits, then plays ...e5 or ...c5."]
+
+1. d4 Nf6 2. Bf4 { The same move against everything. } 2... g6 3. e3 Bg7 ( 3... d6 { [%also 7] } 4. Nf3
+{ Stops ...e5 for now. } ) 4. Nf3 { Also stops ...e5 for now. } 4... d6 ( 4... O-O 5. Be2
+{ Against a fianchetto the bishop has nothing to do on d3. Here it is safe from ...e5-e4. } 5... d6 ( 5... d5
+{ [%also 11] } 6. h3 { A home on h2. You are in the Grünfeld setup now. } ) 6. h3 ) 5. h3
+{ A home on h2. In this line Black will hunt the bishop with ...Nh5. } 5... O-O ( 5... c5 6. Be2 ) ( 5...
+Nbd7 { [%also 12] } 6. c3 { The triangle. The bishop on g7 looks at a wall. } 6... b6 7. Bc4 Bb7 8. Nbd2 ) (
+5... Nc6 { [%also 7] } 6. c4 { Take space. The knight on c6 blocks Black's own c-pawn. } 6... Ne4 7. Bd3 e5
+8. Bxe4 ) ( 5... Bxh3 { [%also 0] } 6. gxh3 { Take it. A bishop for a pawn. } ) 6. Be2 c5 ( 6... Nbd7 7. O-O
+Qe8 { Prepares ...e5. } 8. c4 { Take space on the queen's side, because Black is busy on the
+other one. }
+8... e5 9. Bh2 ) ( 6... Nc6 7. O-O ) 7. c3 { The triangle again. It makes the bishop on g7 stare at a
+wall. }
+7... b6 ( 7... cxd4 8. exd4 { With the e-pawn, so the e-file opens for your rook. } ) ( 7... Qb6 8. Qb3
+{ The same
+answer to ...Qb6 as always. } ) 8. O-O Bb7 9. Nbd2 *
+
+[Event "London System"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Id "grunfeld"]
+[Name "The Grünfeld setup"]
+[Icon "sword"]
+[Stage "4"]
+[Key "6"]
+[About "...d5 with ...g6. The bishop on g7 bites on your triangle."]
+
+1. d4 d5 2. Bf4 g6 3. e3 Bg7 4. Nf3 Nf6 ( 4... Bg4 5. h3 ) ( 4... Nc6 { [%also 17] } 5. Bb5
+{ Pins the knight, as against the mirror knight. } 5... Nf6 6. O-O O-O 7. h3 ) 5. h3
+{ The bishop gets h2 before ...Nh5 comes. } 5... O-O ( 5... Bxh3 { [%also 0] } 6. Rxh3
+{ The rook takes back, and Black is a bishop short. } ) 6. Be2
+{ Modest and solid. Bd3 would bite on the g6 pawn. } 6... c5 ( 6... Nbd7 7. O-O ) ( 6... c6 7. O-O ) 7. c3
+Nc6 ( 7... Qb6 8. Qb3 ) 8. O-O Qb6 9. Qb3 *
+
+[Event "London System"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Id "hunt"]
+[Name "Hunting the bishop"]
+[Icon "crosshair"]
+[Stage "4"]
+[Key "8"]
+[About "...Nh5 goes after the f4 bishop straight away."]
+
+1. d4 Nf6 2. Bf4 d6 3. Nf3 { Holds e5 back. } 3... Nh5 ( 3... g6 4. e3 Bg7 5. h3 ) ( 3... Nbd7 4. e3 g6 5. h3
+) ( 3... c6 { [%also 9] } 4. c3 { The triangle. Black is in no hurry, so you need not be either. } 4... Bf5
+5. e3 Nbd7 6. Bd3 ) ( 3... Bg4 { [%also 8] } 4. e3
+{ Opens the way for the bishop on f1. It can break the pin from e2. } 4... Nbd7 5. h3 Bh5 6. Nbd2 ) ( 3...
+Nc6 { [%also 5] } 4. c3 { Holds d4 before Black plays ...e5. } 4... Nh5 5. Bd2 e5 6. e4 ) 4. Bg5
+{ Do not let it be taken. Provoke a pawn first. } 4... h6 ( 4... g6 5. e4 ) 5. Bd2
+{ Safe. The knight on h5 now stands
+alone and will have to go back. } 5... Nf6 ( 5... g6 6. Nc3 Bg7 7. e4
+{ The whole centre, while Black's knight is on
+the rim. } ) 6. c4
+{ Space. Black has spent three moves to push one pawn. } *
+
+[Event "London System"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Id "hedgehog"]
+[Name "The Queen's Indian setup"]
+[Icon "binoculars"]
+[Stage "4"]
+[Key "6"]
+[About "...e6 with ...b6. The bishop on b7 fights for e4."]
+
+1. d4 Nf6 2. Bf4 e6 3. e3 b6 ( 3... c5 4. c3 { The triangle. } 4... b6 ( 4... Qb6 5. Qb3 ) ( 4... Nc6
+{ [%also 28] } 5. Nf3 { Develop. After ...d5 you are back at the pawn on c5. } 5... d5 6. Nbd2 ) ( 4... cxd4
+{ [%also 22] } 5. exd4 { With the e-pawn. The file is yours. } 5... d5 6. Nf3 Nc6 7. Nbd2 ) 5. Nf3 Bb7 6.
+Nbd2 { Takes e4
+under control. } ) ( 3... Be7 { [%also 7] } 4. c3
+{ Get the triangle ready, because ...c5 is coming. } 4... c5 5. Bd3 d5 6. Nd2 ) 4. Nf3 Bb7 5. Bd3
+{ Looks at h7 and controls e4. } 5... Be7 ( 5... Nh5 6. Bg3 ) ( 5... d6 6. h3 ) 6. h3
+{ Room for the bishop. ...Nh5 was coming. } 6... O-O ( 6... c5 7. c3 ) 7. O-O c5 8. c3 d6 ( 8... Ba6
+{ Trades your best
+attacker. } 9. Bxa6 Nxa6 10. Qe2 { Hits the knight and finishes development. } ) 9. Nbd2 *
+
+[Event "London System"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Id "small"]
+[Name "The small c-pawn"]
+[Icon "plant"]
+[Stage "5"]
+[Key "2"]
+[About "1...c6 only prepares ...d5. You will be in a line you know two moves later."]
+
+1. d4 c6 2. Bf4 { Do not wait to see what it is. The bishop belongs here anyway. } 2... d5 ( 2... d6
+{ [%also 7] } 3. Nf3 { Covers e5, the push Black has prepared. } 3... Nf6 4. c3 Bf5 5. e3 ) 3. e3
+{ The Slav bishop, by another road. } 3... Nf6 ( 3... e6 { [%also 10] } 4. Nf3
+{ Develop. Against ...Bd6 the bishop steps back to g3. } 4... Bd6 5. Bg3 Nf6 ( 5... Bxg3 { [%also 30] } 6.
+hxg3 { The h-file again. Your rook can use it from h4. } 6... Nf6 7. Nbd2 Qb6 8. Rh4 ) 6. c3 ) 4. Nf3 *
+
+[Event "London System"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Id "step"]
+[Name "One small step"]
+[Icon "footprints"]
+[Stage "5"]
+[Key "2"]
+[About "1...d6 wants ...e5. Your bishop on f4 is already looking at that square."]
+
+1. d4 d6 2. Bf4 { Watches e5, the square Black is dreaming of. } 2... Nf6 ( 2... e5 { Too early. } 3. dxe5
+dxe5 ( 3... Nc6 { [%also 59] } 4. Nf3 { Develops and guards e5 a second time. } 4... Bg4 5. Nbd2 dxe5 6. Bxe5
+) 4. Qxd8+ { Trade first, so the king has to take back. } 4... Kxd8 5. Bxe5
+{ A clean pawn, and Black can no longer castle. } ) ( 2... g6 { [%also 13] } 3. Nf3 { Stops ...e5 again. }
+3... Bg7 4. e3 ) ( 2... Nd7 { [%also 6] } 3. Nf3
+{ A second guard on e5, because the knight on d7 wants that push. } 3... Ngf6 4. e3 ) 3. Nf3
+{ A second guard on e5. } 3... g6 4. e3 Bg7 5. h3
+{ A home on h2 for the bishop, as in the King's Indian wall. } *
+
+[Event "London System"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Id "wall"]
+[Name "The bishop before the knight"]
+[Icon "stairs"]
+[Stage "5"]
+[Key "2"]
+[About "1...g6 and ...Bg7. The knight on f6 comes later, or not at all."]
+
+1. d4 g6 2. Nf3 { Here the knight comes first, so that a quick ...c5 finds you ready. } 2... Bg7 3. Bf4 d6 (
+3... Nf6 4. e3 ) ( 3... e6 { [%also 12] } 4. e4 { Black leaves e4 alone, so take it. } 4... Ne7 5. Nc3 O-O 6.
+Qd2 ) ( 3... b6 { [%also 7] } 4. e4 { Two pawns side by side in the centre. Black has not touched it yet. }
+4... Nf6 5. e5 Nd5 6. Bg3 ) 4. e3 { The pawn on d4 is held, so the bishop on g7 looks at a wall. } 4... Nf6 (
+4... Nc6 { [%also 13] } 5. Be2 { The safe square against a fianchetto. } 5... e5 6. dxe5 Nxe5 7. Nc3 ) ( 4...
+Nd7 { [%also 11] } 5. h3 { Room for the bishop before ...Nh5 comes. } 5... Ngf6 6. c3 b6 7. Bc4 ) ( 4... Bg4
+{ [%also 9] } 5. Be2 { Breaks the pin at once. } 5... Nd7 6. c3 e5 7. dxe5 ) 5. h3
+{ A home on h2 for the bishop. } *
+
+[Event "London System"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Id "corner"]
+[Name "The other corner"]
+[Icon "tree-evergreen"]
+[Stage "5"]
+[Key "2"]
+[About "1...b6 sends the bishop to b7. Build your house and watch the square e4."]
+[Tolerance "7"]
+
+1. d4 b6 2. Bf4 Bb7 3. e3 { The pawn on g2 is safe: your bishop on f1 still guards it. } 3... e6 ( 3... d6
+{ [%also 19] } 4. Nf3 { Covers e5 and closes the long line to g2. } 4... Nd7 5. Be2 g6 6. O-O ) ( 3... Nf6
+{ [%also 17] } 4. Nf3 { Closes the long line to g2 and develops. } 4... e6 5. Bd3 ) ( 3... g6 { [%also 17] }
+4. Nf3 { Develop. Both of Black's bishops look far, but your centre stands. } 4... Bg7 5. Bd3 ) 4. Nf3
+{ Now the knight stands on the long line and shuts it. } 4... Nf6 ( 4... Bxf3 { [%also 3] } 5. Qxf3
+{ With the queen, who looks down the long line at the rook on a8. } 5... d5 6. Qg3 c6 7. Nd2 ) 5. Bd3 *
+
+[Event "London System"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Id "early"]
+[Name "The knight on move one"]
+[Icon "paw-print"]
+[Stage "5"]
+[Key "2"]
+[About "1...Nc6 wants ...e5 or simply ...d5. Nothing here needs a new plan."]
+
+1. d4 Nc6 2. Bf4 { Makes ...e5 cost a pawn. } 2... d5 ( 2... e5 3. dxe5 { A free pawn: the bishop holds it. }
+) ( 2... d6 3. Nf3 { A second guard on e5. } ) ( 2... Nf6 { [%also 17] } 3. e3
+{ The knight threatens nothing. After ...d5 this is the mirror knight. } 3... d5 4. Nf3 ) ( 2... e6
+{ [%also 8] } 3. e3 { Your usual house. } 3... Nf6 4. Nf3 d5 5. Bd3 ) 3. e3
+{ The mirror knight, by another road. } *
+
+[Event "London System"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Id "past"]
+[Name "The pawn you walk past"]
+[Icon "arrow-fat-lines-up"]
+[Stage "5"]
+[Key "2"]
+[About "1...c5 attacks d4 before anything is developed. Here you leave the system for a moment and take space."]
+
+1. d4 c5 2. d5 { Go past. The pawn takes c6 and e6 away from Black's pieces. } 2... d6 ( 2... e5 3. e4
+{ Holds d5 and opens both bishops. } ) ( 2... Nf6 3. Nc3 { Guards d5 and prepares e4. } ) ( 2... e6
+{ [%also 23] } 3. c4 { Hold d5 with a second pawn. } 3... exd5 ( 3... d6 { [%also 20] } 4. Nc3
+{ One more guard for d5, and e4 is coming. } 4... Nf6 5. Nf3 Be7 6. e4 ) ( 3... Nf6 { [%also 15] } 4. Nc3
+{ Guards d5 again and prepares e4. } 4... exd5 5. cxd5 d6 6. Nf3 ) 4. cxd5 d6 ( 4... Nf6 { [%also 20] } 5.
+Nf3 { Develop. e4 comes as soon as the other knight stands on c3. } 5... d6 6. Nc3 g6 7. e4 ) 5. Nf3 ) 3. e4
+{ Black gave you the whole centre, so take it. } 3... Nf6 ( 3... e5 { [%also 22] } 4. Bd3
+{ Guards e4. You have more room, and Black's pieces have to stand behind their pawns. } 4... Nf6 5. Nd2 Qa5
+6. c3 ) ( 3... e6 { [%also 19] } 4. Nf3 { Let Black open the centre. Your pieces come out faster. } 4... exd5
+5. exd5 Nf6 6. Bd3 ) ( 3... g6 { [%also 16] } 4. Nf3 { Develops, covers e5 and gets you closer to castling. }
+4... Bg7 5. Bd3 Nf6 6. O-O ) ( 3... a6 { [%also 6] } 4. Bd3
+{ Guards e4. You have the space, Black has the small moves. } 4... e6 5. Nf3 Ne7 6. dxe6 ) ( 3... Nd7
+{ [%also 5] } 4. Nc3 { Guards e4 and d5 at once. } 4... g6 5. Be2 Bg7 6. Nf3 ) 4. Nc3 g6 5. Nf3 *
+
+[Event "London System"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Id "wing"]
+[Name "Pawns at the edge"]
+[Icon "leaf"]
+[Stage "5"]
+[Key "2"]
+[About "1...b5, 1...a6, 1...h6 or 1...f6: moves that leave the centre to you."]
+
+1. d4 b5 ( 1... a6 2. Bf4 ) ( 1... h6 2. Bf4 ) ( 1... f6 2. e4
+{ Two pawns in the centre, and the diagonal to Black's king is open already. } ) 2. e4
+{ Nobody holds e4, so take the whole centre. The pawn on b5 is attacked by the bishop too. } 2... a6 ( 2...
+Bb7 { [%also 48] } 3. Nd2 { Guards e4 and leaves the bishop's way free. } 3... a6 4. Ngf3 Nf6 5. Bd3 ) 3. Nf3
+Bb7 4. Bd3 { Guards e4 and gets ready to castle. } *
+
+[Event "London System"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Id "englund"]
+[Name "The Englund Gambit"]
+[Icon "gift"]
+[Stage "6"]
+[Key "2"]
+[About "1...e5 gives a pawn for one trap. Know the trap and you are simply better."]
+
+1. d4 e5 2. dxe5 { Take it. } 2... Nc6 ( 2... d6 3. Nf3 { Develop. The extra pawn may go back. } 3... dxe5 (
+3... Bg4 { [%also 17] } 4. Bg5 { Develops with an attack on the queen. } 4... Qd7 ( 4... Be7 { [%also 25] }
+5. Bxe7 { Trade pieces while you are a pawn up. } 5... Qxe7 6. exd6 cxd6 7. e3 ) 5. Nc3 Nc6 6. exd6 ) 4.
+Qxd8+ Kxd8 5. Nxe5 { The knight takes the pawn and looks at f7, where it would hit king and rook. } ) ( 2...
+Bc5 3. Nf3 { Guards
+e5 and covers g5 and d4. } 3... d6 4. Bf4 { The London bishop holds e5. } 4... Nc6 ( 4...
+Ne7 { [%also 45] } 5. e3 { Holds the bishop on f4 and opens the door for the other one. } 5... Nbc6 6. exd6
+cxd6 7. c3 ) 5. e3 ) ( 2... f6 { [%also 8] } 3. Bf4
+{ Guards the pawn. If Black takes, your bishop takes back. } 3... fxe5 ( 3... Nc6 { [%also 27] } 4. Nf3
+{ A second guard on e5. } 4... fxe5 5. Nxe5 Nxe5 6. Bxe5 ) 4. Bxe5 Nc6 5. Bg3 ) 3. Nf3
+{ Guards the pawn with a
+developing move. } 3... Qe7 ( 3... d6 { [%also 11] } 4. Bg5
+{ Develops with an attack on the queen. } 4... f6 ( 4... Be7 { [%also 28] } 5. Bxe7
+{ Trade. You are a pawn up, so every trade helps you. } 5... Qxe7 ( 5... Ngxe7 { [%also 39] } 6. exd6
+{ Swap the pawn that Black was about to win back. } 6... cxd6 7. e3 Qb6 8. Qc1 ) 6. exd6 cxd6 7. e3 ) 5. exf6
+Nxf6 ( 5... gxf6 { [%also 29] } 6. Bh4 { Stay on the line to the queen. You keep the extra pawn. } 6... Bg4
+7. e3 Bg7 8. h3 ) 6. e3 ) ( 3... Bc5 { [%also 10] } 4. Nc3
+{ Develop. The knight may go to a4 and ask the bishop where it belongs. } 4... Nge7 ( 4... d6 { [%also 29] }
+5. Bf4 { Holds e5 with the London bishop. } 5... Bg4 6. exd6 cxd6 7. h3 ) 5. Na4 Bb6 6. a3 ) 4. Bf4
+{ Holds e5. Black will now give the check the gambit is about. } 4... Qb4+ 5. Bd2
+{ The
+only good answer: it blocks and attacks the queen. } 5... Qxb2 ( 5... Qxd2+ { [%also 0] } 6. Nbxd2
+{ Takes the queen and develops. } ) 6. Nc3
+{ The move to remember. Bc3 loses to ...Bb4.
+Now Nb5 or Rb1 is coming with tempo. } 6... Bb4 ( 6... Nb4 7.
+Nd4 { Guards c2 and b5. } ) ( 6... Qxc3 { [%also 0] } 7. Bxc3
+{ The bishop on d2 guards the knight. The queen is gone. } ) 7. Rb1
+{ Chases the queen while
+Black is undeveloped. } 7... Qa3 ( 7... Qxc3 { [%also 8] } 8. Bxc3
+{ Black gets two small pieces for the queen. Take, then put the knight in the way of the check. } 8... Bxc3+
+9. Nd2 Nxe5 10. Rb3 ) ( 7... Qxb1 { [%also 0] } 8. Nxb1 { Take back. A queen for a rook. } ) 8. Rb3
+{ Again with tempo. } 8... Qa5 ( 8... Qxb3 { [%also 0] } 9. cxb3
+{ The c-pawn takes. Black loses a queen for a rook. } ) 9. e4 *
+
+[Event "London System"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Id "center"]
+[Name "The pawn thrown at e5"]
+[Icon "baseball"]
+[Stage "6"]
+[Key "4"]
+[About "2...e5 gives up a pawn to chase the bishop. It costs Black more than it brings."]
+
+1. d4 d5 2. Bf4 e5 { Gives a pawn to gain moves on the bishop. } 3. Bxe5
+{ Free. There is nothing behind it. } 3... f6 ( 3... Nc6 4. Nf3
+{ Guards the bishop. Black has nothing for the pawn. } ) 4. Bg3 { Back to safety, a pawn up. } 4... Nc6 (
+4... Bd6 5. e3 { If Black takes on g3, the h-file opens for you. } 5... Bxg3 6. hxg3 ) 5. e3 Nh6 6. c4 *
+
+[Event "London System"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Id "storm"]
+[Name "The pawn storm"]
+[Icon "cloud-lightning"]
+[Stage "6"]
+[Key "4"]
+[About "...f6 and ...g5 chase the bishop and leave the king without a roof."]
+
+1. d4 d5 2. Bf4 f6 3. e3 { Do not chase anything. The holes round Black's king will still be there. } 3... g5
+{ Now
+there is no pawn left to block the way to e8. } ( 3... Nc6 4. Bb5
+{ Pins the knight, so ...e5 loses its support. } 4... e5 ( 4... Bd7 { [%also 69] } 5. Qh5+
+{ The f-pawn has moved, so this check works. After ...g6 the queen takes on d5. } 5... g6 6. Qxd5 a6 7. Bd3 )
+5. dxe5 fxe5 6. Qh5+ { The f-pawn is gone, so the king can be checked from here. } 6... g6 7. Qxe5+ Qe7 8.
+Qxh8 { The rook in the corner was the point. } ) ( 3... Bf5 4. c4
+{ Open the centre while Black has made no developing
+move with a knight. } ) ( 3... e5 { [%also 26] } 4. dxe5
+{ Take. When Black takes back, the line from h5 to the king is open. } 4... fxe5 5. Qh5+ Kd7 6. Qf7+ ) ( 3...
+h5 { [%also 9] } 4. Be2 { Attacks the pawn on h5. Black's king will miss all these pawns. } 4... Bg4 5. Bxg4
+hxg4 6. Qxg4 ) 4. Qh5+ { Before saving the bishop. The king has to walk. } 4... Kd7 5. Bg3
+{ Now the bishop
+goes home. Black's king stands in the way of everything. } 5... c6 6. h4
+{ Break up the pawns while the king is out. } *
+
+[Event "London System"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
 [Id "dutch"]
 [Name "The Dutch"]
 [Icon "windmill"]
-[Stage "4"]
+[Stage "6"]
 [Key "2"]
 [About "1...f5 takes e4 away. Your bishop is happy: the dark squares are yours."]
 
-1. d4 f5 2. Bf4 Nf6 3. e3 e6 (3... g6 4. h4 {Against ...g6 the h-pawn is a weapon: h5 will open the file.} Bg7
-5. h5 {Go on. The pawn is not really hanging.} Nxh5 6. Rxh5 {The point.} gxh5 7. Qxh5+ {The king has lost
-every pawn in front of it.}) (3... d6 4. Nf3 g6 5. Be2) 4. Nf3 {Eyes e5, a hole that ...f5 has made.} Be7
-(4... d5 {The Stonewall. The square e5 is yours for good.} 5. c4) (4... b6 5. Be2 Bb7 6. O-O) 5. Bd3 O-O 6. c4
-d6 7. Nc3 *
+1. d4 f5 2. Bf4 Nf6 ( 2... d6 { [%also 6] } 3. e3 { Carry on with your house. } 3... Nf6 4. Nf3 ) 3. e3 e6 (
+3... g6 4. h4 { Against ...g6 the h-pawn is a weapon: h5 will open the file. } 4... Bg7 5. h5
+{ Go on. The pawn is not really hanging. } 5... Nxh5 ( 5... gxh5 { [%also 0] } 6. Ne2
+{ The h-pawn has done its work: Black's pawns are torn. The knight goes to g3 and hits h5. } 6... d6 7. Ng3
+e6 8. Bg5 ) 6. Rxh5 { The point. } 6... gxh5 7. Qxh5+ { The king has lost
+every pawn in front of it. } ) (
+3... d6 4. Nf3 g6 5. Be2 ) ( 3... d5 { [%also 6] } 4. Nf3 { The Stonewall. The hole on e5 is yours. } 4... e6
+5. c4 ) 4. Nf3 { Eyes e5, a hole that ...f5 has made. } 4... Be7 ( 4... d5
+{ The Stonewall. The square e5 is yours for good. } 5. c4 ) ( 4... b6 5. Be2 Bb7 6. O-O ) 5. Bd3 O-O 6. c4 d6
+7. Nc3 *
 
 [Event "London System"]
-[Id "senechaud"]
-[Name "The Senechaud Gambit"]
-[Icon "flame"]
-[Stage "4"]
-[Key "4"]
-[About "Against the Dutch you throw the g-pawn. Sharp, and not quite sound."]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Id "classic"]
+[Name "The classic move order"]
+[Icon "vinyl-record"]
+[Stage "7"]
+[Key "6"]
+[About "2.Nf3 first and the bishop a move later. It avoids some sharp replies, but it lets ...c5 come sooner."]
 [Other "1"]
 
-1. d4 f5 2. Bf4 e6 3. g4 {Offers a pawn to open the g-file.} fxg4 (3... Nf6 4. gxf5 exf5) 4. e4 {Takes the
-whole centre in return.} d5 5. Nc3 {Adds weight on d5 and e4.} dxe4 6. Qxg4 {The pawn is back and the g-file
-is open.} *
+1. d4 d5 ( 1... Nf6 2. Nf3 e6 ( 2... d6 { [%also 7] } 3. Bf4
+{ Now the London. Black will come after the bishop. } ) ( 2... c5 { [%also 5] } 3. d5
+{ Go past, as against 1...c5. } 3... d6 4. c4 g6 5. Nc3 ) 3. Bf4 c5 4. e3 ) 2. Nf3
+{ The knight first. e5 is covered before anything else. } 2... Nf6 ( 2... e6 3. Bf4 Nf6 ( 3... Bd6
+{ [%also 25] } 4. e3 { Guards the bishop. If Black takes, the e-file opens for you. } 4... Bxf4 5. exf4 Nf6
+6. c3 ) ( 3... c5 { [%also 23] } 4. e3 { Back to the pawn at c5. } 4... Nc6 5. c3 Nf6 6. Nbd2 ) 4. e3 ) (
+2... Nc6 { [%also 24] } 3. Bf4 { The London, one move later. } 3... Nf6 ( 3... Bf5 { [%also 29] } 4. e3
+{ Bd3 comes next and offers a trade. } 4... e6 5. Bd3 Bxd3 6. Qxd3 ) ( 3... Bg4 { [%also 15] } 4. e3
+{ Be2 breaks the pin next. } 4... Nf6 5. Be2 ) ( 3... e6 { [%also 10] } 4. e3 { The usual house. } ) ( 3...
+f6 { [%also 8] } 4. e3 { Let Black push ...e5. You attack that square often enough to win the pawn. } 4... e5
+5. dxe5 fxe5 6. Nxe5 ) 4. e3 ) ( 2... Bf5 { [%also 11] } 3. Bf4 { Now the London. } 3... e6 4. e3 Bd6 5. Bg3
+) ( 2... Bg4 { [%also 6] } 3. Ne5 { Hits the bishop before it can pin anything. } 3... Bh5 ( 3... Bf5
+{ [%also 31] } 4. c4 { The bishop has left the queen's side. Open it. } 4... f6 5. Nf3 e6 6. e3 ) 4. g4 Bg6
+5. h4 ) ( 2... c6 { [%also 6] } 3. Bf4 { Now the London. } 3... Nf6 ( 3... Bf5 { [%also 30] } 4. e3
+{ Bd3 will offer the trade. } 4... e6 5. Bd3 Bxd3 6. Qxd3 ) 4. e3 ) ( 2... c5 { [%also 5] } 3. e3
+{ Holds d4 with a pawn. } 3... Nc6 4. Bb5 Bg4 5. dxc5 ) 3. Bf4 { Now the London. } 3... c5 ( 3... Nc6
+{ [%also 21] } 4. e3 { The mirror knight, by another road. } ) ( 3... Bf5 { [%also 19] } 4. e3
+{ Opens the way for Bd3, which trades Black's good bishop. } 4... e6 5. Bd3 Bxd3 6. Qxd3 ) ( 3... Bg4
+{ [%also 9] } 4. e3 { The bishop on f1 is ready to break the pin from e2. } ) 4. e3 Nc6 5. Nbd2
+{ c3 can wait a move. Black shows
+the plan first. } 5... e6 6. c3 { And you are back in the setup. } *
 
 [Event "London System"]
-[Id "morris"]
-[Name "The Morris Countergambit"]
-[Icon "timer"]
-[Stage "4"]
-[Key "4"]
-[About "3.e4 answers a gambit with a gambit. For blitz."]
-[Other "1"]
-
-1. d4 d5 2. Bf4 c5 3. e4 {An Albin with colours reversed and a move extra.} dxe4 (3... cxd4 4. Qxd4 {Keeps the
-material level.} dxe4 5. Qxd8+ Kxd8 6. Nc3) (3... Nc6 4. exd5 Qxd5 5. Nc3) 4. d5 {The pawn cramps Black and
-covers c6 and e6.} Nf6 (4... e6 5. Bb5+ {First the check.} Bd7 6. dxe6 {Opens lines to the king.}) 5. Nc3
-{Aims at e4 and holds d5.} a6 (5... g6 6. Qd2) 6. Nge2 {Goes to g3 and takes on e4.} *
-
-[Event "London System"]
-[Id "accepted"]
-[Name "Taking on c5"]
-[Icon "hand-coins"]
-[Stage "4"]
-[Key "4"]
-[About "3.dxc5: take the pawn and see whether Black gets it back."]
-[Other "1"]
-
-1. d4 d5 2. Bf4 c5 3. dxc5 {Takes. Black will want e5 in return.} Nc6 (3... e6 4. Nc3 {Develops. e4 comes
-next.}) (3... e5 {Hits the bishop.} 4. Bxe5 {It costs a pawn and gains nothing.} Qa5+ 5. Nc3 Nc6 6. Bd4
-{Guards c5 as well.}) 4. Nf3 {Covers e5, which is what Black wants.} f6 {Prepares ...e5.} 5. e4 {First. Now
-the centre opens before Black is ready.} dxe4 6. Qxd8+ Nxd8 7. Nfd2 {Goes after the e4 pawn.} *
-
-[Event "London System"]
-[Id "ptero"]
-[Name "The Pterodactyl"]
-[Icon "bird"]
-[Stage "4"]
-[Key "8"]
-[About "1...g6 with ...c5 and a check on a5. (3.e4 asks more of Black here, but that is another opening.)"]
-[Tolerance "7"]
-
-1. d4 g6 2. Nf3 {Against ...g6 first the knight, so that ...c5 finds you ready.} Bg7 3. Bf4 c5 (3... d6 4. e3
-Nf6 5. h3) (3... d5 4. e3) 4. c3 {Holds d4 with a pawn.} cxd4 (4... Qb6 5. Qb3) 5. cxd4 {There is no e3 yet,
-so take with the c-pawn.} Qa5+ (5... Qb6 6. Nc3 {Lets b2 go: the knight lands on d5 or b5 with tempo.}) (5...
-d5 6. e3) 6. Nc3 {Blocks and develops. The queen on a5 will lose a move.} d5 7. e3 Nf6 8. Bd3 *
-
-[Event "London System"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
 [Id "jobava"]
 [Name "The Jobava London"]
 [Icon "horse"]
-[Stage "4"]
+[Stage "7"]
 [Key "5"]
 [About "The knight goes to c3 instead of the pawn, and Nb5 is in the air from move four."]
 [Other "1"]
 
-1. d4 d5 2. Nc3 {The knight first. You give up the triangle for speed.} Nf6 (2... e6 3. Bf4 {The version with
-...e6 first.} Bd6 4. e3 Nf6 5. Nf3) 3. Bf4 {Now Nb5 is a real threat to c7.} e6 (3... g6 4. e3 {Keep it
-simple.} Bg7 5. h4 {Nothing holds the h-pawn back.} h5 6. Nf3) (3... c5 4. e3 {Threatens Nb5.} cxd4 5. exd4 a6
-6. Nf3) (3... a6 4. e3) (3... Bf5 4. f3 {Prepares g4 and e4 with tempo on the bishop.} e6 5. g4 Bg6 6. h4) 4.
-e3 {Nb5 again.} Bd6 (4... Bb4 5. Nge2) (4... a6 5. g4 {Go for the king before Black has castled.}) 5. Nf3 O-O
-6. Bd3 *
+1. d4 d5 2. Nc3 { The knight first. You give up the triangle for speed. } 2... Nf6 ( 2... e6 3. Bf4
+{ The version with
+...e6 first. } 3... Bd6 ( 3... c5 { [%also 15] } 4. dxc5
+{ Take. Black needs a move to win the pawn back. } 4... Bxc5 5. Nf3 Nc6 6. e3 ) ( 3... a6 { [%also 12] } 4.
+e3 { Black has stopped Nb5. Go on calmly. } 4... Nf6 5. g4 ) ( 3... Bb4 { [%also 10] } 4. Nf3
+{ Develop. If Black takes on c3, you have the two bishops. } 4... Bxc3+ 5. bxc3 Nc6 6. e3 ) 4. e3 Nf6 ( 4...
+Bxf4 { [%also 63] } 5. exf4 { The e-file opens, and the knight will find e5. } 5... Nf6 6. Nf3 O-O 7. Ne5 )
+5. Nf3 ) ( 2... Nc6 { [%also 11] } 3. Bf4 { Now Nb5 is a threat again. } 3... Nf6 ( 3... Bf5 { [%also 21] }
+4. e3 { Simple chess. Nb5 stays in the air. } 4... e6 5. Nf3 ) ( 3... e6 { [%also 16] } 4. e3
+{ Holds the bishop and keeps Nb5 in the air. } 4... Bd6 5. Nf3 Nf6 6. Bd3 ) 4. Nb5 e5 5. dxe5 ) ( 2... c6
+{ [%also 9] } 3. Bf4 { Black has covered b5. Develop. } 3... Bf5 4. e3 ) ( 2... Bf5 { [%also 8] } 3. Bf4
+{ Now Nb5 looks at c7. } 3... e6 4. e3 Bd6 5. Bg3 ) 3. Bf4 { Now Nb5 is a real threat to c7. } 3... e6 ( 3...
+g6 4. e3 { Keep it
+simple. } 4... Bg7 5. h4 { Nothing holds the h-pawn back. } 5... h5 6. Nf3 ) ( 3... c5 4.
+e3 { Threatens Nb5. } 4... cxd4 5. exd4 a6 6. Nf3 ) ( 3... a6 4. e3 ) ( 3... Bf5 4. f3
+{ Prepares g4 and e4 with tempo on the bishop. } 4... e6 5. g4 Bg6 ( 5... Nxg4 { [%also 1] } 6. fxg4
+{ A knight for two pawns is not enough for Black. } 6... Bxg4 7. Qd3 g5 8. Be5 ) ( 5... Bxg4 { [%also 0] } 6.
+fxg4 { A bishop for one pawn. } 6... h6 7. Nf3 Nbd7 8. e3 ) 6. h4 ) ( 3... Nc6 { [%also 17] } 4. Nb5
+{ The fork on c7 is already a threat. } ) ( 3... c6 { [%also 10] } 4. e3 { Black has stopped Nb5. Develop. }
+4... Bf5 5. Bd3 Bxd3 6. cxd3 ) 4. e3 { Nb5 again. } 4... Bd6 ( 4... Bb4 5. Ne2 ) ( 4... a6 5. g4
+{ Go for the king before Black has castled. } ) ( 4... c5 { [%also 16] } 5. Nb5
+{ The threat is a check on c7. } 5... Na6 6. c3 Bd7 7. Nf3 ) 5. Nf3 O-O ( 5... Bxf4 { [%also 59] } 6. exf4
+{ The e-file opens, and the pawn on f4 guards e5. } 6... O-O 7. Ne5 Nfd7 8. Qd2 ) 6. Bd3 *
 
 [Event "London System"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
 [Id "barry"]
 [Name "The Barry Attack"]
 [Icon "axe"]
-[Stage "4"]
+[Stage "7"]
 [Key "7"]
 [About "Nc3 against ...g6 and ...d5. Then the h-pawn runs."]
 [Other "1"]
 
-1. d4 Nf6 2. Nf3 g6 3. Nc3 {Threatens e4, so Black plays ...d5.} d5 4. Bf4 {The Barry Attack.} Bg7 5. e3 (5.
-Qd2 {The Tarzan Attack: queen and bishop on one line, castle long, trade on h6.} O-O 6. Bh6 {Trades off the
-king's best defender.} Bxh6 7. Qxh6) O-O 6. Be2 {The bishop supports h4 and h5. Black has to act quickly with
-...c5.} c5 (6... Bg4 7. Ne5) (6... c6 7. h4) 7. Ne5 {A post in the centre. Now h4-h5 comes.} Nc6 (7... cxd4 8.
-exd4 Nc6 9. O-O) 8. O-O *
+1. d4 Nf6 2. Nf3 g6 3. Nc3 { Threatens e4, so Black plays ...d5. } 3... d5 ( 3... Bg7 { [%also 85] } 4. e4
+{ Black did not stop it, so take the centre. This is better than the Barry Attack. } 4... d6 ( 4... O-O
+{ [%also 35] } 5. e5 { Chase the knight and gain more room. } 5... Ne8 6. h4 h5 7. g4 ) 5. Bd3 O-O 6. O-O )
+4. Bf4 { The Barry Attack. } 4... Bg7 5. e3 ( 5. Qd2
+{ The Tarzan Attack: queen and bishop on one line, castle long, trade on h6. } 5... O-O 6. Bh6
+{ Trades off the
+king's best defender. } 6... Bxh6 7. Qxh6 ) 5... O-O 6. Be2
+{ The bishop supports h4 and h5. Black has to act quickly with
+...c5. } 6... c5 ( 6... Bg4 7. Ne5 ) ( 6... c6
+7. h4 ) 7. Ne5 { A post in the centre. Now h4-h5 comes. } 7... Nc6 ( 7... cxd4 8. exd4 Nc6 9. O-O ) 8. O-O *
 
 [Event "London System"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
 [Id "quick"]
 [Name "Without h3"]
 [Icon "rocket-launch"]
-[Stage "4"]
+[Stage "7"]
 [Key "8"]
 [About "Against ...g6 you can skip h3 and develop faster. The bishop on f4 stays open to ...Nh5."]
 [Other "1"]
 
-1. d4 Nf6 2. Nf3 g6 3. Bf4 Bg7 4. e3 d6 5. Be2 {The safe square against a fianchetto.} (5. Bd3 {More active,
-but ...e5 or ...Nc6 may win a move on it later.} O-O 6. O-O) O-O 6. O-O *
+1. d4 Nf6 2. Nf3 g6 3. Bf4 Bg7 4. e3 d6 5. Be2 { The safe square against a fianchetto. } ( 5. Bd3
+{ More active,
+but ...e5 or ...Nc6 may win a move on it later. } 5... O-O 6. O-O ) 5... O-O 6. O-O *
+
+[Event "London System"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Id "accepted"]
+[Name "Taking on c5"]
+[Icon "hand-coins"]
+[Stage "7"]
+[Key "4"]
+[About "3.dxc5: take the pawn and see whether Black gets it back."]
+[Other "1"]
+
+1. d4 d5 2. Bf4 c5 3. dxc5 { Takes. Black will want e5 in return. } 3... Nc6 ( 3... e6 4. Nc3
+{ Develops. e4 comes
+next. } ) ( 3... e5 { Hits the bishop. } 4. Bxe5 { It costs a pawn and gains nothing. }
+4... Qa5+ 5. Nc3 Nc6 ( 5... Qxc3+ { [%also 0] } 6. Bxc3 { The bishop takes. The queen is gone for a knight. }
+) 6. Bd4 { Guards c5 as well. } ) 4. Nf3 { Covers e5, which is what Black wants. } 4... f6
+{ Prepares ...e5. } 5. e4 { First. Now
+the centre opens before Black is ready. } 5... dxe4 6. Qxd8+ Nxd8 (
+6... Kxd8 { [%also 0] } 7. Nfd2 { Goes after the pawn on e4, just as when the knight takes back. } 7... e5 8.
+Be3 f5 9. g3 ) 7. Nfd2 { Goes after the e4 pawn. } *
+
+[Event "London System"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Id "ptero"]
+[Name "The Pterodactyl"]
+[Icon "bird"]
+[Stage "7"]
+[Key "8"]
+[About "1...g6 with ...c5 and a check on a5. (3.e4 asks more of Black here, but that is another opening.)"]
+[Tolerance "7"]
+
+1. d4 g6 2. Nf3 { Against ...g6 first the knight, so that ...c5 finds you ready. } 2... Bg7 3. Bf4 c5 ( 3...
+d6 4. e3 Nf6 5. h3 ) ( 3... d5 4. e3 ) 4. c3 { Holds d4 with a pawn. } 4... cxd4 ( 4... Qb6 5. Qb3 ) 5. cxd4
+{ There is no e3 yet,
+so take with the c-pawn. } 5... Qa5+ ( 5... Qb6 6. Nc3
+{ Lets b2 go: the knight lands on d5 or b5 with tempo. } ) ( 5... d5 6. e3 ) ( 5... Bxd4 { [%also 0] } 6.
+Qxd4 { The queen takes, and she looks at the rook on h8. } ) 6. Nc3
+{ Blocks and develops. The queen on a5 will lose a move. } 6... d5 ( 6... Qxc3+ { [%also 0] } 7. bxc3
+{ The pawn takes. The queen is gone for a knight. } ) 7. e3 Nf6 8. Bd3 *
+
+[Event "London System"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Id "senechaud"]
+[Name "The Senechaud Gambit"]
+[Icon "flame"]
+[Stage "7"]
+[Key "4"]
+[About "Against the Dutch you throw the g-pawn. Sharp, and not quite sound."]
+[Other "1"]
+
+1. d4 f5 2. Bf4 e6 3. g4 { Offers a pawn to open the g-file. } 3... fxg4 ( 3... Nf6 4. gxf5 exf5 ) 4. e4
+{ Takes the
+whole centre in return. } 4... d5 5. Nc3 { Adds weight on d5 and e4. } 5... dxe4 6. Qxg4
+{ The pawn is back and the g-file
+is open. } *
+
+[Event "London System"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Id "morris"]
+[Name "The Morris Countergambit"]
+[Icon "timer"]
+[Stage "7"]
+[Key "4"]
+[About "3.e4 answers a gambit with a gambit. For blitz."]
+[Other "1"]
+
+1. d4 d5 2. Bf4 c5 3. e4 { An Albin with colours reversed and a move extra. } 3... dxe4 ( 3... cxd4 4. Qxd4
+{ Keeps the
+material level. } 4... dxe4 5. Qxd8+ Kxd8 6. Nc3 ) ( 3... Nc6 4. exd5 Qxd5 5. Nc3 ) 4. d5
+{ The pawn cramps Black and
+covers c6 and e6. } 4... Nf6 ( 4... e6 5. Bb5+ { First the check. } 5... Bd7 6.
+dxe6 { Opens lines to the king. } ) ( 4... Qxd5 { [%also 0] } 5. Qxd5
+{ The queen takes back. A queen for a pawn. } ) 5. Nc3 { Aims at e4 and holds d5. } 5... a6 ( 5... g6 6. Qd2
+) 6. Nge2 { Goes to g3 and takes on e4. } *

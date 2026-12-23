@@ -9,16 +9,22 @@ for it and loads itself again. The data folder is never touched.
 
 What comes after a line <!-- install --> in the notes of a release is for GitHub's page only.
 
-From the source there is no version and nothing is fetched: the page only learns whether the code has changed since the start,
-and a restart (serve.py) builds and runs what is there now.
+From the source there is no version and nothing is fetched: the page only learns whether the code has changed since the start.
+"Start again" builds the pages and tries the new code while this server still runs; only when both work does it hand over
+(serve.py). Broken code changes nothing.
+
+Either way _job says what is going on, step by step and with the output, and the page animates it (ui/Updating.svelte).
 
 To try it: CT_UPDATE_CURRENT=<version> pretends to be that version, CT_UPDATE_FEED=<url> asks there instead of GitHub."""
 import hashlib
 import json
 import logging
 import os
+import re
 import shutil
 import subprocess
+import sys
+import tempfile
 import threading
 import time
 import urllib.error
@@ -44,6 +50,54 @@ restart: Callable[[], None] | None = None       # serve.py: ends this server and
 _lock = threading.Lock()
 _later: set[str] = set()                        # "Not now", until the app is started again
 _job: dict = {"phase": "idle"}
+
+
+# ------------------------------------------------------------------ what is going on, for the page
+def _begin(*steps: str, **kw) -> dict:
+    _job.clear()
+    _job.update(phase="working", steps=[{"name": n, "state": "waiting"} for n in steps], log=[], **kw)
+    return job()
+
+
+def _step(name: str | None, state: str = "done") -> None:
+    """The step at work is over (done or failed), and the named one begins."""
+    for x in _job.get("steps", []):
+        if x["state"] == "working":
+            x.update(state=state, secs=round(time.time() - x.pop("since"), 1))
+        if x["name"] == name:
+            x.update(state="working", since=time.time())
+
+
+def _say(line: str) -> None:
+    line = re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", line).split("\r")[-1].rstrip()
+    line = re.sub(r"(?<=\S) {3,}", "  ", line)              # tables are wider than the page
+    if line:
+        _job["log"] = [*_job.get("log", []), line[:300]][-200:]
+
+
+def _fail(e: Exception) -> None:
+    _step(None, "failed")
+    _job.update(phase="failed", error=str(e))
+
+
+def job() -> dict:
+    now = time.time()
+    return dict(_job) | ({"steps": [{k: v for k, v in x.items() if k != "since"} | ({"secs": round(now - x["since"], 1)} if "since" in x else {})
+                                    for x in _job["steps"]]} if "steps" in _job else {})
+
+
+def _tell(args: list, why: str, **kw) -> None:
+    """Runs a program and passes on what it prints, line by line."""
+    p = subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, **system.TEXT, **system.HIDDEN, **kw)
+    stop = threading.Timer(300, p.kill)
+    stop.start()
+    try:
+        for line in p.stdout:
+            _say(line)
+        if p.wait():
+            raise RuntimeError(why)
+    finally:
+        stop.cancel()
 
 
 # ------------------------------------------------------------------ versions
@@ -156,11 +210,11 @@ def _release(raw: dict) -> dict:
 def check(force: bool = False, fetch: Callable[[], dict] | None = None) -> dict:
     """What the page needs to know. Quiet when offline: the last answer still counts."""
     have = current()
-    out = {"current": have, "job": dict(_job), "available": False, "show": False, "latest": None, "error": None, "checked": None}
-    if not have:
-        return out | {"changed": changed(), "can_restart": restart is not None}
+    out = {"current": have, "job": job(), "available": False, "show": False, "latest": None, "error": None, "checked": None}
     if _job["phase"] not in ("idle", "failed"):
         return out                              # the page only follows the update now
+    if not have:
+        return out | {"changed": changed(), "can_restart": restart is not None}
     on = bool(db.get_setting("update_check"))
     if not (force or on):
         return out
@@ -201,13 +255,6 @@ def _download(asset: dict, to: Path) -> None:
         raise RuntimeError("The download is not the file the release names, so it was not installed.")
 
 
-def _call(args: list, why: str, **kw) -> None:
-    r = subprocess.run(args, capture_output=True, timeout=300, **system.TEXT, **system.HIDDEN, **kw)
-    if r.returncode:
-        log.error("%s: %s", why, r.stderr[-2000:])
-        raise RuntimeError(why)
-
-
 def _run(asset: dict) -> None:
     work = base() / "update"
     try:
@@ -217,13 +264,17 @@ def _run(asset: dict) -> None:
             raise RuntimeError(f"There is not enough free space: it needs about {asset['size'] * 4 // 10**6} MB.")
         file = work / "package.tar.gz"
         _download(asset, file)
-        _job["phase"] = "installing"
-        _call(["tar", "-xzf", str(file), "-C", str(work)], "The package could not be unpacked.")
+        _say("The file is the one the release names (SHA-256).")
+        _step("Unpacking")
+        _tell(["tar", "-xzf", str(file), "-C", str(work)], "The package could not be unpacked.")
         file.unlink()
         new = work / "lossless"
         env = {k: v for k, v in os.environ.items() if not k.startswith(("CT_", "PYTHON"))}
-        _call([str(system.python(new)), "-s", "-c", "import app.launch, app.main"], "The new version does not run on this computer. Nothing was changed.",
+        _step("Trying it")
+        _tell([str(system.python(new)), "-s", "-c", "import app.launch, app.main"], "The new version does not run on this computer. Nothing was changed.",
               cwd=new / "app/backend", env=env | {"CT_DATA": str(work / "try")})
+        _say("It runs on this computer.")
+        _step("Starting the new version")
         _job["phase"] = "restarting"
         with open(db.DATA / "update.log", "w") as out:
             install = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(new / "install.ps1"), "-Move"] if system.WINDOWS else ["sh", str(new / "install.sh")]
@@ -234,30 +285,70 @@ def _run(asset: dict) -> None:
     except Exception as e:
         log.exception("update failed")
         shutil.rmtree(work, ignore_errors=True)
-        _job.update(phase="failed", error=str(e))
+        _fail(e)
 
 
 def apply() -> dict:
     info = check()
     with _lock:
         if _job["phase"] not in ("idle", "failed"):
-            return dict(_job)
+            return job()
         if not info["available"]:
             raise ValueError("There is no newer version.")
         if info["reason"]:
             raise ValueError(info["reason"])
         asset = asset_for(_state()["release"]["assets"])
-        _job.clear()
-        _job.update(phase="downloading", done=0, total=asset["size"])
+        _begin("Downloading", "Unpacking", "Trying it", "Starting the new version", done=0, total=asset["size"])
+        _step("Downloading")
         threading.Thread(target=_run, args=(asset,), daemon=True, name="update").start()
-        return dict(_job)
+        return job()
+
+
+def _stale() -> bool:
+    """The built pages are older than what they are made of (as in run.sh)."""
+    front = db.ROOT / "frontend"
+    try:
+        built = (front / "dist" / "index.html").stat().st_mtime
+    except OSError:
+        return True
+    files = [front / "index.html", *(front / "src").rglob("*"), *(front / "public").rglob("*")]
+    return any(f.stat().st_mtime > built for f in files if f.exists())
+
+
+def _again() -> None:
+    try:
+        front, env = db.ROOT / "frontend", os.environ | {"NO_COLOR": "1", "FORCE_COLOR": "0"}
+        _step("Building the pages")
+        if _stale():
+            npm = shutil.which("npm")
+            if not npm:
+                raise RuntimeError("npm was not found, so the pages could not be built. Nothing was changed.")
+            if not (front / "node_modules").is_dir():
+                _tell([npm, "install"], "What the pages need could not be installed. Nothing was changed.", cwd=front, env=env)
+            _tell([npm, "run", "build"], "The pages could not be built. The app goes on as it was.", cwd=front, env=env)
+        else:
+            _say("The pages are up to date.")
+        _step("Trying the new code")
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
+            _tell([sys.executable, "-c", "import app.serve, app.main"], "The new code does not start. The app goes on as it was.", cwd=db.ROOT / "backend", env=env | {"CT_DATA": d})
+        _say("It starts.")
+        _step("Starting the new version")
+        _job["phase"] = "restarting"
+        time.sleep(1)                           # so that the page hears of it
+        restart()
+    except Exception as e:
+        log.exception("starting again failed")
+        _fail(e)
 
 
 def start_again() -> dict:
     if not restart:
         raise ValueError("This server cannot start itself again. Stop it and run ./run.sh.")
-    threading.Timer(0.3, restart).start()       # after the answer is out
-    return {"ok": True}
+    with _lock:
+        if _job["phase"] in ("idle", "failed"):
+            _begin("Building the pages", "Trying the new code", "Starting the new version")
+            threading.Thread(target=_again, daemon=True, name="again").start()
+    return job()
 
 
 def cleanup() -> None:

@@ -13,9 +13,11 @@ PRIO_OPENED = 50_000       # other moves of a game that was opened
 PRIO_BACKGROUND = 0
 
 
-def key(fen: str, uci: str) -> str:
+def key(fen: str, uci: str, why: dict | None = None) -> str:
+    """`why`: the question is what the move is for (see course.why); its answer is kept apart from what is wrong with the move."""
     model = claude.model_key()
-    return hashlib.sha1(f"{fen}|{uci}|{facts.VERSION}|{model}".encode()).hexdigest()[:20]
+    extra = f"|why|{json.dumps(why, sort_keys=True)}" if why else ""
+    return hashlib.sha1(f"{fen}|{uci}|{facts.VERSION}|{model}{extra}".encode()).hexdigest()[:20]
 
 
 def _row(k: str):
@@ -36,14 +38,17 @@ def _ctx(game_id: str, ply: int) -> dict:
 
 def get_facts(ctx: dict) -> tuple[str, dict]:
     """(key, {facts, template}); builds and stores them on first use."""
-    k = key(ctx["fen"], ctx["uci"])
+    why = ctx.get("why")
+    k = key(ctx["fen"], ctx["uci"], why)
     r = _row(k)
     if r and r["data"]:
         d = json.loads(r["data"])
         if "facts" in d:
             return k, d
     f = facts.build(ctx["fen"], ctx["uci"], ctx.get("last"), {"prev_fen": ctx.get("prev_fen"), "known": ctx.get("known")})
-    d = {"facts": f, "template": facts.template(f)}
+    if why:
+        f["course"] = why["course"]
+    d = {"facts": f, "template": facts.template_why(f) if why else facts.template(f)}
     db.ex("""INSERT INTO explanations(key, game_id, ply, status, data, model, created) VALUES(?,?,?,?,?,?,?)
              ON CONFLICT(key) DO UPDATE SET data=excluded.data""",
           k, ctx.get("game_id"), ctx.get("ply"), "facts", json.dumps(d), claude.model_key(), time.time())
@@ -84,10 +89,10 @@ def for_game_move(game_id: str, ply: int, want_prose: bool = False) -> dict:
 
 
 def jobs_status(k: str) -> str | None:
-    if not claude.enabled():
+    r = db.one("SELECT status, payload FROM jobs WHERE kind='explain' AND key=?", k)
+    if not r or not claude.enabled(bool(json.loads(r["payload"]).get("asked"))):
         return None                # still in the queue, for when it is switched on again; nothing to wait for now
-    r = db.one("SELECT status FROM jobs WHERE kind='explain' AND key=?", k)
-    return r["status"] if r else None
+    return r["status"]
 
 
 def request_prose(k: str, ctx: dict, priority: int, user: bool = False) -> None:
@@ -118,12 +123,12 @@ def run_job(k: str, payload: dict, progress=None) -> None:
     r = _row(k2)
     if r["status"] in ("ok", "rejected"):
         return
-    if not claude.enabled():
+    if not claude.enabled(bool(payload.get("asked"))):
         return "defer"
     if not payload.get("user") and claude.calls_today() >= int(db.get_setting("claude_daily_cap")):
         return "defer"      # over the daily cap: the worker puts it back in the queue for later
     try:
-        status, prose, problems = claude.explain(ctx["fen"], d["facts"])
+        status, prose, problems = claude.explain(ctx["fen"], d["facts"], (ctx.get("why") or {}).get("reader"))
     except claude.ClaudeError:
         db.ex("UPDATE explanations SET status='error' WHERE key=?", k2)
         raise
@@ -141,8 +146,10 @@ def for_ctx(ctx: dict, want_prose: bool = False) -> dict:
     r = _row(k)
     out = {"key": k, "facts": d["facts"], "template": d["template"], "prose": d.get("prose"),
            "status": r["status"], "problems": d.get("problems"), "by": claude.written_by(r["model"])}
-    if want_prose and claude.enabled() and r["status"] in ("facts", "error"):
+    if want_prose and claude.enabled(bool(ctx.get("asked"))) and r["status"] in ("facts", "error"):
         request_prose(k, ctx, PRIO_USER, user=True)
+        out["status"] = "queued"
+    elif r["status"] == "facts" and jobs_status(k) in ("queued", "running"):
         out["status"] = "queued"
     return out
 

@@ -113,8 +113,10 @@ export type UiPrefs = {
   whiteBottom: boolean                          // the board is seen from White's side whoever the player is
   listTimes: boolean; listSigns: boolean        // what stands beside a move in the list of a review
   coursePath: boolean                           // the path stands beside the variation or lesson at hand
+  courseRating: boolean; courseBar: boolean      // in a course: signs on the moves, the win chance beside the board
   confetti: boolean                             // a win against a bot
   ratePlay: boolean                             // moves are rated while a game against a bot goes on
+  talk: boolean                                 // the bot says something now and then
   playBar: boolean; playBest: boolean           // help while it goes on: the win chance, an arrow for the best move
   /** a run on the Squares page; 0 means no limit (bonus: none, within: any time) */
   drill: { secs: number; n: number; bonus: number; within: number }
@@ -126,8 +128,8 @@ export const MIN_SIZE = 0.6
 export const DEFAULT_UI: UiPrefs = {
   theme: 'mono', mode: 'dark', custom: {}, sound: true, volume: 0.7, notation: 'letters', animation: 'normal', ask: true, lines: false,
   board: 'marble', boardLight: '#ececd7', boardDark: '#4b7399', size: 1, text: 'm',
-  pack: 'wood', sounds: {}, showLast: true, showRating: true, ratePlay: true, playBar: false, playBest: false, showDests: true, showHover: true, showCheck: true, showArrows: true, showDrawn: true, showBar: true, showTaken: true, showClock: true,
-  moveBy: 'both', premoves: true, autoQueen: false, whiteBottom: false, listTimes: true, listSigns: true, confetti: true, coursePath: true, drill: { secs: 30, n: 0, bonus: 0, within: 0 },
+  pack: 'wood', sounds: {}, showLast: true, showRating: true, ratePlay: true, talk: true, playBar: false, playBest: false, showDests: true, showHover: true, showCheck: true, showArrows: true, showDrawn: true, showBar: true, showTaken: true, showClock: true,
+  moveBy: 'both', premoves: true, autoQueen: false, whiteBottom: false, listTimes: true, listSigns: true, confetti: true, coursePath: true, courseRating: true, courseBar: true, drill: { secs: 30, n: 0, bonus: 0, within: 0 },
   menuAt: 'l', boardAt: 'l', barAt: 'l', colsAt: 'l',
 }
 const TEXT = { s: 0.92, m: 1, l: 1.12 }

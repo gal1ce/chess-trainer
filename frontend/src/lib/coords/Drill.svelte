@@ -73,7 +73,10 @@
       if (mode === 'name') marks = [{ sq: target, kind: 'select' }]
       open()
     } else {
-      if (positions.length < 3) positions.push(...await api.get('/api/coords/positions?n=40'))
+      // on a chosen side every move asked is that side's, played or written
+      const mine = (q: { fen: string }) => side === 'random' || q.fen.split(' ')[1] === side
+      for (let i = 0; i < 5 && positions.length < 3; i++)
+        positions.push(...(await api.get('/api/coords/positions?n=40') as typeof positions).filter(mine))
       const p = positions.shift()!
       target = p.san
       fen = p.fen

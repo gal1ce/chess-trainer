@@ -2,6 +2,7 @@
 import alarm from '@phosphor-icons/core/assets/fill/alarm-fill.svg?raw'
 import alien from '@phosphor-icons/core/assets/fill/alien-fill.svg?raw'
 import anchor from '@phosphor-icons/core/assets/fill/anchor-fill.svg?raw'
+import arrowFatLinesUp from '@phosphor-icons/core/assets/fill/arrow-fat-lines-up-fill.svg?raw'
 import axe from '@phosphor-icons/core/assets/fill/axe-fill.svg?raw'
 import bandaids from '@phosphor-icons/core/assets/fill/bandaids-fill.svg?raw'
 import bank from '@phosphor-icons/core/assets/fill/bank-fill.svg?raw'
@@ -67,6 +68,7 @@ import island from '@phosphor-icons/core/assets/fill/island-fill.svg?raw'
 import knife from '@phosphor-icons/core/assets/fill/knife-fill.svg?raw'
 import lamp from '@phosphor-icons/core/assets/fill/lamp-fill.svg?raw'
 import lasso from '@phosphor-icons/core/assets/fill/lasso-fill.svg?raw'
+import leaf from '@phosphor-icons/core/assets/fill/leaf-fill.svg?raw'
 import lighthouse from '@phosphor-icons/core/assets/fill/lighthouse-fill.svg?raw'
 import lightning from '@phosphor-icons/core/assets/fill/lightning-fill.svg?raw'
 import link from '@phosphor-icons/core/assets/fill/link-fill.svg?raw'
@@ -106,6 +108,7 @@ import shootingStar from '@phosphor-icons/core/assets/fill/shooting-star-fill.sv
 import siren from '@phosphor-icons/core/assets/fill/siren-fill.svg?raw'
 import skull from '@phosphor-icons/core/assets/fill/skull-fill.svg?raw'
 import sneakerMove from '@phosphor-icons/core/assets/fill/sneaker-move-fill.svg?raw'
+import stairs from '@phosphor-icons/core/assets/fill/stairs-fill.svg?raw'
 import storefront from '@phosphor-icons/core/assets/fill/storefront-fill.svg?raw'
 import sun from '@phosphor-icons/core/assets/fill/sun-fill.svg?raw'
 import sword from '@phosphor-icons/core/assets/fill/sword-fill.svg?raw'
@@ -115,6 +118,7 @@ import tent from '@phosphor-icons/core/assets/fill/tent-fill.svg?raw'
 import timer from '@phosphor-icons/core/assets/fill/timer-fill.svg?raw'
 import tipi from '@phosphor-icons/core/assets/fill/tipi-fill.svg?raw'
 import trafficCone from '@phosphor-icons/core/assets/fill/traffic-cone-fill.svg?raw'
+import treeEvergreen from '@phosphor-icons/core/assets/fill/tree-evergreen-fill.svg?raw'
 import umbrella from '@phosphor-icons/core/assets/fill/umbrella-fill.svg?raw'
 import vinylRecord from '@phosphor-icons/core/assets/fill/vinyl-record-fill.svg?raw'
 import wall from '@phosphor-icons/core/assets/fill/wall-fill.svg?raw'
@@ -124,17 +128,17 @@ import windmill from '@phosphor-icons/core/assets/fill/windmill-fill.svg?raw'
 import yinYang from '@phosphor-icons/core/assets/fill/yin-yang-fill.svg?raw'
 
 const RAW: Record<string, string> = {
-  alarm, alien, anchor, axe, bandaids, bank, barricade, baseball, 'bell-ringing': bellRinging, bicycle, binoculars, bird,
-  blueprint, boat, bomb, 'boxing-glove': boxingGlove, bulldozer, butterfly, campfire, 'caret-double-up': caretDoubleUp, 'castle-turret': castleTurret, cat, chair, champagne,
-  cheese, church, 'cloud-lightning': cloudLightning, clover, coffee, coins, compass, cookie, 'cooking-pot': cookingPot, copy, crosshair, crown,
-  'crown-simple': crownSimple, 'dice-five': diceFive, door, 'door-open': doorOpen, 'egg-crack': eggCrack, eye, fire, 'fire-extinguisher': fireExtinguisher, fish, 'flag-pennant': flagPennant, flame, flashlight,
-  flask, 'flip-horizontal': flipHorizontal, footprints, 'fork-knife': forkKnife, ghost, gift, 'graduation-cap': graduationCap, hammer, 'hand-coins': handCoins, 'hand-fist': handFist, 'hand-grabbing': handGrabbing, handshake,
-  horse, house, hurricane, infinity, island, knife, lamp, lasso, lighthouse, lightning, link, 'lock-key': lockKey,
-  'magic-wand': magicWand, magnet, 'mask-happy': maskHappy, 'mask-sad': maskSad, meteor, moon, mountains, 'music-notes': musicNotes, needle, paperclip, parachute, park,
-  'paw-print': pawPrint, 'person-simple-run': personSimpleRun, 'piano-keys': pianoKeys, 'piggy-bank': piggyBank, pinwheel, pizza, plant, popsicle, 'push-pin': pushPin, 'puzzle-piece': puzzlePiece, rabbit, 'road-horizon': roadHorizon,
-  rocket, 'rocket-launch': rocketLaunch, ruler, sailboat, scales, scroll, shield, 'shooting-star': shootingStar, siren, skull, 'sneaker-move': sneakerMove, storefront,
-  sun, sword, target, 'tea-bag': teaBag, tent, timer, tipi, 'traffic-cone': trafficCone, umbrella, 'vinyl-record': vinylRecord, wall, waves,
-  wind, windmill, 'yin-yang': yinYang,
+  alarm, alien, anchor, 'arrow-fat-lines-up': arrowFatLinesUp, axe, bandaids, bank, barricade, baseball, 'bell-ringing': bellRinging, bicycle, binoculars,
+  bird, blueprint, boat, bomb, 'boxing-glove': boxingGlove, bulldozer, butterfly, campfire, 'caret-double-up': caretDoubleUp, 'castle-turret': castleTurret, cat, chair,
+  champagne, cheese, church, 'cloud-lightning': cloudLightning, clover, coffee, coins, compass, cookie, 'cooking-pot': cookingPot, copy, crosshair,
+  crown, 'crown-simple': crownSimple, 'dice-five': diceFive, door, 'door-open': doorOpen, 'egg-crack': eggCrack, eye, fire, 'fire-extinguisher': fireExtinguisher, fish, 'flag-pennant': flagPennant, flame,
+  flashlight, flask, 'flip-horizontal': flipHorizontal, footprints, 'fork-knife': forkKnife, ghost, gift, 'graduation-cap': graduationCap, hammer, 'hand-coins': handCoins, 'hand-fist': handFist, 'hand-grabbing': handGrabbing,
+  handshake, horse, house, hurricane, infinity, island, knife, lamp, lasso, leaf, lighthouse, lightning,
+  link, 'lock-key': lockKey, 'magic-wand': magicWand, magnet, 'mask-happy': maskHappy, 'mask-sad': maskSad, meteor, moon, mountains, 'music-notes': musicNotes, needle, paperclip,
+  parachute, park, 'paw-print': pawPrint, 'person-simple-run': personSimpleRun, 'piano-keys': pianoKeys, 'piggy-bank': piggyBank, pinwheel, pizza, plant, popsicle, 'push-pin': pushPin, 'puzzle-piece': puzzlePiece,
+  rabbit, 'road-horizon': roadHorizon, rocket, 'rocket-launch': rocketLaunch, ruler, sailboat, scales, scroll, shield, 'shooting-star': shootingStar, siren, skull,
+  'sneaker-move': sneakerMove, stairs, storefront, sun, sword, target, 'tea-bag': teaBag, tent, timer, tipi, 'traffic-cone': trafficCone, 'tree-evergreen': treeEvergreen,
+  umbrella, 'vinyl-record': vinylRecord, wall, waves, wind, windmill, 'yin-yang': yinYang,
 }
 /** the drawing alone, on a field of 256 */
 export const SIGNS = Object.fromEntries(Object.entries(RAW).map(([k, s]) => [k, [...s.matchAll(/ d="([^"]+)"/g)].map(m => m[1]).join('')]))

@@ -174,9 +174,25 @@ def init() -> None:
         ex("ALTER TABLE people ADD COLUMN country TEXT")
         ex("UPDATE people SET fetched=0")                    # known without it: asked for again when next seen
     _adopt()
+    _real_players()
     names, main = get_setting("accounts"), get_setting("main_account")
     if main in names[1:]:                                    # the first one is the main one; it was a choice of its own before
         set_setting("accounts", [main, *(n for n in names if n != main)])
+
+
+def _real_players() -> None:
+    """Someone whose list of bots is already their own gets the real players added to it, each once: one they delete stays away.
+    bots_real holds the ids they have been given; it was just true when there were only the first three."""
+    row = one("SELECT value FROM settings WHERE key='bots_real'")
+    given = json.loads(row["value"]) if row else []
+    given = list(REAL[:3]) if given is True else given
+    if set(REAL) <= set(given):
+        return
+    if one("SELECT 1 FROM settings WHERE key='bots'"):
+        have = get_setting("bots")
+        ids = {b["id"] for b in have}
+        set_setting("bots", (have + [b for b in DEFAULTS["bots"] if b["id"] in REAL and b["id"] not in ids and b["id"] not in given])[:24])
+    set_setting("bots_real", list(REAL))
 
 
 def _adopt() -> None:
@@ -253,8 +269,25 @@ DEFAULTS = {
         {"id": "pip", "name": "Pip", "title": "", "elo": 400, "about": "Takes whatever is standing there."},
         {"id": "nora", "name": "Nora", "title": "", "elo": 650, "about": "Thinks for a moment, then hopes."},
         {"id": "viktor", "name": "Viktor", "title": "CM", "elo": 1000, "about": "Waits for a loose piece."},
+        # real players: their openings and style are in play.py, their photos in frontend/public/players. The rating is their highest on a FIDE list
+        # the three with black and white photos stand together
+        {"id": "fischer", "name": "Bobby Fischer", "title": "GM", "elo": 2785, "country": "US",
+         "about": "1.e4, the Najdorf, and always playing to win."},
+        {"id": "tal", "name": "Mikhail Tal", "title": "GM", "elo": 2705, "country": "LV",
+         "about": "Gives pieces away, and asks you to prove it was wrong."},
+        {"id": "kasparov", "name": "Garry Kasparov", "title": "GM", "elo": 2851, "country": "RU",
+         "about": "Takes the initiative and never hands it back."},
+        {"id": "hikaru", "name": "Hikaru Nakamura", "title": "GM", "elo": 2816, "country": "US",
+         "about": "Fast, tricky, and happiest in a messy position."},
+        {"id": "carlsen", "name": "Magnus Carlsen", "title": "GM", "elo": 2882, "country": "NO",
+         "about": "Any opening, then an endgame, then the squeeze."},
+        {"id": "gotham", "name": "GothamChess", "title": "IM", "elo": 2421, "country": "US",
+         "about": "Levy Rozman. Checks, captures, and a comment on everything."},
+        {"id": "polgar", "name": "Judit Polgár", "title": "GM", "elo": 2735, "country": "HU",
+         "about": "Friendly until your king is in the open."},
     ],
 }
+REAL = ("fischer", "hikaru", "carlsen", "tal", "gotham", "kasparov", "polgar")
 
 
 def get_setting(key: str):

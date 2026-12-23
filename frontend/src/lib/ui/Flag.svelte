@@ -20,5 +20,6 @@
 {#if get}{#await get() then src}<img {src} alt={name} title={name} />{/await}{/if}
 
 <style>
-  img { flex: none; height: 0.78em; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 2px; }
+  /* whole pixels, or the same flag is drawn differently from row to row; rounded down, which is 13 px beside a name: one for each American stripe. Not cover: Firefox then smears it between two pixels */
+  img { --h: round(down, 0.78em, 1px); flex: none; height: var(--h); width: round(calc(var(--h) * 1.5), 1px); object-fit: fill; border-radius: 2px; }
 </style>

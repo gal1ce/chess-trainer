@@ -47,6 +47,28 @@ what the opponent's last move changed) that would let the player find a good mov
 line). Only add a note where a fact supports it.
 - Win chances in the facts are percentages; you may quote them."""
 
+# the other question: not what went wrong, but what a move is for. The answer has the same fields, so it is checked and kept the same way
+WHY_SCHEMA = json.loads(json.dumps(SCHEMA))
+for _k, _d in (("why_not", "What the played move does and why it is played. 1-3 sentences."),
+               ("what_to_notice", "The idea behind it: what it prepares or prevents, as far as the facts show it. 1-2 sentences."),
+               ("what_best_does", "Only when the engine clearly prefers another move: which one, and what it does better. Else an empty string.")):
+    WHY_SCHEMA["properties"][_k]["description"] = _d
+
+WHY_SYSTEM = """You explain chess moves to {who} who is learning an opening and asks why a move is played.
+
+You receive a JSON fact pack computed by Stockfish and python-chess; 'course' in it is what the opening course says about the move \
+and how its line goes on. Rules:
+- Use ONLY the facts given. Do not add any move, square, piece, threat, plan or evaluation that is not in the facts. \
+If a fact is missing, leave that point out rather than guessing.
+- Name moves in standard algebraic notation exactly as they appear in the facts (for example Nf3, Qxh7+, O-O).
+- When you mention a piece on a square, it must be a piece-on-square pair from the facts.
+- Say what the move does on the board, concretely. The player finds it strange, so do not only repeat the course's sentence.
+- Be honest: when the move costs win chance, say so, and how much. A few percent do not matter in an opening.
+- Write plainly, in English. No praise, no filler, no headings, no markdown.
+- In the facts 'mine' and 'for_me' are those of the side that made the move. The prompt says who the reader is; "you" is always the reader.
+- line_notes stays an empty list.
+- Win chances in the facts are percentages; you may quote them."""
+
 SAN_RE = re.compile(r"\b(O-O-O|O-O|[KQRBN][a-h]?[1-8]?x?[a-h][1-8][+#]?|[a-h]x[a-h][1-8](?:=[QRBN])?[+#]?|[a-h][1-8](?:=[QRBN])?[+#]?)")
 SQ_RE = re.compile(r"\b([a-h][1-8])\b")
 PIECE_ON_RE = re.compile(r"\b(king|queen|rook|bishop|knight|pawn)s?\s+(?:on|from|to)\s+([a-h][1-8])\b", re.I)
@@ -115,13 +137,14 @@ def written_by(key: str | None) -> str:
     return "Gemini" if (key or "").startswith("gemini:") else "Claude"
 
 
-def enabled() -> bool:
-    """Off: the explanations are the ones made from the engine's facts. Games come in while the first questions are still
+def enabled(asked: bool = False) -> bool:
+    """`asked`: the player pressed a button for this one explanation, which counts even when they are off otherwise.
+    Off: the explanations are the ones made from the engine's facts. Games come in while the first questions are still
     being answered; nobody's plan is used before they were asked."""
-    return bool(db.get_setting("setup_done") and db.get_setting("claude_on")) and available(writer())
+    return bool(db.get_setting("setup_done") and (asked or db.get_setting("claude_on"))) and available(writer())
 
 
-def system() -> str:
+def system(text: str = SYSTEM) -> str:
     """The instructions, for a reader of the player's own strength (their latest rating on chess.com)."""
     r = db.one("""SELECT CASE my_color WHEN 'w' THEN white_elo ELSE black_elo END elo FROM games
                   WHERE source='chesscom' AND rated=1 AND time_class IN ('rapid', 'blitz', 'bullet')
@@ -129,7 +152,7 @@ def system() -> str:
     elo = r["elo"] if r else None
     who = "a chess player" if not elo else \
         f"a {'club beginner' if elo < 1000 else 'club player' if elo < 1800 else 'strong club player'} (rated about {round(elo / 50) * 50})"
-    return SYSTEM.replace("{who}", who)
+    return text.replace("{who}", who)
 
 
 def calls_today() -> int:
@@ -313,6 +336,13 @@ def _boards(fen: str, facts: dict) -> list[chess.Board]:
             except ValueError:
                 break
             out.append(b.copy())
+    b = after.copy()
+    for s in (facts.get("course") or {}).get("continues", []):
+        try:
+            b.push_san(s)
+        except ValueError:
+            break
+        out.append(b.copy())
     if facts.get("threat_before"):
         nb = start.copy()
         nb.push(chess.Move.null())
@@ -360,20 +390,25 @@ def validate(fen: str, facts: dict, prose: dict) -> list[str]:
     return problems
 
 
-def _prompt(facts: dict) -> str:
+def _prompt(facts: dict, reader: str | None = None) -> str:
+    if reader:
+        whose = "their own move" if reader == facts["side"] else "a move of their opponent"
+        return (f"Fact pack (JSON). {facts['side']} made the move. The reader plays {reader}, so it is {whose}. "
+                "Explain why the move is played.\n\n" + json.dumps(facts, ensure_ascii=False, separators=(",", ":")))
     slim = json.loads(json.dumps(facts))
     return ("Fact pack (JSON). The player is " + facts["side"] + ". Explain the played move.\n\n"
             + json.dumps(slim, ensure_ascii=False, separators=(",", ":")))
 
 
-def explain(fen: str, facts: dict) -> tuple[str, dict | None, list[str]]:
-    """('ok', prose, []) or ('rejected', None, problems) after one retry."""
-    prompt = _prompt(facts)
+def explain(fen: str, facts: dict, reader: str | None = None) -> tuple[str, dict | None, list[str]]:
+    """('ok', prose, []) or ('rejected', None, problems) after one retry. With a reader (the side they play) the question is
+    why the move is played, not what is wrong with it."""
+    prompt = _prompt(facts, reader)
     problems: list[str] = []
     for attempt in range(2):
         p = prompt if attempt == 0 else (prompt + "\n\nYour previous answer mentioned things that are not in the facts: "
                                          + "; ".join(problems) + ". Use only the facts.")
-        prose = run(p)
+        prose = run(p, system(WHY_SYSTEM), WHY_SCHEMA) if reader else run(p)
         problems = validate(fen, facts, prose)
         if not problems:
             return "ok", prose, []

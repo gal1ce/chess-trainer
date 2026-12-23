@@ -4,15 +4,22 @@ Stockfish cannot be set weaker than about 1320, and its own strength limit does 
 2300 lost to the bot's 1400 here). So the bot always chooses for itself: every legal move is scored by a short search and
 one is drawn, better moves and moves a person sees first (captures, recaptures, checks) being likelier. How often it errs at
 400 to 650 is fitted to the chess.com games in the database (tools/bot_fit.py); outside that the steps were set by letting
-the bots play each other, so a higher number is always stronger, but not measured against people."""
+the bots play each other, so a higher number is always stronger, but not measured against people.
+
+Fischer, Nakamura and Carlsen are bots too. They open as they did in their own games (players/*.json, made by tools/players.py),
+and after that, among moves that are about equally good, they take the one that is more like them (_like)."""
+import json
 import math
 import random
 import re
 import time
+from functools import lru_cache
+from pathlib import Path
 
 import chess
 import chess.engine
 import chess.pgn
+import chess.polyglot
 
 from . import db, engine, jobs, shapes
 from .chesscore import VALUE, pv_san, wp
@@ -24,6 +31,7 @@ HUMAN = 2800                     # above this it is Stockfish itself, given more
 # rating: (temperature, share of moves made without looking). At a temperature of 9 a move that costs 9% is e times rarer
 FIT = [(200, 22.0, 0.24), (400, 13.0, 0.17), (650, 9.0, 0.12), (1000, 4.0, 0.04), (1400, 2.2, 0.015), (2000, 1.0, 0.003), (2800, 0.15, 0.0)]
 BOOK_PLIES = 6
+PLAYERS = ("fischer", "hikaru", "carlsen", "tal", "gotham", "kasparov", "polgar")      # the ids of the bots that are real players
 
 
 def check_bots(v) -> None:
@@ -116,6 +124,73 @@ def _noticed(board: chess.Board, m: chess.Move) -> float:
     return w
 
 
+@lru_cache
+def _games_of(who: str) -> dict:
+    return json.loads((Path(__file__).parent / "players" / f"{who}.json").read_text())
+
+
+def _own_book(board: chess.Board, who: str, rnd: random.Random) -> chess.Move | None:
+    """What this player did here in their own games, as often as they did it."""
+    seen = _games_of(who)["w" if board.turn else "b"].get(f"{chess.polyglot.zobrist_hash(board):016x}")
+    if not seen:
+        return None
+    m = chess.Move.from_uci(rnd.choices(list(seen), list(seen.values()))[0])
+    return m if m in board.legal_moves else None
+
+
+def _like(board: chess.Board, m: chess.Move, who: str) -> float:
+    """How much a move is like this player, apart from whether it is good. Set by hand, from what they are
+    known for. Measured on 390 middlegame positions: Carlsen trades a piece on 12 of 100 moves and Hikaru on 5; Tal puts a piece
+    where a cheaper one can take it three times as often as plain play; Kasparov moves into the other half on 37 of 100, others on about
+    29; Polgar goes next to the king most, GothamChess gives most checks."""
+    w, piece = 1.0, board.piece_type_at(m.from_square)
+    victim = board.piece_type_at(m.to_square)
+    trade = victim not in (None, chess.PAWN) and VALUE[victim] == VALUE[piece]
+    row = chess.square_rank(m.to_square)
+    ahead = (row if board.turn else 7 - row) >= 4
+    near = chess.square_distance(m.to_square, board.king(not board.turn)) <= 2
+    if who == "fischer":           # clear and direct: active pieces, bishops above knights, and straight at it
+        w *= 1.6 if piece == chess.BISHOP and not victim else 1
+        w *= 0.5 if piece == chess.BISHOP and victim == chess.KNIGHT else 1.8 if piece == chess.KNIGHT and victim == chess.BISHOP else 1
+        w *= 1.5 if ahead and piece != chess.PAWN else 1
+        w *= 1.4 if near else 1
+    elif who == "hikaru":          # keeps the pieces on and the position a mess
+        w *= 0.35 if trade else 1
+        w *= 1.8 if board.gives_check(m) else 1
+        w *= 1.7 if near else 1
+        w *= 1.4 if ahead and piece == chess.PAWN else 1
+    elif who == "carlsen":         # trades into an endgame and goes on from there
+        w *= 3.0 if trade and piece == chess.QUEEN else 1.7 if trade else 1
+        w *= 0.6 if near and not victim else 1
+        w *= 1.8 if piece == chess.KING and _ending(board) else 1
+    elif who == "tal":             # puts pieces where they can be taken, and all of them near the king
+        offers = piece not in (chess.PAWN, chess.KING) and VALUE.get(victim, 0) < VALUE[piece] and any(
+            VALUE[board.piece_type_at(s)] < VALUE[piece] for s in board.attackers(not board.turn, m.to_square) if board.piece_type_at(s) != chess.KING)
+        w *= 7.0 if offers else 1       # worth up to about four percent to him
+        w *= 0.4 if trade else 1
+        w *= 2.0 if near else 1
+        w *= 1.5 if board.gives_check(m) else 1
+    elif who == "gotham":          # what he tells his viewers to look at first: checks, then captures, then attacks
+        w *= 2.0 if board.gives_check(m) else 1
+        w *= 1.5 if victim else 1
+        w *= 1.3 if near else 1
+    elif who == "kasparov":        # space and activity: pieces forward, pawns through the middle, no easing of the tension
+        w *= 2.2 if ahead and piece != chess.PAWN else 1
+        w *= 2.2 if piece == chess.PAWN and ahead and chess.square_file(m.to_square) in (2, 3, 4, 5) else 1
+        w *= 0.55 if trade else 1
+        w *= 1.4 if near else 1
+    elif who == "polgar":          # everything towards the king: knights forward, and pawns on its side of the board
+        w *= 2.6 if near else 1
+        w *= 2.0 if piece == chess.KNIGHT and ahead else 1
+        w *= 1.8 if piece == chess.PAWN and abs(chess.square_file(m.to_square) - chess.square_file(board.king(not board.turn))) <= 1 else 1
+        w *= 0.6 if trade else 1
+    return w
+
+
+def _ending(board: chess.Board) -> bool:
+    return sum(VALUE[p.piece_type] for p in board.piece_map().values() if p.piece_type not in (chess.PAWN, chess.KING)) <= 2 * (VALUE[chess.ROOK] + VALUE[chess.BISHOP])
+
+
 def _worth(score: chess.engine.Score) -> int:
     """Centipawns; a mate in two is worth clearly more than one in six, or the bot would never get round to it."""
     n = score.mate()
@@ -129,41 +204,62 @@ def _again(board: chess.Board, m: chess.Move) -> bool:
     return seen
 
 
-def _strongest(board: chess.Board, elo: int, think: float | None) -> chess.Move:
+def _strongest(board: chess.Board, elo: int, think: float | None) -> tuple[chess.Move, float | None]:
     nodes = int(250_000 * 2 ** ((elo - HUMAN) / 200))          # 4 million at 3600, a few seconds
     with engine.interactive(), engine.pool().engine() as e:
-        return e.play(board, chess.engine.Limit(nodes=nodes, time=min(8.0, max(0.15, think or 8.0)))).move
+        r = e.play(board, chess.engine.Limit(nodes=nodes, time=min(8.0, max(0.15, think or 8.0))), info=chess.engine.INFO_SCORE)
+    return r.move, wp(_worth(r.info["score"].relative)) if "score" in r.info else None
 
 
-def choose(board: chess.Board, elo: int, rnd: random.Random | None = None, fit: tuple[float, float] | None = None) -> chess.Move:
+def choose(board: chess.Board, elo: int, rnd: random.Random | None = None, fit: tuple[float, float] | None = None,
+           who: str = "", think: float | None = None) -> chess.Move:
+    return _choose(board, elo, rnd, fit, who, think)[0]
+
+
+def _choose(board: chess.Board, elo: int, rnd: random.Random | None = None, fit: tuple[float, float] | None = None,
+            who: str = "", think: float | None = None) -> tuple[chess.Move, float | None]:
+    """The move, and the win% it saw for itself before making it; None when there was nothing to look at."""
     rnd = rnd or random.Random()
     legal = list(board.legal_moves)
     if len(legal) == 1:
-        return legal[0]
+        return legal[0], None
     temp, blind = fit or _fit(elo)
+    limit, lines = chess.engine.Limit(nodes=LOOK_NODES * (1 if elo < 1700 else 5)), len(legal)
+    if who and elo >= 2000:      # a few good moves looked at properly, and room to choose among those that are about equal
+        temp, blind, lines = 0.5 * 2 ** ((HUMAN - elo) / 800), 0.0, min(8, lines)
+        limit = chess.engine.Limit(nodes=int(250_000 * 2 ** (max(0, elo - HUMAN) / 200)), time=min(8.0, max(0.15, think or 8.0)))
+    own = min(4.0, 2 / temp)      # a move that is very much like the player may cost one or two percent; a weaker one is not all style
     with engine.interactive(), engine.pool().engine() as e:
-        info = e.analyse(board, chess.engine.Limit(nodes=LOOK_NODES * (1 if elo < 1700 else 5)), multipv=len(legal))
+        info = e.analyse(board, limit, multipv=lines)
     rows = [(i["pv"][0], _worth(i["score"].relative)) for i in info if i.get("pv") and "score" in i]
     best = max(cp for _, cp in rows)
     won = wp(best) > 92
     if won:                      # with a won game people err less, and they do bring it home
         temp, blind = temp / 3, blind / 3
     if rnd.random() < blind:
-        return rnd.choices(legal, [_noticed(board, m) for m in legal])[0]
+        return rnd.choices(legal, [_noticed(board, m) for m in legal])[0], wp(best)
     # win% alone says nothing in a won or lost position: the pawns count too, so it makes progress there
     cost = [wp(best) - wp(cp) + min(25.0 if won else 8.0, (best - cp) / 80) + (12 if won and _again(board, m) else 0) for m, cp in rows]
-    return rnd.choices([m for m, _ in rows], [_noticed(board, m) * math.exp(-c / temp) + 1e-12 for (m, _), c in zip(rows, cost)])[0]
+    if who and not won and wp(best) > 45:      # none of them is glad of a draw
+        cost = [c + (4 if _again(board, m) else 0) for (m, _), c in zip(rows, cost)]
+    like = [_noticed(board, m) * (_like(board, m, who) ** own if who else 1) for m, _ in rows]
+    return rnd.choices([m for m, _ in rows], [n * math.exp(-c / temp) + 1e-12 for n, c in zip(like, cost)])[0], wp(best)
 
 
-def reply(moves: list[str], elo: int, think: float | None = None) -> dict:
+def reply(moves: list[str], elo: int, think: float | None = None, who: str = "") -> dict:
     b = _board(moves)
     if b.is_game_over(claim_draw=False):
         raise ValueError("The game is over.")
     elo = max(ELO[0], min(ELO[1], int(elo)))
-    m = _book(b, random.Random()) or (_strongest(b, elo, think) if elo > HUMAN else choose(b, elo))
+    if who in PLAYERS:
+        known = _own_book(b, who, random.Random())
+        m, chance = (known, None) if known else _choose(b, elo, who=who, think=think)
+    else:
+        known = _book(b, random.Random())
+        m, chance = (known, None) if known else _strongest(b, elo, think) if elo > HUMAN else _choose(b, elo)
     # the name grows more exact while the opening lasts; after that the last one stays
     name = _opening([*moves, m.uci()])[1] if len(moves) < shapes.OPENING_PLY else None
-    return {"uci": m.uci(), "san": b.san(m), "opening": name}
+    return {"uci": m.uci(), "san": b.san(m), "opening": name, "wp": None if chance is None else round(chance, 1)}
 
 
 def _clock(tc, clocks, plies: int) -> tuple[int, int, list[float]] | None:

@@ -19,6 +19,8 @@ export type Heat = Record<string, { color: string; text: string; title: string }
 /** the clocks beside the names. Functions, so a running clock redraws only itself and not the board */
 export type Clocks = { left: (c: 'w' | 'b') => number | null; turn: 'w' | 'b' | null; low?: number; base?: number }
 export type StageProps = BoardProps & { top?: Player | null; bottom?: Player | null; bar?: Bar | null; heat?: Heat | null; tray?: boolean; clocks?: Clocks | null
+  /** the one at the top talks: what it says now, if anything */
+  says?: { now: { key: string; text: string } | null; late: boolean } | null
   /** the side the board is seen from is part of the task, so it cannot be turned */
   fixed?: boolean }
 

@@ -2,7 +2,7 @@ import { prefs } from './theme.svelte'
 
 /** Six packs of the same events, each a material (mixed by tools/sounds.py). A single event can come from another pack or
  *  be silent. Moves and captures have several takes and a hair of random pitch, so a run of moves does not sound like a machine. */
-export type Sfx = 'move' | 'capture' | 'castle' | 'check' | 'promote' | 'correct' | 'wrong' | 'hint' | 'done' | 'tick' | 'brilliant' | 'great' | 'low'
+export type Sfx = 'move' | 'capture' | 'castle' | 'check' | 'promote' | 'correct' | 'wrong' | 'hint' | 'done' | 'tick' | 'brilliant' | 'great' | 'low' | 'talk'
 export const PACKS: { id: string; name: string; about: string }[] = [
   { id: 'wood', name: 'Wood', about: 'Pieces on a wooden board, marimba' },
   { id: 'felt', name: 'Felt', about: 'Soft and low, thumb piano' },
@@ -14,7 +14,7 @@ export const PACKS: { id: string; name: string; about: string }[] = [
 export const EVENTS: { id: Sfx; name: string }[] = [
   { id: 'move', name: 'Move' }, { id: 'capture', name: 'Capture' }, { id: 'castle', name: 'Castling' }, { id: 'check', name: 'Check' },
   { id: 'promote', name: 'Promotion' }, { id: 'brilliant', name: 'Brilliant move' }, { id: 'great', name: 'Great move' }, { id: 'correct', name: 'Right answer' }, { id: 'wrong', name: 'Wrong answer' },
-  { id: 'low', name: 'Little time left' }, { id: 'hint', name: 'Hint' }, { id: 'tick', name: 'Right square in a drill' }, { id: 'done', name: 'Session finished' },
+  { id: 'low', name: 'Little time left' }, { id: 'hint', name: 'Hint' }, { id: 'talk', name: 'A bot speaks' }, { id: 'tick', name: 'Right square in a drill' }, { id: 'done', name: 'Session finished' },
 ]
 export const NONE = 'none'
 const COUNT: Partial<Record<Sfx, number>> = { move: 4, capture: 3 }
