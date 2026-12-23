@@ -40,7 +40,7 @@ async function follow(was: Update) {
       const u = await api.get<Update>('/api/update')
       if (u.started !== was.started) {
         update.ready = true                 // the page plays its end and loads the new version (ui/Updating.svelte)
-        await wait(12_000)
+        await wait(30_000)
         return location.reload()
       }
       update.v = { ...was, job: u.job }

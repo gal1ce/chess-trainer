@@ -271,7 +271,9 @@ system's reduced-motion setting cuts everything to 1 ms.
 - **Squares runs**: seconds, questions, bonus seconds and "within" are four free numbers; 0 means none. The clock stands still while
   an answer is shown.
 - **Squares times**: the board shows one run (the last, or an older one) with every answer listed beside it, or the usual time over all runs.
-- **Updating** (`ui/Updating.svelte`): "Start again" and "Update now" cover the whole window with one animation: the first rank of the board in use, from edge to edge, and a pawn that walks it as the work goes on. Its squares light up behind it; on the last one it becomes a queen and the new version opens out of the dark. One line says what happens, no program output. When a step fails the pawn falls, the old version still runs, and the output is behind "What went wrong".
+- **Updating** (`ui/Updating.svelte`): "Start again" and "Update now" cover the whole window with a corner of the board in use, five squares by five. A knight and a king go round in a perpetual check while the work goes on, and a thin line round
+  the board fills with it. When the new version answers, the queen gives herself up ("Brilliant!") and the knight mates: the king falls, the squares jump, bits fly, and the new version opens. Every move is legal. If a step fails the board goes grey and
+  the buttons to try again or go back appear. A list of the output, and a pawn walking along one rank, were tried and are unwanted.
 - **Jump list** (`Ctrl K` or `/`): any page or game by opponent or opening.
 - **Openings** are recognised by position: the most played moves, followed for as long as 35% of the games go along.
 - **Path** (`course/Path.svelte`): an opening course is a list of chapters, one for each thing the opponent can do, easy at the top, sharp at the bottom. A chapter is one row (number, name, their moves,
