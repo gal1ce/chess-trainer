@@ -2,7 +2,7 @@
  *  {piece} is the piece just taken, {opening} the name of the opening. A line may be said at any point its event can happen, so it
  *  only claims what the event makes sure of, and never names a better move. */
 import { MORE, PLAIN_MORE } from './voices-more'
-import { FOUR } from './voices-four'
+import { LEGENDS } from './voices-legends'
 export type Say = Base | More
 /** the ones in voices-more.ts alone: a fork or pin of the bot's own is only spoken of once it has won something, not as a warning */
 type More = 'forked' | 'forkPaid' | 'pinned' | 'pinPaid' | 'brilliant' | 'streak' | 'trade' | 'comeback' | 'escaped' | 'earlyQueen' | 'longGame' | 'repeat' | 'enPassant' | 'kingOut' | 'rowLost' | 'rowWon'
@@ -144,6 +144,6 @@ const CARLSEN: Voice = { chat: 0.27, lines: {
   mated: ['That\'s mate. Thanks for the game.', 'Mate. You held longer than some.'], resigned: ['Yeah, it was difficult. Good game.', 'Fair. I would have made you suffer.'], flagged: ['On time. I\'ll take it.', 'You were too slow. Happens.'],
   beaten: ['Well played. I don\'t say that often.', 'Mate. Okay, that\'s going to bother me all evening.'], outOfTime: ['Lost on time. Stupid.', 'That\'s annoying. Well done, though.'], draw: ['A draw. I pushed. It happens.', 'Okay. You defended well.'],
 } }
-const VOICES: Record<string, Voice> = { pip: PIP, nora: NORA, viktor: VIKTOR, fischer: FISCHER, hikaru: HIKARU, carlsen: CARLSEN, ...FOUR }
+const VOICES: Record<string, Voice> = { pip: PIP, nora: NORA, viktor: VIKTOR, fischer: FISCHER, hikaru: HIKARU, carlsen: CARLSEN, ...LEGENDS }
 export const chatty = (id: string) => VOICES[id]?.chat ?? 0.25
 export const linesOf = (id: string, s: Say) => id in VOICES ? [...(VOICES[id].lines[s] ?? []), ...(MORE[id]?.[s] ?? [])] : [...(PLAIN[s as Base] ?? []), ...(PLAIN_MORE[s] ?? [])]

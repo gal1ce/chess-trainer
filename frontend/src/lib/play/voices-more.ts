@@ -1,5 +1,5 @@
 import type { Say } from './voices'
-import { FOUR_ABOUT } from './voices-four'
+import { LEGENDS_ABOUT } from './voices-legends'
 /** More of what the bots say, added to voices.ts under the same rules: written for this app, true whenever its event happens, and
  *  never naming a better move. */
 type Lines = Partial<Record<Say, string[]>>
@@ -125,7 +125,7 @@ export const OPENINGS: [string, RegExp][] = [
   ['london', /London/i], ['vienna', /Vienna/i], ['kingsGambit', /King'?s Gambit/i], ['queensGambit', /Queen'?s Gambit/i], ['scandinavian', /Scandinavian/i], ['english', /English Opening/i], ['catalan', /Catalan/i], ['nimzo', /Nimzo Indian/i], ['bongcloud', /Bongcloud/i], ['scotch', /Scotch/i], ['benoni', /Benoni/i], ['grunfeld', /Gr(ü|u|ue)nfeld/i],
 ]
 export const ABOUT: Record<string, Record<string, string>> = {
-  ...FOUR_ABOUT,
+  ...LEGENDS_ABOUT,
   pip: { dragon: "The Dragon! It is called the DRAGON!", london: "London? I have been on that bus!", french: "Bonjour!", scandinavian: "Are there Vikings in this one?", kingsGambit: "Free pawn? For who?", italian: "The Italian. Now I want pizza.", english: "The English one. How do you do!", vienna: "Vienna? They have good cake." },
   nora: { sicilian: "The Sicilian. Everyone says it is sharp. I am not sharp.", london: "The London. Cosy.", french: "The French. I always forget what to do with that bishop.", italian: "The Italian. My comfort opening.", caro: "The Caro-Kann. Solid, they say. I need solid.", kingsGambit: "The King's Gambit? Now I am awake.", ruy: "The Ruy Lopez. That is a lot of theory for a Wednesday. Or whatever today is.", scandinavian: "The Scandinavian. It gets the queens moving so early." },
   viktor: { queensGambit: "Queen's Gambit. The oldest question in chess.", french: "The French. A wall. I respect walls.", caro: "Caro-Kann. Nothing hangs. A pity.", london: "The London. Everything guards everything. I will need patience.", kingsGambit: "King's Gambit. Everything comes loose. Wonderful.", ruy: "The Spanish. They call it the torture. Slow. Good.", kid: "King's Indian. Behind the wall somebody sharpens a knife.", sicilian: "Sicilian. Sooner or later something is loose." },

@@ -31,7 +31,7 @@ HUMAN = 2800                     # above this it is Stockfish itself, given more
 # rating: (temperature, share of moves made without looking). At a temperature of 9 a move that costs 9% is e times rarer
 FIT = [(200, 22.0, 0.24), (400, 13.0, 0.17), (650, 9.0, 0.12), (1000, 4.0, 0.04), (1400, 2.2, 0.015), (2000, 1.0, 0.003), (2800, 0.15, 0.0)]
 BOOK_PLIES = 6
-PLAYERS = ("fischer", "hikaru", "carlsen", "tal", "gotham", "kasparov", "polgar")      # the ids of the bots that are real players
+PLAYERS = ("fischer", "hikaru", "carlsen", "tal", "kasparov", "polgar")      # the ids of the bots that are real players
 
 
 def check_bots(v) -> None:
@@ -142,7 +142,7 @@ def _like(board: chess.Board, m: chess.Move, who: str) -> float:
     """How much a move is like this player, apart from whether it is good. Set by hand, from what they are
     known for. Measured on 390 middlegame positions: Carlsen trades a piece on 12 of 100 moves and Hikaru on 5; Tal puts a piece
     where a cheaper one can take it three times as often as plain play; Kasparov moves into the other half on 37 of 100, others on about
-    29; Polgar goes next to the king most, GothamChess gives most checks."""
+    29; Polgar goes next to the king most."""
     w, piece = 1.0, board.piece_type_at(m.from_square)
     victim = board.piece_type_at(m.to_square)
     trade = victim not in (None, chess.PAWN) and VALUE[victim] == VALUE[piece]
@@ -170,10 +170,6 @@ def _like(board: chess.Board, m: chess.Move, who: str) -> float:
         w *= 0.4 if trade else 1
         w *= 2.0 if near else 1
         w *= 1.5 if board.gives_check(m) else 1
-    elif who == "gotham":          # what he tells his viewers to look at first: checks, then captures, then attacks
-        w *= 2.0 if board.gives_check(m) else 1
-        w *= 1.5 if victim else 1
-        w *= 1.3 if near else 1
     elif who == "kasparov":        # space and activity: pieces forward, pawns through the middle, no easing of the tension
         w *= 2.2 if ahead and piece != chess.PAWN else 1
         w *= 2.2 if piece == chess.PAWN and ahead and chess.square_file(m.to_square) in (2, 3, 4, 5) else 1

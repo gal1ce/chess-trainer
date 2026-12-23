@@ -1,7 +1,6 @@
 """The opening books of the bots that are real players: what each of them played in their own games, by position.
 The games are the collections of pgnmentor.com (players/Fischer.zip and so on); only the counts of moves are kept.
-Online and bullet games are left out: they are full of openings played for fun. The exception is GothamChess, who is known for playing
-online: Rozman.pgn is his rated blitz and rapid from the public chess.com API, against opponents of 2000 and more.
+Online and bullet games are left out: they are full of openings played for fun.
   backend/.venv/bin/python -I tools/players.py <folder with the .pgn files> [names, to make only those]"""
 import json
 import re
@@ -17,8 +16,7 @@ OUT = Path(__file__).resolve().parents[1] / "backend" / "app" / "players"
 PLIES = 24
 # file: (id, least number of games with a move, first year, how the name begins in the file)
 WHO = {"Fischer": ("fischer", 2, 1957, "Fischer"), "Nakamura": ("hikaru", 3, 2008, "Nakamura"), "Carlsen": ("carlsen", 3, 2008, "Carlsen"),
-       "Tal": ("tal", 3, 1953, "Tal,"), "Kasparov": ("kasparov", 3, 1980, ("Kasparov, Gary", "Kasparov,G")), "PolgarJ": ("polgar", 3, 1988, ("Polgar, Judit", "Polgar,Ju")),
-       "Rozman": ("gotham", 12, 2020, "GothamChess")}
+       "Tal": ("tal", 3, 1953, "Tal,"), "Kasparov": ("kasparov", 3, 1980, ("Kasparov, Gary", "Kasparov,G")), "PolgarJ": ("polgar", 3, 1988, ("Polgar, Judit", "Polgar,Ju"))}
 FUN = re.compile(r"chess\.com|speed ?chess|titled tue|bullet|banter|pro league|freestyle|960|lichess|simul|blindfold", re.I)
 TAG = re.compile(r'^\[(\w+) "(.*)"\]', re.M)
 
@@ -30,7 +28,7 @@ def read(a) -> tuple[str, int, dict]:
     n = 0
     for game in re.split(r"(?=^\[Event )", path.read_text("latin-1").replace("\r", ""), flags=re.M):
         tags = dict(TAG.findall(game))
-        if not tags or name != "Rozman" and FUN.search(tags.get("Event", "") + tags.get("Site", "")) or "FEN" in tags or "SetUp" in tags:
+        if not tags or FUN.search(tags.get("Event", "") + tags.get("Site", "")) or "FEN" in tags or "SetUp" in tags:
             continue
         if not (tags.get("Date", "")[:4].isdigit() and int(tags["Date"][:4]) >= since):
             continue

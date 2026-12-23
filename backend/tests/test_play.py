@@ -128,8 +128,6 @@ def test_real_players_open_as_they_did():
     first = {w: {play._own_book(chess.Board(), w, rnd).uci() for _ in range(80)} for w in play.PLAYERS}
     assert first["fischer"] == {"e2e4"} and {"e2e4", "d2d4"} <= first["hikaru"] and {"e2e4", "d2d4"} <= first["carlsen"]
     assert {"e2e4"} <= first["tal"] & first["polgar"] and {"e2e4", "d2d4"} <= first["kasparov"]
-    caro = {play._own_book(chess.Board("rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1"), "gotham", rnd).uci() for _ in range(80)}
-    assert "c7c6" in caro
     najdorf = ["e2e4", "c7c5", "g1f3", "d7d6", "d2d4", "c5d4", "f3d4", "g8f6", "b1c3"]
     r = client.post("/api/play/move", json={"moves": najdorf, "elo": 2785, "bot": "fischer"}).json()
     assert r["uci"] == "a7a6"
@@ -164,14 +162,14 @@ def test_real_players_are_added_once():
         db.ex("DELETE FROM settings WHERE key='bots_real'")
         db.init()
         got = db.get_setting("bots")
-        assert [b["id"] for b in got] == ["x1", "fischer", "tal", "kasparov", "hikaru", "carlsen", "gotham", "polgar"]
+        assert [b["id"] for b in got] == ["x1", "fischer", "tal", "kasparov", "hikaru", "carlsen", "polgar"]
         play.check_bots(got)
         db.set_setting("bots", mine)                           # deleted again: they stay away
         db.init()
         assert db.get_setting("bots") == mine
         db.set_setting("bots_real", True)                      # someone who was given the first three before the others came
         db.init()
-        assert [b["id"] for b in db.get_setting("bots")] == ["x1", "tal", "kasparov", "gotham", "polgar"]
+        assert [b["id"] for b in db.get_setting("bots")] == ["x1", "tal", "kasparov", "polgar"]
         assert set(db.get_setting("bots_real")) == set(play.PLAYERS)
     finally:
         db.set_setting("bots", kept)

@@ -17,7 +17,6 @@ export const REAL: Record<string, { by: string; url: string; elo: number; peak: 
   hikaru: { by: 'ChessKelly, CC BY 4.0, cropped', url: 'https://commons.wikimedia.org/wiki/File:Hikaru_Nakamura_at_the_2026_Naroditsky_Memorial_Rapid_and_Blitz_(v2).jpg', elo: 2816, peak: 'October 2015', pace: 0.5 },
   carlsen: { by: 'Frans Peeters, CC BY-SA 2.0, cropped', url: 'https://commons.wikimedia.org/wiki/File:Magnus_Carlsen_Tata_2023_-_71_(cropped_v4).jpg', elo: 2882, peak: 'May 2014', pace: 0.9 },
   tal: { by: 'Harry Pot for Anefo, CC BY-SA 3.0 NL, cropped', url: 'https://commons.wikimedia.org/wiki/File:Mikhail_Tal_1962.jpg', elo: 2705, peak: 'January 1980', pace: 0.8 },
-  gotham: { by: 'ChesscomRU, CC BY 3.0, cropped', url: 'https://commons.wikimedia.org/wiki/File:Rozman_2023_interview_with_Lazavik.jpg', elo: 2421, peak: 'August 2018', pace: 0.65 },
   kasparov: { by: 'Rob Bogaerts for Anefo, CC0, cropped', url: 'https://commons.wikimedia.org/wiki/File:Kasparov_aan_zet_tegen_Jan_Timman_in_de_KRO-schaakweek,_Bestanddeelnr_933-5156.jpg', elo: 2851, peak: 'July 1999', pace: 0.9 },
   polgar: { by: 'Przemysław Jahr / Wikimedia Commons, CC BY-SA 3.0, cropped', url: 'https://commons.wikimedia.org/wiki/File:Judit_Polg%C3%A1r_2013.jpg', elo: 2735, peak: 'July 2005', pace: 0.8 },
 }

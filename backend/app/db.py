@@ -281,13 +281,11 @@ DEFAULTS = {
          "about": "Fast, tricky, and happiest in a messy position."},
         {"id": "carlsen", "name": "Magnus Carlsen", "title": "GM", "elo": 2882, "country": "NO",
          "about": "Any opening, then an endgame, then the squeeze."},
-        {"id": "gotham", "name": "GothamChess", "title": "IM", "elo": 2421, "country": "US",
-         "about": "Levy Rozman. Checks, captures, and a comment on everything."},
         {"id": "polgar", "name": "Judit Polgár", "title": "GM", "elo": 2735, "country": "HU",
          "about": "Friendly until your king is in the open."},
     ],
 }
-REAL = ("fischer", "hikaru", "carlsen", "tal", "gotham", "kasparov", "polgar")
+REAL = ("fischer", "hikaru", "carlsen", "tal", "kasparov", "polgar")
 
 
 def get_setting(key: str):
