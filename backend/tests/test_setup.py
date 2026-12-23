@@ -136,7 +136,12 @@ def test_closing_while_an_engine_thinks(tmp_path):
         from app import db, engine, worker
         db.init()
         engine.analyse(chess.Board(), 1000, 1)
-        threading.Thread(target=lambda: engine.analyse(chess.Board(), 500_000_000, 3), daemon=True).start()
+        def think():
+            try:
+                engine.analyse(chess.Board(), 500_000_000, 3)
+            except Exception:                    # its engine is closed under it; printing that while Python ends would crash it
+                pass
+        threading.Thread(target=think, daemon=True).start()
         time.sleep(1.5)
         worker.stop()
     """
