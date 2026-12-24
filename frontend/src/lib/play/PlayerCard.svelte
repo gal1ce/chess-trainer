@@ -78,7 +78,7 @@
                 <input type="range" min={MIN} max={MAX} step="50" bind:value={bot.elo} style:--fill="{((bot.elo - MIN) / (MAX - MIN)) * 100}%" /></label>
             {:else}{#if what.player!.me}<div class="f"><span class="small muted">Flag</span><Land align="start" value={land} site={siteCountry(what.player!)} onchange={(v) => (land = v)} /></div>
               <label><span class="small muted">About you</span><input bind:value={motto} maxlength="120" placeholder="A line for your profile" autocomplete="off" /></label>{/if}
-              <p class="small muted">Only you see this.{#if given}{' '}Left empty, it is {given} as on chess.com.{/if}</p>{/if}
+              <p class="small muted">Only you see this.{#if given}{' '}Left empty, it is {given} as on {what?.player?.site?.[0] === '@' ? 'Lichess' : 'chess.com'}.{/if}</p>{/if}
             {#if err}<p class="err small" role="alert">{err}</p>{/if}
           </div>
           <div class="acts foot">

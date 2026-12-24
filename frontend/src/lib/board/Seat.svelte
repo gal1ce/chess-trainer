@@ -5,6 +5,7 @@
   import type { Player, StageProps } from '../stage.svelte'
   import Clock from './Clock.svelte'
   import Name from './Name.svelte'
+  import Rating from './Rating.svelte'
   import Taken from './Taken.svelte'
   import Says from '../play/Says.svelte'
 
@@ -18,7 +19,7 @@
   <Face player={x} size={4.25} />
   <span class="tx">
     <span class="line"><Name player={x} /></span>
-    {#if x.rating}<span class="line sub">{x.rating}</span>{/if}
+    {#if x.rating}<span class="line sub"><Rating player={x} /></span>{/if}
     {#if p.tray !== false && prefs.v.showTaken}<Taken color={x.color} fen={p.fen} />{/if}
   </span>
 {/snippet}

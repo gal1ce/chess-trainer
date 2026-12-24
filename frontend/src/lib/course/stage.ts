@@ -1,11 +1,10 @@
 import {
-  ACESFilmicToneMapping, BoxGeometry, BufferAttribute, CanvasTexture, Color, DirectionalLight, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial,
+  ACESFilmicToneMapping, BoxGeometry, CanvasTexture, Color, DirectionalLight, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial,
   PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Scene, Vector3, WebGLRenderer, type BufferGeometry, type Texture,
 } from 'three'
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import setUrl from './set/staunton.glb?url'
+import { pieces } from './set/pieces'
 
 /** The board of a course cover in three dimensions. One WebGL renderer draws for every cover on the page, because a browser only allows
  *  a handful of WebGL contexts. A cover at rest keeps a copy of its picture. The one that plays shows the canvas of the renderer itself:
@@ -15,7 +14,7 @@ type Kit = { gl: WebGLRenderer; env: Texture; shapes: Record<string, BufferGeome
 let kit: Promise<Kit> | undefined
 const stages = new Set<Stage>()
 async function load(): Promise<Kit> {
-  const file = await new GLTFLoader().loadAsync(setUrl), shapes: Kit['shapes'] = {}
+  const shapes = await pieces()
   const gl = new WebGLRenderer({ antialias: true, alpha: true })          // throws where there is no WebGL
   gl.shadowMap.enabled = true; gl.shadowMap.type = PCFShadowMap
   gl.toneMapping = ACESFilmicToneMapping; gl.toneMappingExposure = 1.05
@@ -25,13 +24,6 @@ async function load(): Promise<Kit> {
   gl.domElement.addEventListener('webglcontextlost', () => kit.live?.leave())
   // the light of the room was drawn by the graphics card, so it is gone after the card was reset
   gl.domElement.addEventListener('webglcontextrestored', () => { kit.env = room(); stages.forEach(s => s.relight()) })
-  for (const o of file.scene.children) {
-    const m = o as Mesh, pos = m.geometry.getAttribute('position'), v = new Vector3(), full = new Float32Array(pos.count * 3)
-    m.updateMatrix()                                                      // the file keeps short numbers, which would overflow at full size
-    for (let i = 0; i < pos.count; i++) v.fromBufferAttribute(pos, i).applyMatrix4(m.matrix).toArray(full, i * 3)
-    shapes[m.name] = m.geometry.setAttribute('position', new BufferAttribute(full, 3))
-    m.geometry.computeBoundingSphere(); m.geometry.computeBoundingBox()
-  }
   return kit
 }
 const lost = (k: Kit) => k.gl.getContext().isContextLost()

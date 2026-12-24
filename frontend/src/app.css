@@ -153,6 +153,7 @@ img { display: block; }
 
 /* everything that reacts to the pointer answers at the same pace. Zero specificity: components add their own */
 :where(button, a, label, summary, input, select, textarea, tr, .react) {
+  outline-color: transparent; /* left alone it is the colour of the text, and a focus ring fades in from there: a flash */
   transition: filter var(--t-out) var(--soft), background-color var(--t-out) var(--soft), border-color var(--t-out) var(--soft), color var(--t-out) var(--soft),
     box-shadow var(--t-out) var(--soft), opacity var(--t-out) var(--soft), text-decoration-color var(--t-out) var(--soft),
     scale var(--t-out) var(--out), translate var(--t-out) var(--out), outline-color var(--t-out) var(--soft);

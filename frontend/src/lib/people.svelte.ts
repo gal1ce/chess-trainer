@@ -1,5 +1,5 @@
 import { api } from './api'
-import { own } from './art.svelte'
+import { crowd, own } from './art.svelte'
 import { saveSetting, settings } from './stores.svelte'
 import type { Player } from './stage.svelte'
 import { currentClass, history, mainAccount, myElo, type Game } from './history.svelte'
@@ -38,8 +38,12 @@ export async function lookUp(name: string) {
   } catch { setTimeout(() => asked.delete(k), 60_000) }
 }
 const profile = (p: Player) => (p.site ? people.v[p.site.toLowerCase()] : undefined)
-/** the player's own file first, then the picture on chess.com */
+/** the player's own file first, then the picture on chess.com, then one out of the player's folder. That one waits until it is known
+ *  whether there is a picture on chess.com: nobody changes their face while one looks */
 export function photoOf(p: Player): string | null {
+  return theirs(p) ?? (crowd.v.v && !p.me && !p.bot && !p.anon && (!p.site || p.site[0] === '@' || profile(p)) ? `/api/crowd/${keyOf(p)}?v=${crowd.v.v}` : null)
+}
+function theirs(p: Player): string | null {
   const who = keyOf(p), mine = !p.anon && own.v.faces?.[who]
   return mine ? `/api/own/face-${who}?v=${mine}` : p.bot ? (p.bot in REAL ? `/players/${p.bot}.webp` : null) : profile(p)?.photo ?? null
 }
@@ -56,7 +60,7 @@ export function countryOf(p: Player): string | undefined {
 export function keyOf(p: Player): string {
   if (p.me) return 'me'
   if (p.bot) return p.bot
-  if (p.site) return 'u-' + p.site.toLowerCase()
+  if (p.site) return (p.site[0] === '@' ? 'l-' + p.site.slice(1) : 'u-' + p.site).toLowerCase()
   let h = 2166136261
   for (const c of p.name.trim().toLowerCase()) h = Math.imul(h ^ c.codePointAt(0)!, 16777619)
   return 'n-' + (h >>> 0).toString(16)
@@ -77,7 +81,10 @@ export const titleOf = (p: Player, theirs = false) => {
 type Card = { player?: Player; bot?: Bot; fresh?: boolean; done?: (id: string) => void }
 export const card = $state<{ v: Card | null }>({ v: null })
 export const canEdit = (p: Player) => !p.anon && (!p.bot || bots().some(b => b.id === p.bot))
-export const editPlayer = (p: Player) => { const b = p.bot && bots().find(x => x.id === p.bot); card.v = b ? { bot: b } : { player: p } }
+/** the profile of somebody met on Lichess or chess.com (play/Person.svelte) */
+export const person = $state<{ v: Player | null }>({ v: null })
+export const hasProfile = (p: Player) => !p.me && !p.bot && !p.anon && !!p.site
+export const editPlayer = (p: Player) => { const b = p.bot && bots().find(x => x.id === p.bot); if (hasProfile(p)) person.v = p; else card.v = b ? { bot: b } : { player: p } }
 
 /** the player's rating now: after the last rated game, in the speed they play these days.
  *  An account without rated games has the number chess.com wrote beside its name in the last one */
@@ -93,7 +100,7 @@ type Sides = Pick<Game, 'source' | 'my_color' | 'white' | 'black' | 'white_elo' 
 export function playerOf(g: Sides, color: 'w' | 'b'): Player {
   const name = color === 'w' ? g.white : g.black, me = g.my_color === color
   return { color, name, rating: color === 'w' ? g.white_elo : g.black_elo, me, bot: me ? undefined : g.bot ?? undefined, face: me || !g.bot ? undefined : bots().find(b => b.id === g.bot)?.face || FACES[g.bot],
-    site: g.source === 'chesscom' ? name : me ? settings.v.main_account : undefined }
+    site: g.source === 'chesscom' ? name : g.source === 'lichess' && !me ? '@' + name : me ? settings.v.main_account : undefined }
 }
 
 /** A photo from the player's disk: the middle square of it, small enough to load at once. */

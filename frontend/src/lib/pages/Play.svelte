@@ -12,18 +12,26 @@
   import Flag from '../ui/Flag.svelte'
   import Colour from '../play/Colour.svelte'
   import Seg from '../ui/Seg.svelte'
+  import Tabs from '../ui/Tabs.svelte'
+  import Online from '../play/Online.svelte'
+  import { online } from '../play/online.svelte'
   import Says from '../play/Says.svelte'
   import Title from '../ui/Title.svelte'
   import { game as g, tcOf, tcText } from '../play/game.svelte'
   import { bots, botPlayer, card, mePlayer } from '../people.svelte'
   import { history, timeControl } from '../history.svelte'
   import { fmtSan } from '../format'
-  import { go, onControl } from '../router.svelte'
+  import { go, onControl, route } from '../router.svelte'
   import { prefs, setUi } from '../theme.svelte'
   import { rise, unfold } from '../motion.svelte'
   import { START } from '../stage.svelte'
 
   onMount(() => g.resume())
+  // who sits on the other side: a bot, or somebody on Lichess
+  const WITH = 'ct-with'
+  let who = $state(route.query.on === 'lichess' ? 'people' : localStorage.getItem(WITH) ?? 'bots')
+  function setWho(v: string) { who = v; localStorage.setItem(WITH, v) }
+  const people = $derived(online.on || (!g.bot && who === 'people'))
   const PICK = 'ct-bot'
   let picked = $state(localStorage.getItem(PICK) ?? '')
   const bot = $derived(bots().find(b => b.id === picked) ?? bots()[Math.min(1, bots().length - 1)])
@@ -93,6 +101,7 @@
     if (sheet && b && r) sheet.scrollTop += Math.min(0, r.top - b.top - 12) + Math.max(0, r.bottom - b.bottom + 12)
   }) })
   function onkey(e: KeyboardEvent) {
+    if (people) return
     const t = e.target as HTMLElement
     if (['INPUT', 'TEXTAREA', 'SELECT'].includes(t?.tagName) || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('.jump, .menu')) return
     if (g.bot && e.key === 'ArrowLeft') g.look(-1)
@@ -108,8 +117,10 @@
 
 <svelte:window onkeydown={onkey} />
 
+{#snippet against()}<div class="against"><Tabs line label="Play against" tabs={[{ v: 'bots', l: 'Bots' }, { v: 'people', l: 'People on Lichess' }]} value={who} onchange={setWho} /></div>{/snippet}
 {#snippet help()}<div class="pick aids" role="group" aria-label="Help while you play">{#each HELP as h (h.k)}<button aria-pressed={prefs.v[h.k]} title={h.t} onclick={() => aid(h.k)}>{h.l}</button>{/each}</div>{/snippet}
 
+{#if people}<Online {against} />{:else}
 {#if them}
   <OnBoard fen={g.fens[g.at]} orientation={color} lastMove={last ? [last.from, last.to] : null} rating={g.rated(g.at - 1)} movable={g.back == null && g.mine ? color : 'none'} premove={g.back == null && !g.end && !g.mine ? color : null}
            marks={g.hint ? [{ sq: g.hint.uci.slice(0, 2), kind: 'hint' }] : []} arrows={g.hint?.all ? [{ from: g.hint.uci.slice(0, 2), to: g.hint.uci.slice(2, 4), kind: 'hint' }] : g.best ? [{ from: g.best.slice(0, 2), to: g.best.slice(2, 4), kind: 'best' }] : []}
@@ -127,6 +138,7 @@
   <div class="two">
   <section class="sec" aria-label="Play a bot">
     <div class="sec-body first">
+      {@render against()}
       {#if bot}<div class="one"><div class="tx"><h1 class="nm"><span class="clip">Play {bot.name}</span></h1><p class="muted">{bot.about}</p></div><span class="spacer"></span><Colour value={side} onchange={(v) => (side = v)} /></div>{/if}
       <div class="set"><span class="muted">Time</span><div class="tcs"><div class="pick" role="group" aria-label="Time">{#each [...TCS, 'own'] as v}{@const on = v === 'own' ? custom : !custom && v === tcs}<button aria-pressed={on} onclick={() => (v === 'own' ? openOwn() : setTc(v))}>{v === 'own' ? 'Other' : name(v)}</button>{/each}</div>
           {#if custom}<div class="own" transition:unfold><label><input type="number" min="0.5" max="180" step="0.5" bind:value={mins} onchange={setOwn} /> minutes</label><label><input type="number" min="0" max="60" bind:value={plus} onchange={setOwn} /> seconds more for each move</label></div>{/if}</div>
@@ -203,8 +215,11 @@
   </div></section>
 {/if}
 </div>
+{/if}
 
 <style>
+  /* the head of the panel: two words on the line that closes it, level with the board's buttons in the corner */
+  .against { margin-top: calc(-1 * var(--s-2)); }
   .set { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-3) var(--s-4); align-items: center; } .set > span { align-self: start; line-height: 2.25rem; } .tcs { min-width: 0; }
   .pick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; } .pick button { padding: 0; font-weight: 550; } .pick button[aria-pressed='true'], .pick button[aria-pressed='true']:hover { background: var(--text); color: var(--surface); }
   .aids { grid-template-columns: repeat(4, minmax(0, 1fr)); }

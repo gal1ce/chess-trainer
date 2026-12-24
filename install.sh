@@ -32,17 +32,21 @@ from_release() {
   if [ $os = macos ]; then [ "$(sysctl -n hw.optional.arm64 2>/dev/null)" != 1 ] || arch=arm64      # also in a terminal that runs under Rosetta
   elif [ "$arch" = arm64 ]; then arch=aarch64; fi
   file="lossless-$os-$arch.tar.gz"; from="https://github.com/$REPO/releases/latest/download"
-  mkdir -p "$base/update"; cd "$base/update"      # the app clears this folder when it starts
+  mkdir -p "$base/update"; cd "$base/update"; rm -f package.tar.gz latest.json      # the app clears this folder when it starts
   say "Downloading Lossless…"
-  get "$from/$file" package.tar.gz || die "The download failed. Is there a $file at https://github.com/$REPO/releases ?"
+  dir=lossless
+  if [ "$os-$arch" = linux-x86_64 ] && ! get "$from/$file" package.tar.gz quiet; then      # until 0.1.9 it had another name
+    file="chess-trainer-linux-x86_64.tar.gz"; dir=chess-trainer
+  fi
+  [ $dir = lossless ] && [ -s package.tar.gz ] || get "$from/$file" package.tar.gz || die "The download failed. Is there a $file at https://github.com/$REPO/releases ?"
   if get "$from/latest.json" latest.json quiet; then
     want="$(tr ',{}' '\n\n\n' <latest.json | grep -A6 "\"name\" *: *\"$file\"" | sed -n 's/.*"digest" *: *"sha256:\([0-9a-f]*\)".*/\1/p' | head -n 1)"
     if command -v sha256sum >/dev/null 2>&1; then have="$(sha256sum package.tar.gz)"; else have="$(shasum -a 256 package.tar.gz)"; fi
     [ "${have%% *}" = "$want" ] || die "The download is not the file the release names. Run this again."
   fi
   tar -xzf package.tar.gz
-  CT_MOVE=1 sh ./lossless/install.sh
-  path_hint
+  CT_MOVE=1 sh ./$dir/install.sh
+  [ $dir = chess-trainer ] || path_hint
 }
 
 from_source() {

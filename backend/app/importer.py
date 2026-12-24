@@ -54,9 +54,13 @@ def _result_for(me: str, white_res: str, black_res: str, my_color: str) -> tuple
     return "loss", mine
 
 
-def _ply_count(pgn: str) -> int:
+def mainline(pgn: str) -> list[chess.Move]:
     g = chess.pgn.read_game(io.StringIO(pgn))
-    return sum(1 for _ in g.mainline_moves()) if g else 0
+    return list(g.mainline_moves()) if g else []
+
+
+def _ply_count(pgn: str) -> int:
+    return len(mainline(pgn))
 
 
 def store_chesscom_game(g: dict, account: str) -> bool:

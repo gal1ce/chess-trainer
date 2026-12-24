@@ -178,7 +178,7 @@
           <p class="worst">{#if !s}<span class="muted">{sel.status === 'error' ? 'Analysis failed for this game.' : 'Waiting for Stockfish. Opening the game puts it first in line.'}</span>
             {:else if s.biggest && s.biggest.loss >= 3 && pos}{#key sel.id}<span in:rise={{ y: 4, ms: 260 }}>On the board: <b>{pos.move_no}{pos.color === 'w' ? '.' : '…'} {fmtSan(pos.san, fig)}</b>, your costliest move, <span class="cls-{pos.cls}">−{Math.round(s.biggest.loss)}%</span>.</span>{/key}
             {:else if s.biggest && s.biggest.loss < 3}<span class="muted">No move here cost you anything.</span>{/if}</p>
-          <div class="acts"><button class="primary" onclick={() => open(sel)}>Review this game <kbd>↵</kbd></button>{#if sel.url}<a class="btn quiet" href={sel.url} target="_blank" rel="noreferrer">chess.com <Icon name="link" size={15} /></a>{/if}</div>
+          <div class="acts"><button class="primary" onclick={() => open(sel)}>Review this game <kbd>↵</kbd></button>{#if sel.url}<a class="btn quiet" href={sel.url} target="_blank" rel="noreferrer">{sel.source === 'lichess' ? 'Lichess' : 'chess.com'} <Icon name="link" size={15} /></a>{/if}</div>
         </div>
         <div class="curve">{#if shape}{#key sel.id}<Shape w={shape.w} />{/key}{/if}</div>
         {#if s}<table class="cmp"><thead><tr><th><span class="sr">Measure</span></th><th>You</th><th>Them</th></tr></thead><tbody>

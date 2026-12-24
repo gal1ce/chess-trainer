@@ -429,7 +429,7 @@
         </div>
         <div class="sec-foot acts">
           {#if moments.length}<button class="primary" onclick={forward}>{!prefs.v.ask ? 'Go through the mistakes' : Object.keys(seen).length >= moments.length ? 'Go through them again' : `Find better move${moments.length > 1 ? 's' : ''}`} <kbd>↵</kbd></button>{/if}
-          {#if game.url}<a class="btn quiet" href={game.url} target="_blank" rel="noreferrer">chess.com <Icon name="link" size={16} /></a>{/if}
+          {#if game.url}<a class="btn quiet" href={game.url} target="_blank" rel="noreferrer">{game.source === 'lichess' ? 'Lichess' : 'chess.com'} <Icon name="link" size={16} /></a>{/if}
         </div>
         {#if analysed && st}<div class="sec-body num" in:rise={{ y: 10, delay: 90 }}><Report {game} {moves} {rated} {mine} {player} {cur} onjump={(i) => go(i)} /></div>{/if}
 

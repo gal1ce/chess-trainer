@@ -6,7 +6,7 @@
   import type { Api } from '@lichess-org/chessground/api'
   import type { Config } from '@lichess-org/chessground/config'
   import type { DrawShape } from '@lichess-org/chessground/draw'
-  import type { Key } from '@lichess-org/chessground/types'
+  import type { Key, Piece, Role } from '@lichess-org/chessground/types'
   import { settings } from '../stores.svelte'
   import { piece } from '../art.svelte'
   import { labelLevel } from '../labels.svelte'
@@ -79,6 +79,64 @@
     return m
   })
 
+  // ------------------------------------------------------------ moves in advance
+  /** Moves made while the other side thinks. Each piece stands at once where it will be, and the next one may start from there.
+   *  Chessground knows only one, and leaves the piece where it was; it just tells which squares were chosen. */
+  type Pre = { from: string; to: string }
+  let queue = $state.raw<Pre[]>([])
+  /** the pieces after the moves in advance; those that have lost their piece are left out, with all after them */
+  function ahead(f: string, q: Pre[]) {
+    const m = parse(f), kept: Pre[] = [], side = q.length && preColor
+    for (const x of q) {
+      const man = m.get(x.from)
+      if (!man || man[0] !== side) break
+      m.delete(x.from)
+      m.set(x.to, man[1] === 'P' && /[18]$/.test(x.to) ? side + 'Q' : man)
+      if (man[1] === 'K' && x.from[0] === 'e' && 'cg'.includes(x.to[0])) {
+        const rook = (x.to[0] === 'g' ? 'h' : 'a') + x.to[1]
+        if (m.get(rook) === side + 'R') { m.delete(rook); m.set((x.to[0] === 'g' ? 'f' : 'd') + x.to[1], side + 'R') }
+      }
+      kept.push(x)
+    }
+    return { m, kept }
+  }
+  let preColor: 'w' | 'b' = 'w'
+  const write = (m: Map<string, string>) => [8, 7, 6, 5, 4, 3, 2, 1].map(n => [...FILES].map(f => { const x = m.get(f + n); return !x ? '1' : x[0] === 'w' ? x[1] : x[1].toLowerCase() }).join('')).join('/').replace(/1+/g, x => String(x.length))
+  const ROLE: Record<string, Role> = { P: 'pawn', N: 'knight', B: 'bishop', R: 'rook', Q: 'queen', K: 'king' }
+  /** shows the position with the moves in advance on it, without a glide */
+  function paint(glide = false) {
+    if (!cg) return
+    const { m } = ahead(fen, queue), diff = new Map<Key, Piece | undefined>()
+    for (const k of cg.state.pieces.keys()) if (!m.has(k)) diff.set(k, undefined)
+    for (const [k, x] of m) { const is = cg.state.pieces.get(k as Key), role = ROLE[x[1]], color = COLOR[x[0] as 'w' | 'b']; if (is?.role !== role || is.color !== color) diff.set(k as Key, { role, color }) }
+    if (!glide) cg.set({ animation: { enabled: false } })
+    cg.setPieces(diff)
+    cg.set({ animation: animCfg() })
+  }
+  function plan(from: Key, to: Key) {
+    cg!.state.premovable.current = undefined
+    if (!preSide) { cg!.redrawAll(); return }
+    preColor = preSide
+    const king = cg!.state.pieces.get(from)?.role === 'king', far = to.charCodeAt(0) - from.charCodeAt(0)
+    if (king && Math.abs(far) > 1) {                       // castling, also by putting the king on the rook
+      if (from[0] !== 'e') { cg!.redrawAll(); return }
+      to = ((far > 0 ? 'g' : 'c') + from[1]) as Key
+    }
+    queue = [...queue, { from, to }]
+    paint()
+  }
+  function forget() { if (queue.length) { queue = []; paint(true) } }
+  const legalPre = (x: Pre) => { const l = chess?.moves({ square: x.from as Square, verbose: true }).filter(m => m.to === x.to) ?? []; return l.find(m => m.promotion === 'q') ?? l[0] }
+  function playQueued() {
+    if (!queue.length || !canMove) return
+    const m = legalPre(queue[0])
+    if (!m) { forget(); return }
+    queue = queue.slice(1)
+    byHand = played = true
+    commit(m.from, m.to, m.san, m.promotion)
+  }
+  let played = false                            // the move being taken in now was made in advance: its piece stands there already
+
   // ------------------------------------------------------------ shapes: engine arrows + what the player draws
   // the player's right-click circles are shown as filled squares; chessground keeps them in its shape list
   let drawn: DrawShape[] = $state([])
@@ -130,6 +188,7 @@
   const custom = $derived.by(() => {
     const m = new Map<Key, string>()
     const add = (sq: string, cls: string) => m.set(sq as Key, ((m.get(sq as Key) ?? '') + ' ' + cls).trim())
+    for (const sq of new Set(queue.flatMap(x => [x.from, x.to]))) add(sq, 'current-premove')
     for (const s of drawn) if (!s.dest || s.dest === s.orig) add(s.orig, `user-${s.brush ?? 'green'}`)
     for (const mk of marks) add(mk.sq, `mark-${mk.kind}`)
     if (tone && prefs.v.showLast && lastMove) for (const sq of lastMove) add(sq, `rated q-${tone}`)
@@ -164,7 +223,7 @@
   let ctrl = false                              // held while a pawn arrives: the choice opens although queens are automatic
   function afterMove(from: Key, to: Key) {
     if (!chess) return
-    byHand = !!cg?.state.stats.dragged
+    byHand = !!cg?.state.stats.dragged; queue = []
     const legal = chess.moves({ square: from as Square, verbose: true }).filter(m => m.to === to)
     if (!legal.length) { resync(); return }
     if (legal[0].promotion) {
@@ -192,7 +251,7 @@
   }
   /** the piece goes back. Chessground has already passed the turn on and dropped the legal moves: they come back too,
    *  so the next try works at once */
-  function resync() { cg?.set({ ...config(), fen }) }
+  function resync() { queue = []; played = false; cg?.set({ ...config(), fen }) }
 
   // move glide: 240 ms, 150 ms on "fast", 420 ms on "slow", none on "off"
   function animCfg() {
@@ -244,6 +303,7 @@
       disableContextMenu: true,
       addDimensionsCssVarsTo: el,
       movable: { ...config().movable, events: { after: (o, d) => afterMove(o, d) } },
+      premovable: { ...config().premovable, events: { set: plan } },
       drawable: {
         ...config().drawable, visible: false, defaultSnapToValidMove: true, eraseOnMovablePieceClick: true,
         onChange: shapes => { drawn = shapes.slice() },
@@ -315,6 +375,12 @@
       if (newPos) {
         const next = parse(fen)
         const oneMove = isOneMove(pieceMap, next)
+        // what was planned stays as long as the game goes on move by move and its first move can be played
+        if (queue.length && (!oneMove || !(canMove ? legalPre(queue[0]) : preSide))) queue = []
+        const then = ahead(fen, queue)
+        if (then.kept.length < queue.length) queue = then.kept
+        const there = played
+        played = false
         moveSound(pieceMap, next)
         const first = !pieceMap.size || performance.now() - mountedAt < 350
         pieceMap = next
@@ -325,7 +391,10 @@
         const flipped = orientation !== shownOrient
         shownOrient = orientation
         // c was built with the old drawings: build it again without them
-        const apply = () => cg!.set({ ...config(), fen })
+        const apply = () => {
+          // a move made in advance changes nothing one can see, and what the other side has just moved glides on
+          if (there) { cg!.set(config()); paint(true) } else cg!.set({ ...config(), fen: queue.length ? write(then.m) : fen })
+        }
         if (first) { cg!.set({ animation: { enabled: false } }); apply(); cg!.set({ animation: animCfg() }) }
         else if (oneMove && !flipped) { apply(); landing() }
         else crossfade(apply)
@@ -335,8 +404,8 @@
       // turned off or moved, and lie on top of each other
       if (level !== shownLevel) { if (shownLevel) cg!.redrawAll(); shownLevel = level }
       // a queued premove is played the moment the player may move
-      if (canMove) { if (newPos || !couldMove) setTimeout(() => cg?.playPremove(), 0) }
-      else if (!preSide) cg!.cancelPremove()
+      if (canMove) { if (newPos || !couldMove) setTimeout(playQueued, 0) }
+      else if (!preSide) forget()
       couldMove = canMove
     })
   })
@@ -394,13 +463,23 @@
   const grab = $derived.by(() => {
     if (!over || promo || !chess) return false
     const side = canMove ? turn : preSide
-    return !!side && chess.get(over as Square)?.color === side
+    return !!side && (queue.length ? ahead(fen, queue).m.get(over)?.[0] : chess.get(over as Square)?.color) === side
   })
   const framed = $derived(prefs.v.showHover ? under ?? (promo ? null : over) : null)
 
   function down(e: PointerEvent) {
     // the board may have moved without changing its size; chessground would still measure from the old place
     cg?.state.dom.bounds.clear()
+    if (cg && queue.length) {
+      const at = cg.getKeyAtDomPos([e.clientX, e.clientY])
+      if (e.button === 2) {                                  // takes them all back, and draws nothing
+        forget()
+        cg.state.drawable.enabled = false
+        addEventListener('pointerup', () => setTimeout(() => { if (cg) cg.state.drawable.enabled = prefs.v.showDrawn }), { once: true })
+        return
+      }
+      if (e.button === 0 && !cg.state.selected && at && cg.state.pieces.get(at)?.color !== COLOR[preColor]) forget()
+    }
     draw(e)
     carry(e)
     if (!onsquare || !cg || e.button !== 0) return

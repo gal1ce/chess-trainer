@@ -3,15 +3,19 @@
   import { untrack } from 'svelte'
   import { piece } from '../art.svelte'
   import { motionOk } from '../motion.svelte'
+  import { boardArt, palette } from '../theme.svelte'
+  import type { Mate } from './mate'
   import { play } from '../sound'
   import Sign from '../board/Sign.svelte'
   import { back, FRESH, install, restart, update } from '../update.svelte'
 
-  /** Over everything while the app replaces itself: the corner of a board, five squares by five, in the player's own colours and pieces.
+  /** Over everything while the app replaces itself: the corner of a board, five squares by five, in three dimensions and the player's own
+   *  colours (mate.ts). Where the browser has no WebGL the same is drawn flat, with their own pieces.
    *  A knight and a king go round in a perpetual check for as long as the work takes; when the new version answers, the queen gives
    *  herself up and the knight mates (Philidor's smothered mate, every move of it legal). Then the new version opens. */
   type Man = { id: string; code: string; sq: string; out?: boolean }
   type Ply = [id: string, to: string, takes?: string]
+  const BRILLIANT = '#0fa896'
   const N = 5, FILES = 'defgh'
   const START: Man[] = [
     { id: 'r', code: 'bR', sq: 'e8' }, { id: 'k', code: 'bK', sq: 'g8' }, { id: 'p1', code: 'bP', sq: 'g7' }, { id: 'p2', code: 'bP', sq: 'h7' },
@@ -42,6 +46,23 @@
 
   let fresh = $state(!!sessionStorage.getItem(FRESH))         // the page after an update opens out of the dark
   sessionStorage.removeItem(FRESH)
+  /** The scene is fetched as soon as an update is offered: once it runs, the server that has the files is about to go. */
+  let code: Promise<typeof import('./mate')> | undefined
+  const warm = () => (code ??= import('./mate').then(async m => { await m.warm(); return m }))
+  $effect(() => { if (update.open || update.page) warm().catch(() => {}) })
+  let flat = $state(false), three = $state.raw<Mate | null>(null)
+  function scene(box: HTMLElement) {
+    let off = false, mine: Mate | undefined
+    warm().then(m => {
+      if (off) return
+      const art = boardArt()
+      mine = new m.Mate(box, { light: art.light, dark: art.dark, mark: palette().mark, brilliant: BRILLIANT }, motionOk())
+      for (const x of START) mine.add(x.id, x.code, x.sq)
+      three = mine
+    }).catch(e => { console.warn('The update is drawn flat:', e); if (!off) flat = true })
+    return { destroy() { off = true; three = null; mine?.close() } }
+  }
+  $effect(() => { three?.progress(prog) })
   const wait = (ms: number) => new Promise(r => setTimeout(r, ms))
 
   function make([id, to, takes]: Ply) {
@@ -49,11 +70,15 @@
     last = [man.sq, to]; man.sq = to
     if (takes) men.find(m => m.id === takes)!.out = true
     check = id !== 'k' && id !== 'r'
+    three?.move(id, to, takes, check, quick ? 380 : 560)
     // a knight jumps, the others glide
     if (id === 'n' && motionOk()) els.n?.animate([{ transform: 'none' }, { transform: 'translateY(-20%) scale(1.13)', offset: 0.45 }, { transform: 'scale(1.03, 0.96)', offset: 0.86 }, { transform: 'none' }], { duration: quick ? 380 : 520, easing: 'cubic-bezier(0.35, 0, 0.35, 1)' })
   }
   async function game(on: () => boolean) {
     men = START.map(m => ({ ...m })); last = []; check = quick = sign = mate = gone = false; prog = 0
+    for (let t = 0; on() && !three && !flat && t < 5000; t += 50) await wait(50)
+    if (!on()) return
+    if (!three) flat = true
     if (motionOk()) {
       await wait(1100)
       const rest = [...OPEN]
@@ -70,13 +95,13 @@
     }
     if (!on()) return
     await wait(250)
-    make(['q', 'g8']); play('move', 200); sign = true                       // !!
+    make(['q', 'g8']); play('move', 200); if (three) { three.brilliant('g8', 360); play('brilliant', 400) } sign = true                       // !!
     await wait(1750)
-    make(['r', 'g8', 'q']); play('capture', 200); sign = false
+    make(['r', 'g8', 'q']); play('capture', 200); sign = false; three?.brilliant()
     await wait(620)
     make(['n', 'f7']); play('check', 260)
     await wait(300)
-    mate = true; play('done', 120)
+    mate = true; three?.mate(); play('done', 120)
     await wait(2500); gone = true
     await wait(420); sessionStorage.setItem(FRESH, '1'); location.reload()
   }
@@ -97,7 +122,7 @@
   <Dialog.Portal>
     <Dialog.Content class="updating" escapeKeydownBehavior="ignore" interactOutsideBehavior="ignore">
       <div class="all" class:gone class:failed class:mate class:quick>
-        <div class="bd" aria-hidden="true">
+        {#if !flat}<div class="three" aria-hidden="true" use:scene></div>{:else}<div class="bd" aria-hidden="true">
           <div class="halo"></div>
           <svg class="ring"><rect class="way" pathLength="1" /><rect class="done" pathLength="1" style:stroke-dashoffset={1 - prog} /></svg>
           {#each TILES as t}
@@ -114,7 +139,7 @@
             <div class="wave"></div><div class="wave two"></div>
             {#if motionOk()}{#each BITS as b}<b class="bit k{b.k}" style="--a:{b.a}deg;--d:{b.d};--s:{b.s};--t:{b.t}deg"></b>{/each}{/if}
           {/if}
-        </div>
+        </div>{/if}
         <div class="tx">
           <Dialog.Title class="up-h">{title}</Dialog.Title>
           <Dialog.Description class="up-s" role={failed ? 'alert' : 'status'}>{say}</Dialog.Description>
@@ -132,11 +157,14 @@
   :global(.updating) { position: fixed; inset: 0; z-index: 100; overflow: hidden auto; background: var(--ground); outline: 0; animation: up-in var(--t-out) var(--soft); }
   @keyframes -global-up-in { from { opacity: 0; } }
   .dark { position: fixed; inset: 0; z-index: 100; background: var(--ground); pointer-events: none; animation: up-out 700ms 200ms var(--soft) both; } @keyframes up-out { to { opacity: 0; } }
-  .all { --q: round(down, clamp(3.25rem, min(11.5dvh, 16vw), 11rem), 1px); --red: 226 62 54; min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--q) * 0.55); padding: var(--s-6) var(--s-4); overflow: hidden; transition: opacity 400ms var(--soft), scale 400ms var(--soft); }
+  .all { --q: round(down, clamp(2.5rem, min(6.5dvh, 14vw), 5.5rem), 1px); --red: 226 62 54; min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--q) * 0.55); padding: var(--s-6) var(--s-4); overflow: hidden; transition: opacity 400ms var(--soft), scale 400ms var(--soft); }
   .all.gone { opacity: 0; scale: 1.05; }
 
+  /* the canvas is larger than the room it takes, so what jumps and flies is not cut off */
+  .three { position: relative; flex: none; width: min(80vw, 38dvh, 27rem); aspect-ratio: 1.3; transition: opacity var(--t-out) var(--soft), filter var(--t-out) var(--soft); }
+  .three > :global(canvas) { position: absolute; left: -50%; top: -50%; width: 200%; height: 200%; pointer-events: none; animation: up-in 700ms var(--soft); }
   .bd { position: relative; flex: none; width: calc(5 * var(--q)); height: calc(5 * var(--q)); transition: opacity var(--t-out) var(--soft), filter var(--t-out) var(--soft); }
-  .failed .bd { opacity: 0.4; filter: grayscale(1); }
+  .failed :is(.bd, .three) { opacity: 0.4; filter: grayscale(1); }
   .halo { position: absolute; inset: -30%; background: radial-gradient(closest-side, rgb(var(--sq-rgb) / 0.13), transparent); opacity: 0; animation: up-in 1200ms 500ms var(--soft) forwards; } @keyframes up-lit { to { opacity: 1; } }
   .halo { animation-name: up-lit; }
   .ring { position: absolute; inset: -0.75rem; width: calc(100% + 1.5rem); height: calc(100% + 1.5rem); overflow: visible; }
@@ -170,9 +198,9 @@
   @keyframes fly { from { opacity: 1; transform: none; } 65% { opacity: 1; } to { opacity: 0; transform: rotate(var(--a)) translateX(calc(var(--d) * var(--q))) rotate(var(--t)) scale(0.5); } }
 
   .tx { position: relative; z-index: 6; display: flex; flex-direction: column; align-items: center; gap: var(--s-2); text-align: center; }
-  :global(.up-h) { margin: 0; font-size: clamp(1.75rem, 2.6vw, 2.75rem); font-weight: 680; line-height: 1.1; letter-spacing: -0.03em; }
+  :global(.up-h) { margin: 0; font-size: clamp(1.5rem, 1.8vw, 2rem); font-weight: 680; line-height: 1.1; letter-spacing: -0.03em; }
   .mate :global(.up-h) { animation: word 620ms cubic-bezier(0.3, 1.5, 0.5, 1); } @keyframes word { from { scale: 0.7; opacity: 0; } }
-  :global(.up-s) { margin: 0; min-height: 1.5em; font-size: max(var(--fs-lg), 1vw); color: var(--muted); font-variant-numeric: tabular-nums; }
+  :global(.up-s) { margin: 0; min-height: 1.5em; font-size: var(--fs-lg); color: var(--muted); font-variant-numeric: tabular-nums; }
   @media (prefers-reduced-motion: reduce) { .tile, .in, .mate .tile, .wave { animation: none; } .mate .king .in { animation: none; transform: translate(-36%, -24%) rotate(84deg); } }
   .row { gap: var(--s-2); padding-top: var(--s-2); }
   details { width: min(100%, 44rem); color: var(--muted); } summary { cursor: pointer; width: fit-content; margin: 0 auto; }

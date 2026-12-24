@@ -22,8 +22,8 @@ CREATE TABLE IF NOT EXISTS accounts (
 );
 
 CREATE TABLE IF NOT EXISTS games (
-  id TEXT PRIMARY KEY,                          -- chess.com game id, or 'pgn-<hash>'
-  source TEXT NOT NULL,                         -- 'chesscom' | 'pgn'
+  id TEXT PRIMARY KEY,                          -- chess.com game id, 'pgn-<hash>', 'bot-<time>' or 'li-<Lichess id>'
+  source TEXT NOT NULL,                         -- 'chesscom' | 'pgn' | 'bot' | 'lichess'
   account TEXT,                                 -- my username in this game
   url TEXT,
   pgn TEXT NOT NULL,

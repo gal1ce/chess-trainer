@@ -4,12 +4,13 @@ import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse, JSONResponse
+import httpx
+from fastapi import Body, FastAPI, HTTPException, Request, UploadFile
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
-from . import claude, coords, course, db, engine, explain, idle, importer, jobs, lichess, own, people, play, player, profile, shapes, srs, system, tasks, train, updates, worker
+from . import claude, crowd, coords, course, db, engine, explain, idle, importer, jobs, lichess, online, own, people, play, player, profile, shapes, srs, system, tasks, train, updates, worker
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
 DIST = db.ROOT / "frontend" / "dist"
@@ -26,7 +27,9 @@ async def lifespan(app: FastAPI):
     idle.start()
     updates.cleanup()
     course.warm()
+    online.online.resume()
     yield
+    await online.online.close()
     worker.stop()
 
 
@@ -36,6 +39,8 @@ app = FastAPI(lifespan=lifespan)
 @app.middleware("http")
 async def seen(request: Request, call_next):
     idle.touch()
+    if online.barred(request.url.path):
+        return JSONResponse({"detail": "Not while a Lichess game is going on: no help is allowed there."}, status_code=409)
     return await call_next(request)
 
 
@@ -61,8 +66,8 @@ def status():
 
 
 def _settings() -> dict:
-    """The Lichess key stays here: the page only learns whether there is one."""
-    s = db.all_settings()
+    """The Lichess keys stay here: the page only learns whether there is one."""
+    s = {k: v for k, v in db.all_settings().items() if k not in online.SECRET}
     return s | {"lichess_token": bool(s.get("lichess_token"))}
 
 
@@ -158,6 +163,30 @@ def own_picture(stem: str):
                                                         "Cache-Control": "max-age=31536000"})
 
 
+# ------------------------------------------------------------------ a folder of pictures for opponents without one
+@app.get("/api/crowd")
+def crowd_state():
+    return crowd.state()
+
+
+@app.post("/api/crowd/{what}")
+def crowd_set(what: str, request: Request, b: dict = Body({})):
+    _ours(request)
+    if what == "folder":
+        return crowd.choose(str(b.get("dir") or ""))
+    if what in ("ask", "mix"):
+        return getattr(crowd, what)()
+    raise HTTPException(404, "no such thing")
+
+
+@app.get("/api/crowd/{who}")
+def crowd_picture(who: str):
+    f = crowd.picture(who)
+    if f is None:
+        raise HTTPException(404, "no picture")
+    return FileResponse(f[0], media_type=f[1], headers={"Cache-Control": "max-age=604800", "X-Content-Type-Options": "nosniff"})
+
+
 # ------------------------------------------------------------------ other players, bots, free analysis
 @app.get("/api/people/{name}")
 def person(name: str):
@@ -167,6 +196,11 @@ def person(name: str):
 @app.get("/api/people/{name}/exists")
 def person_exists(name: str):
     return {"exists": people.exists(name)}
+
+
+@app.get("/api/people/{name}/about")
+def person_about(name: str):
+    return people.about(name)
 
 
 @app.get("/api/people/{name}/photo")
@@ -437,6 +471,52 @@ async def course_reply(cid: str, request: Request):
 @app.post("/api/lichess/key")
 async def lichess_key(request: Request):
     return await run_in_threadpool(course.set_token, str((await request.json()).get("key", "")))
+
+
+# ------------------------------------------------------------------ games against people on Lichess
+def _ours(request: Request) -> str:
+    """This app's own address. Another site open in the same browser must not be able to play or sign in for the player."""
+    base = str(request.base_url).rstrip("/")
+    origin = request.headers.get("origin")
+    if request.url.hostname not in ("127.0.0.1", "localhost") or (origin and httpx.URL(origin).host not in ("127.0.0.1", "localhost")):
+        raise HTTPException(403, "Only from the app itself.")
+    return base
+
+
+@app.get("/api/online")
+async def online_state(after: int = 0):
+    return await online.online.wait(after)
+
+
+@app.get("/api/online/login")
+async def online_login(request: Request):
+    return RedirectResponse(online.online.login(_ours(request)), status_code=303)
+
+
+@app.get("/api/online/back")
+async def online_back(request: Request, code: str = "", state: str = ""):
+    base = _ours(request)
+    await online.online.back(code, state)
+    return RedirectResponse(f"{base}/#/play?on=lichess", status_code=303)
+
+
+@app.post("/api/online/{what}")
+async def online_do(what: str, request: Request):
+    _ours(request)
+    o, b = online.online, await request.json()
+    if what == "seek":
+        o.look_for(b["time"], b["inc"], bool(b["rated"]), str(b.get("color", "random")))
+    elif what == "move":
+        await o.move(str(b["uci"]))
+    elif what == "chat":
+        await o.say(str(b["text"]))
+    elif what in ("cancel", "leave"):
+        getattr(o, what)()
+    elif what == "logout":
+        await o.logout()
+    else:
+        await o.act(what)
+    return o.state()
 
 
 # ------------------------------------------------------------------ coordinates

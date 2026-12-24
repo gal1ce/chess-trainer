@@ -8,7 +8,7 @@ DIR = db.DATA / "own"
 TYPES = {"svg": "image/svg+xml", "png": "image/png", "webp": "image/webp", "jpg": "image/jpeg", "jpeg": "image/jpeg"}
 MAX = 4_000_000
 CODES = [c + p for c in "wb" for p in "PNBRQK"]
-FACE = re.compile(r"[a-z0-9]{1,16}|u-[a-z0-9_-]{1,40}|n-[0-9a-f]{1,8}")     # "me", a bot, a chess.com name, any other name
+FACE = re.compile(r"[a-z0-9]{1,16}|[ul]-[a-z0-9_-]{1,40}|n-[0-9a-f]{1,8}")     # "me", a bot, a chess.com or Lichess name, any other name
 NAMES = {"pawn": "P", "knight": "N", "bishop": "B", "rook": "R", "queen": "Q", "king": "K"}
 
 

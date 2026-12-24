@@ -3,6 +3,7 @@
   import Taken from './Taken.svelte'
   import Face from '../ui/Face.svelte'
   import Name from './Name.svelte'
+  import Rating from './Rating.svelte'
 
   /** A player beside the board: picture, title, name, flag and rating, and under them what they have captured. A new capture drops in. */
   let { player, fen, tray = true }: { player: Player; fen: string; tray?: boolean } = $props()
@@ -11,7 +12,7 @@
 {#snippet id()}
   <Face {player} size={2.375} />
   <span class="who" class:kept={tray}>
-    <span class="line"><Name {player} />{#if player.rating}<span class="elo">{player.rating}</span>{/if}</span>
+    <span class="line"><Name {player} />{#if player.rating}<span class="elo"><Rating {player} /></span>{/if}</span>
     {#if tray}<Taken color={player.color} {fen} />{/if}
   </span>
 {/snippet}
@@ -22,7 +23,7 @@
   .id { display: flex; align-items: center; min-width: 0; gap: 0.6rem; }
   .who { display: flex; flex-direction: column; min-width: 0; }
   .line { display: flex; align-items: center; gap: 0.4rem; min-width: 0; font-size: var(--fs-lg); line-height: 1.25rem; }
-  .elo { color: var(--muted); }
+  .elo { display: flex; gap: 0.35rem; color: var(--muted); }
   /* the name always stands at the top: the line under it is kept for captured pieces, also while there are none */
   .kept { min-height: 2.5rem; }
   /* on a phone the captured pieces stay in one line, closer together */

@@ -1,18 +1,18 @@
 <script lang="ts">
   import Flag from '../ui/Flag.svelte'
   import Title from '../ui/Title.svelte'
-  import { canEdit, countryOf, editPlayer, titleOf } from '../people.svelte'
+  import { canEdit, countryOf, editPlayer, hasProfile, titleOf } from '../people.svelte'
   import type { Player } from '../stage.svelte'
 
   /** Title, name and flag of a player at the board. Only the name answers the pointer: the player's own opens their profile,
-   *  another one the window with their title and photo. */
+   *  another one their profile, or the window with their title and photo. */
   let { player }: { player: Player } = $props()
   const land = $derived(countryOf(player))
 </script>
 
 <Title title={titleOf(player)} />
 {#if player.me && !player.anon}<a class="name clip" href="#/profile" title="Your profile">{player.name}</a>
-{:else if canEdit(player)}<button class="name clip" onclick={() => editPlayer(player)} title="Title and photo">{player.name}</button>
+{:else if canEdit(player)}<button class="name clip" onclick={() => editPlayer(player)} title={hasProfile(player) ? 'See the profile' : 'Title and photo'}>{player.name}</button>
 {:else}<span class="name clip">{player.name}</span>{/if}
 {#if land}<Flag country={land} />{/if}
 

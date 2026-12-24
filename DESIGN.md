@@ -169,6 +169,15 @@ The root is 16px, 18.5px from 3000px wide, times the text size chosen in Setting
   mostly a hole. Without the room, the strips stay above and below the board.
 - During a game against a bot: whose move it is, the opening, the moves, one row to step through them, Take back / Abort / Resign. Chances, the count of signs
   and earlier games come after the end only. Abort ends a game without a result and keeps nothing; Abort and Resign ask once more in place.
+- Play has two kinds of opponent, bots and people on Lichess: two words on the line that heads the panel, the current one underlined in yellow. A boxed switch there was tried and looked lost. A game against a person shows no win chance, signs, hints or arrows
+  from the engine, and every other page except Settings is closed until it is over: help is forbidden there. What the opponent asks (a draw, a move back) stands in the place of the
+  Draw and Resign buttons, so nothing moves.
+- A game on Lichess has three views in the panel (`ui/Tabs.svelte`): Moves, Chat, Info. A new message puts a yellow number on Chat and never opens it by itself; messages stand at the foot, next to
+  the field. Ready-made ones are offered in the first moves and after the end. Chat can be switched off for good.
+  While a message is unread it also stands in short under the title, in the place of the line there, with a dot on Play in the rail and a count in the window's title.
+- After a rated game the rating beside each name counts to the new one, with the change behind it in green or red (`board/Rating.svelte`).
+- A click on an opponent's name opens their profile (`play/Person.svelte`): ratings, results, the games between the two. Title and photo are one step further.
+- A focus ring fades in from transparent, never from the colour of the text (`outline-color` in `app.css`): that was a flash.
 - A list of moves is made of `ui/MoveCell.svelte` (sign before the move, move in its colour, only where there is something to say) and
   `ui/MoveTimes.svelte` (time as bars). The result closes the list as a quiet row, never a pill.
 - The overview of a review is a report (`review/Report.svelte`): both players, the winner's picture with a green edge (the one outline on a picture,
@@ -179,7 +188,7 @@ The player may set the order (Settings, Layout): menu, board, win bar and the tw
 (`menuAt`, `boardAt`, `barAt`, `colsAt`; classes on `.shell`). It is CSS order only, so no page knows about it. A new page
 must not assume that the board is on its left. Upright windows only follow the win bar.
 
-Every player has a face (`ui/Face.svelte`): their own file, else the chess.com picture, else a drawn face for a bot (`ui/faces.ts`, DiceBear Lorelei, CC0) and a plain outline for a person. The face is always the
+Every player has a face (`ui/Face.svelte`): their own file, else the chess.com picture, else one out of the folder the player has chosen for opponents (`backend/app/crowd.py`), else a drawn face for a bot (`ui/faces.ts`, DiceBear Lorelei, CC0) and a plain outline for a person. The face is always the
 same one for a name. Beside the board stand picture, title, name, rating and flag, with the captured pieces under them; the name always
 stands at the top, also while nothing is captured. A title is a small filled badge (`ui/Title.svelte`): one colour per rank, grey for anything made up.
 During a game a bot speaks (`play/talk.ts` decides when, `play/voices.ts` and `voices-more.ts` have the lines, one voice per bot; a fork or pin of its own it mentions only once it has won the piece): only after its own move has landed, never naming a better move, at most every few moves; always in the same place, hanging right under its picture with a tip towards it, in room kept above the "Your move" line, with a soft sound of its own (`talk`); the words stay while the player thinks. Not on the board: a bubble that turns up somewhere else each time was tried and is unwanted. "Chat" beside the other aids switches it off.
@@ -271,8 +280,8 @@ system's reduced-motion setting cuts everything to 1 ms.
 - **Squares runs**: seconds, questions, bonus seconds and "within" are four free numbers; 0 means none. The clock stands still while
   an answer is shown.
 - **Squares times**: the board shows one run (the last, or an older one) with every answer listed beside it, or the usual time over all runs.
-- **Updating** (`ui/Updating.svelte`): "Start again" and "Update now" cover the whole window with a corner of the board in use, five squares by five. A knight and a king go round in a perpetual check while the work goes on, and a thin line round
-  the board fills with it. When the new version answers, the queen gives herself up ("Brilliant!") and the knight mates: the king falls, the squares jump, bits fly, and the new version opens. Every move is legal. If a step fails the board goes grey and
+- **Updating** (`ui/Updating.svelte`): "Start again" and "Update now" cover the whole window with a small corner of a board in three dimensions (`ui/mate.ts`, the pieces of the course covers, the player's board colours), five squares by five. A knight and a king go round in a perpetual check while the work goes on, and a thin line in the frame of
+  the board fills with it. Without WebGL the same is drawn flat. When the new version answers, the queen gives herself up (!!) and the knight mates: the king tips over the edge, the squares jump, bits fly, and the new version opens. Every move is legal. If a step fails the board goes grey and
   the buttons to try again or go back appear. A list of the output, and a pawn walking along one rank, were tried and are unwanted.
 - **Jump list** (`Ctrl K` or `/`): any page or game by opponent or opening.
 - **Openings** are recognised by position: the most played moves, followed for as long as 35% of the games go along.
@@ -326,3 +335,5 @@ when nothing is reached yet. Countries never beaten are faint. Confetti belongs 
   [7 practical animation tips](https://emilkowal.ski/ui/7-practical-animation-tips): decelerate on arrival, leave faster
   than you arrive, make animations interruptible.
 - Duolingo, [Chess game review](https://blog.duolingo.com/chess-game-review/): a review that stops at a few moments and asks.
+- In the 3D scene of an update nothing flat is laid over the board: the sign of the brilliant move is a medal in the scene itself (`Mate.brilliant`), and it rests turned a little, so its edge is seen.
+- A move in advance puts the piece on its new square at once, both squares go dark, and the next one may start from there. A right click, or a click on an empty square, takes them all back; a pawn that arrives becomes a queen.

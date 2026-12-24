@@ -1,8 +1,7 @@
 # Puts the packages together and tries each one on its own system: install, start, one analysis, update over itself, remove.
 name: packages
+# It takes more than two hours, so it is started by hand:  gh workflow run packages -R gal1ce/lossless
 on:
-  push:
-    branches: [windows-macos]
   workflow_dispatch:
 permissions:
   contents: read

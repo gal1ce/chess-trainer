@@ -15,7 +15,7 @@
 </script>
 
 <span class="face" style:width="{size}rem" style:height="{size}rem" style:border-radius="{Math.min(0.75, size * 0.17)}rem" aria-hidden="true">
-  {#if src && bad !== src}{#key src}<img class="ph" {src} alt="" onerror={() => (bad = src)} />{/key}
+  {#if src && bad !== src}{#key src}<img class="ph" {src} alt="" decoding="async" onerror={() => (bad = src)} />{/key}
   {:else if player?.bot}{#if drawn}<img class="ph" src={drawn} alt="" />{/if}
   {:else}<span class="no">{@html person}</span>{/if}
 </span>

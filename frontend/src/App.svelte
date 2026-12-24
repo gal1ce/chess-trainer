@@ -16,6 +16,7 @@
   import Icon, { type IconName } from './lib/Icon.svelte'
   import Tip from './lib/ui/Tip.svelte'
   import Jump from './lib/ui/Jump.svelte'
+  import Person from './lib/play/Person.svelte'
   import PlayerCard from './lib/play/PlayerCard.svelte'
   import Notice from './lib/ui/Notice.svelte'
   import Board from './lib/board/Board.svelte'
@@ -25,6 +26,8 @@
   import Strip from './lib/board/Strip.svelte'
   import WinBar from './lib/board/WinBar.svelte'
   import Play from './lib/pages/Play.svelte'
+  import OnBoard from './lib/board/OnBoard.svelte'
+  import { online } from './lib/play/online.svelte'
   import Practice from './lib/pages/Practice.svelte'
   import Games from './lib/pages/Games.svelte'
   import Openings from './lib/pages/Openings.svelte'
@@ -70,6 +73,7 @@
     loadLabelLevels()
     loadHistory()
     loadTrain()
+    online.load()
     return pollStatus()
   })
   // a game arrived or finished analysis: the shared game list and the training counts follow
@@ -111,7 +115,9 @@
   const page = $derived(section + (section === '/game' ? '/' + route.parts[1] : section === '/courses' && route.query.c ? '/' + route.query.c : ''))
   const isOn = (p: string) => section === p || (p === '/games' && section === '/game')
   // Progress is about all the games at once and the shelf of courses about all of them, so they have no position to show
-  const wide = $derived(section === '/progress' || page === '/courses')
+  // in a game against a person no help is allowed: until it is over there is nothing here that could give any
+  const shut = $derived(online.live && !['/play', '/settings', '/setup'].includes(section))
+  const wide = $derived(!shut && (section === '/progress' || page === '/courses'))
   // on a phone these pages start with their list, not with the board
   const listFirst = $derived(['/games', '/openings', '/profile', '/settings'].includes(section) || (section === '/courses' && !lesson.kind))
 
@@ -177,7 +183,7 @@
 </script>
 
 <svelte:window onkeydown={onkey} bind:innerWidth={vw} bind:innerHeight={vh} />
-<svelte:head><title>{session.phase === 'run' ? `${session.done} of ${session.slots.length} · Lossless` : 'Lossless'}</title></svelte:head>
+<svelte:head><title>{online.unread ? `(${online.unread}) New message · Lossless` : session.phase === 'run' ? `${session.done} of ${session.slots.length} · Lossless` : 'Lossless'}</title></svelte:head>
 
 {#snippet flipper()}
   {#if !p.fixed && !wide}<Tip text="Flip the board" keys="F">{#snippet children(props)}
@@ -194,6 +200,7 @@
     <Icon name={n.icon} size={21} filled={isOn(n.path)} />
     <span>{n.label}</span>
     {#if n.path === '/' && session.phase === 'run'}<i class="run" aria-label="session in progress"></i>{/if}
+    {#if n.path === '/play' && online.unread}<i class="run" aria-label="new message"></i>{/if}
   </a>
 {/snippet}
 
@@ -244,6 +251,8 @@
         {#key page}
           <div class="view" style:--dir={dir} out:leave={{ ms: 90 }}>
             {#if section === '/setup'}<Setup />
+            {:else if shut}<OnBoard fen={online.fens.at(-1)!} orientation={online.g!.color} />
+              <div class="sec"><div class="sec-head"><h1>Your Lichess game is going on</h1><p class="muted">Until it is over, the engine, reviews and training stay closed: help of any kind is not allowed there.</p></div><div class="sec-body"><a class="btn primary big" href="#/play">Back to the game</a></div></div>
             {:else if section === '/'}<Practice />
             {:else if section === '/play'}<Play />
             {:else if section === '/games'}<Games />
@@ -265,7 +274,7 @@
     {/if}
   </div>
   <Jump bind:open={jump} />
-  <PlayerCard />
+  <PlayerCard /><Person />
   {#if !setup}<Notice /><Update />{/if}<Updating />
 </Tooltip.Provider>
 

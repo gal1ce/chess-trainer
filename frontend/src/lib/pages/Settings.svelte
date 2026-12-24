@@ -9,6 +9,7 @@
   import Pick from '../ui/Pick.svelte'
   import Range from '../ui/Range.svelte'
   import { saveSetting, saveSettings, settings } from '../stores.svelte'
+  import CrowdFolder from '../ui/CrowdFolder.svelte'
   import { own, uploadOwn } from '../art.svelte'
   import { MIN_SIZE, THEMES, apply, isCustom, palette, prefs, resetColors, setColor, setUi, type Palette, type UiPrefs } from '../theme.svelte'
   import { EVENTS, NONE, PACKS, play, warm, type Sfx } from '../sound'
@@ -256,6 +257,9 @@
         <section><h2>Your chess.com accounts</h2>
           <p class="help lead">The first one is your main account: your photo, rating and flag come from it. Drag them into the order you want. Games are fetched from all of them, and stay when you remove an account.</p>
           <Accounts />
+        </section>
+        <section><h2>Pictures of opponents</h2>
+          <CrowdFolder />
         </section>
         <section><h2>Puzzles</h2>
           <div class="rows"><div class="r">{@render name('Difficulty', { easier: 'About 200 points below your puzzle rating.', harder: 'About 200 points above your puzzle rating.' }[settings.v.puzzle_level as string] ?? 'Around your puzzle rating.')}<Seg label="Difficulty" options={[{ v: 'easier', l: 'Easier' }, { v: 'normal', l: 'My level' }, { v: 'harder', l: 'Harder' }]} value={settings.v.puzzle_level ?? 'normal'} onchange={(v) => me({ puzzle_level: v })} /></div></div>

@@ -2,8 +2,8 @@ import type { BoardProps } from './board/Board.svelte'
 
 /** The app has one board. It is mounted once by the shell and never moves; a page says what is on it
  *  with <OnBoard …/>. Changing page changes the position, not the board. */
-export type Player = { face?: string; name: string; rating?: number | string | null; color: 'w' | 'b'; note?: string; title?: string
-  /** whose picture it is: the player's own, a bot's (its id), or the one of a chess.com name */
+export type Player = { face?: string; name: string; rating?: number | string | null; /** what the game just ended did to it */ gain?: number | null; color: 'w' | 'b'; note?: string; title?: string
+  /** whose picture it is: the player's own, a bot's (its id), or the one of a chess.com name (with an @ before it: a Lichess name) */
   me?: boolean; bot?: string; site?: string
   /** the flag of someone the app made up; everybody else's is looked up */
   country?: string
