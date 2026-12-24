@@ -41,8 +41,8 @@ export const SETS: { id: string; name: string; by: string }[] = [
 /** the player's own pictures, kept on this computer by the server; the number changes when a file does */
 export const own = $state({ v: { pieces: null as number | null, board: null as number | null, faces: {} as Record<string, number> } })
 /** a folder on this computer whose pictures stand for opponents who have none (backend/app/crowd.py). v: changes with what is in it */
-export type Crowd = { dir: string; n: number; v: string | null; /** the system has a window for choosing it */ ask: boolean }
-export const crowd = $state({ v: { dir: '', n: 0, v: null, ask: false } as Crowd })
+export type Crowd = { dir: string; n: number; v: string | null; /** names with different pictures, to show a few */ some: string[]; /** the system has a window for choosing it */ ask: boolean }
+export const crowd = $state({ v: { dir: '', n: 0, v: null, some: [], ask: false } as Crowd })
 export async function loadOwn() { api.get<Crowd>('/api/crowd').then(v => (crowd.v = v), () => {}); try { const v = await api.get('/api/own'); own.v = { ...v, faces: v.faces ?? {} } } catch { /* an older server has no such route */ } }
 export async function uploadOwn(kind: 'pieces' | 'board', files: File[]) {
   const f = new FormData()

@@ -40,7 +40,16 @@ def state() -> dict:
     c, files = db.get_setting(KEY) or {}, _files()
     # the stamp goes into the addresses of the pictures: another folder, other files or another deal, and the browser asks again
     v = hashlib.sha1(repr((c.get("dir"), c.get("seed"), files)).encode()).hexdigest()[:10] if files else None
-    return {"dir": c.get("dir") or "", "n": len(files), "v": v, "ask": _dialog("") is not None}
+    return {"dir": c.get("dir") or "", "n": len(files), "v": v, "some": _some(), "ask": _dialog("") is not None}
+
+
+def _some(n: int = 7) -> list[str]:
+    """Made-up names that have different pictures: the settings show these."""
+    got: dict[str, str] = {}
+    for i in range(200 if _files() else 0):
+        if len(got) < n and (f := picture(f"n-{i:x}")):
+            got.setdefault(f[0].name, f"n-{i:x}")
+    return list(got.values())
 
 
 def choose(folder: str) -> dict:

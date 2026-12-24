@@ -23,7 +23,7 @@
   export type Arrow = { from: string; to: string; kind?: ArrowKind }
   export type ArrowKind = 'played' | 'best' | 'threat' | 'line' | 'hint' | 'alt'
   export type Mark = { sq: string; kind: MarkKind }
-  export type MarkKind = 'hanging' | 'attacked' | 'target' | 'good' | 'bad' | 'focus' | 'select' | 'hint'
+  export type MarkKind = 'hanging' | 'attacked' | 'target' | 'good' | 'bad' | 'focus' | 'select' | 'hint' | 'pre'
   export type Badge = { sq: string; kind: 'good' | 'bad' | 'hint' }
 
   export type BoardProps = {
@@ -573,7 +573,7 @@
   .board :global(square.rated) { background: rgba(var(--q), 0.56); }
   .board :global(square.selected) { background: var(--sq-select); }
   .board :global(square.check) { background: radial-gradient(circle, rgba(232, 60, 70, 0.9) 0%, rgba(232, 60, 70, 0.45) 40%, transparent 70%); }
-  .board :global(square.current-premove) { background: rgba(24, 22, 20, 0.34); box-shadow: inset 0 0 0 0.45cqw rgba(24, 22, 20, 0.3); }
+  .board :global(square.current-premove), .board :global(square.mark-pre) { background: var(--sq-pre); }
   /* legal move dots: a third of the square wide; under the pointer the dot grows (by its size, which can
      animate, unlike the gradient) into a disc two thirds wide. Capture squares show a ring that fills. */
   .board :global(square.move-dest), .board :global(square.premove-dest) {

@@ -2,7 +2,7 @@
   import { Dialog } from 'bits-ui'
   import { untrack } from 'svelte'
   import { piece } from '../art.svelte'
-  import { motionOk } from '../motion.svelte'
+  import { motionOk, unfold } from '../motion.svelte'
   import { boardArt, palette } from '../theme.svelte'
   import type { Mate } from './mate'
   import { play } from '../sound'
@@ -114,6 +114,7 @@
     tick(); const t = setInterval(tick, 250)
     return () => clearInterval(t)
   })
+  let why = $state(false)
 </script>
 
 {#if fresh}<div class="dark" onanimationend={() => (fresh = false)}></div>{/if}
@@ -145,7 +146,7 @@
           <Dialog.Description class="up-s" role={failed ? 'alert' : 'status'}>{say}</Dialog.Description>
           {#if failed}
             <div class="row"><button class="primary" onclick={u?.current ? install : restart} disabled={update.busy}>Try again</button><button onclick={back}>Back to the app</button></div>
-            {#if job?.log?.length}<details><summary>What went wrong</summary><pre>{job.log.join('\n')}</pre></details>{/if}
+            {#if job?.log?.length}<div class="log"><button class="quiet small" aria-expanded={why} onclick={() => (why = !why)}>What went wrong</button>{#if why}<pre transition:unfold>{job.log.join('\n')}</pre>{/if}</div>{/if}
           {/if}
         </div>
       </div>
@@ -203,6 +204,6 @@
   :global(.up-s) { margin: 0; min-height: 1.5em; font-size: var(--fs-lg); color: var(--muted); font-variant-numeric: tabular-nums; }
   @media (prefers-reduced-motion: reduce) { .tile, .in, .mate .tile, .wave { animation: none; } .mate .king .in { animation: none; transform: translate(-36%, -24%) rotate(84deg); } }
   .row { gap: var(--s-2); padding-top: var(--s-2); }
-  details { width: min(100%, 44rem); color: var(--muted); } summary { cursor: pointer; width: fit-content; margin: 0 auto; }
+  .log { width: min(100%, 44rem); color: var(--muted); }
   pre { max-height: 24dvh; overflow: auto; margin-top: var(--s-3); padding: var(--s-4); border-radius: var(--r-lg); background: var(--tint); font: 0.8125rem/1.6 ui-monospace, monospace; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; }
 </style>

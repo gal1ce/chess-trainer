@@ -16,6 +16,7 @@ def test_a_folder_of_faces(tmp_path):
         (tmp_path / f"{i}.JPG").write_bytes(b"\xff\xd8%d" % i)
     a = client.post("/api/crowd/folder", json={"dir": str(tmp_path)}).json()
     assert a["n"] == 40 and a["v"]
+    assert len({client.get(f"/api/crowd/{w}").content for w in a["some"]}) == len(a["some"]) == 7
     who = [f"l-p{i}" for i in range(60)]
     faces = {w: client.get(f"/api/crowd/{w}").content for w in who}
     assert len(set(faces.values())) > 15 and all(client.get(f"/api/crowd/{w}").content == f for w, f in faces.items())

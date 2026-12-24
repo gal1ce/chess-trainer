@@ -109,6 +109,7 @@ export type UiPrefs = {
   showArrows: boolean; showDrawn: boolean; showBar: boolean; showTaken: boolean; showClock: boolean
   moveBy: 'both' | 'drag' | 'click'
   premoves: boolean
+  preColor: string                              // the squares of a move in advance; empty: they go dark
   autoQueen: boolean                            // a pawn becomes a queen at once; with Ctrl held the choice opens
   whiteBottom: boolean                          // the board is seen from White's side whoever the player is
   listTimes: boolean; listSigns: boolean        // what stands beside a move in the list of a review
@@ -129,7 +130,7 @@ export const DEFAULT_UI: UiPrefs = {
   theme: 'mono', mode: 'dark', custom: {}, sound: true, volume: 0.7, notation: 'letters', animation: 'normal', ask: true, lines: false,
   board: 'marble', boardLight: '#ececd7', boardDark: '#4b7399', size: 1, text: 'm',
   pack: 'wood', sounds: {}, showLast: true, showRating: true, ratePlay: true, talk: true, playBar: false, playBest: false, showDests: true, showHover: true, showCheck: true, showArrows: true, showDrawn: true, showBar: true, showTaken: true, showClock: true,
-  moveBy: 'both', premoves: true, autoQueen: false, whiteBottom: false, listTimes: true, listSigns: true, confetti: true, coursePath: true, courseRating: true, courseBar: true, drill: { secs: 30, n: 0, bonus: 0, within: 0 },
+  moveBy: 'both', premoves: true, preColor: '', autoQueen: false, whiteBottom: false, listTimes: true, listSigns: true, confetti: true, coursePath: true, courseRating: true, courseBar: true, drill: { secs: 30, n: 0, bonus: 0, within: 0 },
   menuAt: 'l', boardAt: 'l', barAt: 'l', colsAt: 'l',
 }
 const TEXT = { s: 0.92, m: 1, l: 1.12 }
@@ -184,6 +185,7 @@ export function apply(p: UiPrefs = prefs.v) {
   const own = c.mark.toLowerCase() !== MARK, rgb = hexRgb(c.mark)
   const mine = (k: string, v: string) => (own ? set(k, v) : r.style.removeProperty(k))
   mine('--mark', c.mark); mine('--mark-rgb', rgb); mine('--sq-rgb', rgb); mine('--mark-ink', inkOn(c.mark))
+  if (/^#[\da-f]{6}$/i.test(p.preColor)) set('--sq-pre', `rgba(${hexRgb(p.preColor)}, 0.62)`); else r.style.removeProperty('--sq-pre')
   // menus sit one step above cards: the same white in light mode, a lighter grey in dark
   set('--raised', p.mode === 'dark' ? `color-mix(in oklab, ${c.surface} 92%, ${c.text})` : c.surface)
   set('--shade-rgb', hexRgb(c.shade))

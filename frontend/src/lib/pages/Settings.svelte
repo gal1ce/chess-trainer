@@ -6,6 +6,9 @@
   import OnBoard from '../board/OnBoard.svelte'
   import GetWriter from '../ui/GetWriter.svelte'
   import Seg from '../ui/Seg.svelte'
+  import Color from '../ui/Color.svelte'
+  import Slider from '../ui/Slider.svelte'
+  import Step from '../ui/Step.svelte'
   import Pick from '../ui/Pick.svelte'
   import Range from '../ui/Range.svelte'
   import { saveSetting, saveSettings, settings } from '../stores.svelte'
@@ -35,6 +38,12 @@
     { key: 'ground', label: 'Background' }, { key: 'surface', label: 'Table' }, { key: 'text', label: 'Text' }, { key: 'accent', label: 'Main button' },
     { key: 'mark', label: 'Where you are', help: 'The page you are on, the move just played, the choice you made.' },
   ]
+  /** while the colour of moves in advance is being chosen, two squares of the board show it */
+  let capTimer: ReturnType<typeof setTimeout> | undefined
+  /** typed letter by letter: only the number it ends with is stored */
+  function dayCap(v: number) { settings.v.claude_daily_cap = Math.round(v); clearTimeout(capTimer); capTimer = setTimeout(() => save({ claude_daily_cap: Math.round(v) }), 500) }
+  let trying = $state(false), preTimer: ReturnType<typeof setTimeout> | undefined
+  function preColor(c: string) { setUi({ preColor: c }); trying = true; clearTimeout(preTimer); preTimer = setTimeout(() => (trying = false), 5000) }
   const PREVIEW = 'r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 1 5'
   const PREVIEW_MOVES = ['e1g1', 'e8g8', 'c1g5', 'h7h6', 'g5f6', 'd8f6', 'b1c3', 'd7d6']
   let fen = $state(PREVIEW)
@@ -167,7 +176,7 @@
   }
 </script>
 
-<OnBoard {fen} {lastMove} rating={part === 'marks' && prefs.v.showRating && fen === PREVIEW ? 'book' : null} tray={false} movable="both" {onmove} arrows={part === 'marks' && fen === PREVIEW ? [{ from: 'c1', to: 'g5', kind: 'best' }] : []} />
+<OnBoard {fen} {lastMove} rating={part === 'marks' && prefs.v.showRating && fen === PREVIEW ? 'book' : null} tray={false} marks={trying ? [{ sq: 'b1', kind: 'pre' }, { sq: 'c3', kind: 'pre' }] : []} movable="both" {onmove} arrows={part === 'marks' && fen === PREVIEW ? [{ from: 'c1', to: 'g5', kind: 'best' }] : []} />
 
 {#snippet name(label: string, help = '')}<span class="n">{label}{#if help}<span class="help">{help}</span>{/if}</span>{/snippet}
 {#snippet flags(list: { k: Flag; l: string; h?: string }[])}{#each list as f (f.k)}<div class="r">{@render name(f.l, f.h)}<Switch label={f.l} on={prefs.v[f.k]} onchange={(v) => setUi({ [f.k]: v } as Partial<UiPrefs>)} /></div>{/each}{/snippet}
@@ -186,9 +195,9 @@
           <Choose what="board" />
           <div class="rows">
           {#if prefs.v.board === 'custom'}<div class="r" transition:unfold>{@render name('Your two colours')}<span class="row">
-            <label class="color"><input type="color" value={prefs.v.boardLight} oninput={(e) => setUi({ boardLight: e.currentTarget.value })} /><span>Light</span></label>
-            <label class="color"><input type="color" value={prefs.v.boardDark} oninput={(e) => setUi({ boardDark: e.currentTarget.value })} /><span>Dark</span></label></span></div>{/if}
-          <div class="r size">{@render name('Size')}<span class="row"><span class="muted small">{prefs.v.size >= 1 ? 'Largest' : `${Math.round(prefs.v.size * 100)}%`}</span><input type="range" min={MIN_SIZE} max="1" step="0.01" value={prefs.v.size} style:--fill="{((prefs.v.size - MIN_SIZE) / (1 - MIN_SIZE)) * 100}%" oninput={(e) => setUi({ size: +e.currentTarget.value })} aria-label="Board size" aria-valuetext="{Math.round(prefs.v.size * 100)}%" /></span></div>
+            <span class="own"><Color label="Light squares" value={prefs.v.boardLight} onchange={(v) => setUi({ boardLight: v })} />Light</span>
+            <span class="own"><Color label="Dark squares" value={prefs.v.boardDark} onchange={(v) => setUi({ boardDark: v })} />Dark</span></span></div>{/if}
+          <div class="r size">{@render name('Size')}<span class="row"><span class="muted small">{prefs.v.size >= 1 ? 'Largest' : `${Math.round(prefs.v.size * 100)}%`}</span><Slider label="Board size" say="{Math.round(prefs.v.size * 100)}%" min={MIN_SIZE} max={1} step={0.01} value={prefs.v.size} onchange={(size) => setUi({ size })} /></span></div>
           <div class="r">{@render name('Your own picture', 'A square picture of a whole board.')}<button onclick={() => boardIn?.click()}>{own.v.board ? 'Replace' : 'Choose a file'}</button></div>
           {#if said?.kind === 'board'}<p class="small {said.ok ? 'res-win' : 'err'}" role="status">{said.text}</p>{/if}
           </div>
@@ -210,7 +219,9 @@
         <section><h2>Beside the board</h2><div class="rows">{@render flags(BESIDE)}</div></section>
         <section><h2>Moving</h2><div class="rows">
           <div class="r">{@render name('Move a piece by')}<Seg label="Move a piece by" options={[{ v: 'both', l: 'Either' }, { v: 'drag', l: 'Dragging' }, { v: 'click', l: 'Clicking' }]} value={prefs.v.moveBy} onchange={(v) => setUi({ moveBy: v as UiPrefs['moveBy'] })} /></div>
-          {@render flags([{ k: 'premoves', l: 'Moves in advance', h: 'Played the moment it is your turn.' }, { k: 'autoQueen', l: 'Always promote to a queen', h: 'Hold Ctrl as the pawn arrives to choose another piece.' }])}
+          {@render flags([{ k: 'premoves', l: 'Moves in advance', h: 'Played the moment it is your turn.' }])}
+          {#if prefs.v.premoves}<div class="r" transition:unfold>{@render name('Colour of moves in advance', 'The two squares, until the move is played.')}<span class="row">{#if prefs.v.preColor}<button class="quiet" onclick={() => preColor('')}>Original</button>{/if}<Color label="Colour of moves in advance" value={prefs.v.preColor || '#181614'} onopen={() => preColor(prefs.v.preColor)} onchange={preColor} /></span></div>{/if}
+          {@render flags([{ k: 'autoQueen', l: 'Always promote to a queen', h: 'Hold Ctrl as the pawn arrives to choose another piece.' }])}
           <div class="r">{@render name('Animation')}<span class="row"><button class="quiet" onclick={demo}>Play a few moves</button><Seg label="Movement" options={[{ v: 'slow', l: 'Slow' }, { v: 'normal', l: 'Normal' }, { v: 'fast', l: 'Fast' }, { v: 'off', l: 'Off' }]} value={prefs.v.animation} onchange={(v) => setUi({ animation: v as UiPrefs['animation'] })} /></span></div>
         </div></section>
         <section><h2>After a game</h2><div class="rows">{@render flags([{ k: 'confetti', l: 'Confetti for a win', h: 'When you beat a bot.' }])}</div></section>
@@ -226,7 +237,7 @@
       {:else if part === 'sound'}
         <section><div class="rows top">
           <div class="r">{@render name('Sound')}<Switch label="Sound" on={prefs.v.sound} onchange={(v) => setUi({ sound: v })} /></div>
-          <div class="r" class:dim={!prefs.v.sound}>{@render name('Volume')}<input type="range" min="0" max="1" step="0.05" value={prefs.v.volume} style:--fill="{prefs.v.volume * 100}%" disabled={!prefs.v.sound} oninput={(e) => setUi({ volume: +e.currentTarget.value })} onchange={() => play('move')} aria-label="Volume" /></div>
+          <div class="r" class:dim={!prefs.v.sound}>{@render name('Volume')}<Slider label="Volume" say="{Math.round(prefs.v.volume * 100)}%" min={0} max={1} step={0.05} value={prefs.v.volume} disabled={!prefs.v.sound} onchange={(volume) => setUi({ volume })} oncommit={() => play('move')} /></div>
         </div></section>
         <section class:dim={!prefs.v.sound} inert={!prefs.v.sound}><h2>Pack</h2>
           <div class="packs">{#each PACKS as p (p.id)}<button class="pack" aria-pressed={prefs.v.pack === p.id} onclick={() => setPack(p.id)}><span class="n">{p.name}<span class="help">{p.about}</span></span>{#if prefs.v.pack === p.id}{@render picked()}{/if}</button>{/each}</div>
@@ -243,7 +254,7 @@
         </section>
         <section><h2>Your own colours</h2>
           <p class="help lead">They belong to {THEMES.find(t => t.id === prefs.v.theme)?.name} in {prefs.v.mode} mode. </p>
-          <div class="rows">{#each COLORS as c}<label class="r color">{@render name(c.label, c.help)}<input type="color" value={pal[c.key]} oninput={(e) => setColor(c.key, e.currentTarget.value)} /></label>{/each}
+          <div class="rows">{#each COLORS as c}<div class="r">{@render name(c.label, c.help)}<Color label={c.label} value={pal[c.key]} onchange={(v) => setColor(c.key, v)} /></div>{/each}
           {#if isCustom()}<div class="r" transition:unfold>{@render name('The original colours')}<button onclick={resetColors}>Bring them back</button></div>{/if}</div>
         </section>
       {:else if part === 'games'}
@@ -292,7 +303,7 @@
           <p class="help">Both count from the next explanation. A new model writes its own when you open a move; a new effort leaves those already written as they are.</p>
         </section>
         <section><h2>In the background</h2>
-          <div class="rows"><label class="r">{@render name('Explanations a day, at most', 'For your recent games. Moves you open yourself are always explained.')}<input type="number" min="0" step="10" class="narrow" value={settings.v.claude_daily_cap} onchange={(e) => { const v = Math.max(0, Math.round(+e.currentTarget.value || 0)); e.currentTarget.value = String(v); save({ claude_daily_cap: v }) }} /></label></div>
+          <div class="rows"><div class="r">{@render name('Explanations a day, at most', 'For your recent games. Moves you open yourself are always explained.')}<span class="count"><Step label="Explanations a day" zero="None" step={10} max={999} value={+settings.v.claude_daily_cap || 0} onchange={dayCap} /></span></div></div>
         </section>
       {:else if part === 'updates'}
         {@const u = update.v}
@@ -362,8 +373,6 @@
   @container (min-width: 600px) { .packs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   .pack { justify-content: flex-start; text-align: left; white-space: normal; gap: var(--s-3); padding: 0.7rem 0.85rem; border-radius: var(--r); background: var(--key); color: var(--text); position: relative; font-weight: 400; min-height: 4rem; }
   .pack[aria-pressed='true'], .pack[aria-pressed='true']:hover:not(:disabled) { background: var(--mark-soft); font-weight: 400; }
-  .color { cursor: pointer; } label.color:not(.r) { display: flex; align-items: center; gap: var(--s-2); }
-  .color input { width: 1.625rem; height: 1.625rem; min-height: 0; padding: 0; border-radius: 6px; border: var(--seam); overflow: hidden; background: none; box-shadow: none; cursor: pointer; }
-  .color input::-webkit-color-swatch-wrapper { padding: 0; } .color input::-webkit-color-swatch { border: 0; } .color input::-moz-color-swatch { border: 0; }
-  .r > input:not([type='range'], [type='color']) { width: min(100%, 20rem); } .r input.narrow { width: 6rem; text-align: right; }
+  .own { display: flex; align-items: center; gap: var(--s-2); } .count { width: 9rem; }
+  .r > input { width: min(100%, 20rem); }
 </style>

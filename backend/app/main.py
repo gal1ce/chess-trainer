@@ -280,7 +280,8 @@ def game_shapes():
 
 
 @app.get("/api/games/{gid}")
-def game(gid: str):
+def game(gid: str, peek: bool = False):
+    """peek: only for the few numbers after a game, so no explanations are written for it."""
     r = db.one("SELECT * FROM games WHERE id=?", gid)
     if not r:
         raise HTTPException(404)
@@ -289,7 +290,7 @@ def game(gid: str):
         if r["status"] != "queued":
             db.ex("UPDATE games SET status='queued' WHERE id=?", gid)
     moves = [json.loads(m["data"]) for m in db.q("SELECT data FROM moves WHERE game_id=? ORDER BY ply", gid)]
-    if r["status"] == "done":
+    if r["status"] == "done" and not peek:
         explain.queue_game(gid, explain.PRIO_OPENED)
         done = {x["ply"] for x in db.q("SELECT ply FROM explanations WHERE game_id=? AND status IN ('ok', 'rejected')", gid)}
         for m in moves:
@@ -500,20 +501,42 @@ async def online_back(request: Request, code: str = "", state: str = ""):
     return RedirectResponse(f"{base}/#/play?on=lichess", status_code=303)
 
 
+@app.get("/api/online/friends")
+async def online_friends(request: Request):
+    _ours(request)
+    return await online.online.friends()
+
+
+@app.get("/api/online/bond/{name}")
+async def online_bond(name: str, request: Request):
+    _ours(request)
+    return await online.online.bond(name)
+
+
 @app.post("/api/online/{what}")
 async def online_do(what: str, request: Request):
     _ours(request)
     o, b = online.online, await request.json()
     if what == "seek":
-        o.look_for(b["time"], b["inc"], bool(b["rated"]), str(b.get("color", "random")))
+        o.look_for(b["time"], b["inc"], bool(b["rated"]), str(b.get("color", "random")), b.get("span"))
+    elif what == "challenge":
+        o.challenge(str(b["name"]), b["base"], b["inc"], bool(b["rated"]), str(b.get("color", "random")))
+    elif what == "computer":
+        await o.computer(b["level"], b["base"], b["inc"], str(b.get("color", "random")))
+    elif what in ("accept", "decline"):
+        await getattr(o, what)(str(b["id"]))
+    elif what in ("rematch", "logout"):
+        await getattr(o, what)()
+    elif what == "time":
+        await o.give_time()
+    elif what in ("follow", "unfollow", "block", "unblock"):
+        await o.relate(what, str(b["name"]))
     elif what == "move":
         await o.move(str(b["uci"]))
     elif what == "chat":
         await o.say(str(b["text"]))
     elif what in ("cancel", "leave"):
         getattr(o, what)()
-    elif what == "logout":
-        await o.logout()
     else:
         await o.act(what)
     return o.state()

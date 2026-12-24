@@ -139,7 +139,7 @@
         </div>
       {/if}
       <div class="filters" role="search" aria-label="Filter games">
-        <span class="search"><Icon name="search" size={17} /><input type="search" bind:value={text} placeholder="Opponent or opening" aria-label="Opponent, opening or ECO code" /></span>
+        <span class="search"><Icon name="search" size={17} /><input type="text" role="searchbox" bind:value={text} placeholder="Opponent or opening" aria-label="Opponent, opening or ECO code" /></span>
         <Seg small label="Result" options={[{ v: '', l: 'All' }, { v: 'win', l: 'Won' }, { v: 'loss', l: 'Lost' }, { v: 'draw', l: 'Drawn' }]} value={result} onchange={(v) => (result = v)} />
         <Pick small label="Your colour" options={[{ value: '', label: 'Both colours' }, { value: 'w', label: 'As White' }, { value: 'b', label: 'As Black' }]} value={color} onchange={(v) => (color = v)} />
         <Pick small label="Time control" options={speeds} value={tc} onchange={(v) => (tc = v)} />

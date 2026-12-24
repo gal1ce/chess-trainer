@@ -166,12 +166,114 @@ def test_cancel_closes_the_seek(o, monkeypatch):
     asyncio.run(go())
 
 
+def asks(gid, **more):
+    return {"type": "challenge", "compat": {"board": True}, "challenge": {"id": gid, "challenger": {"id": "them", "name": "Them", "rating": 1500}, "destUser": {"id": "me", "name": "Me"},
+            "variant": {"key": "standard"}, "rated": True, "speed": "blitz", "timeControl": {"type": "clock", "limit": 300, "increment": 3}, "color": "white", "finalColor": "white", **more}}
+
+
+def test_challenges_from_others(o, monkeypatch):
+    sent = lichess(monkeypatch, lambda r: httpx.Response(200, json={"ok": True}))
+    monkeypatch.setattr(o, "attach", lambda gid: started.append(gid))
+    started = []
+
+    async def go():
+        o._event(asks("aaaa1111"))
+        o._event(asks("bbbb2222", variant={"key": "atomic"}))
+        o._event(asks("cccc3333", challenger={"id": "me", "name": "Me"}))
+        o._event(asks("dddd4444", timeControl={"type": "clock", "limit": 60, "increment": 0}))
+        assert [(c["id"], c["fits"], c["color"]) for c in o.inbox] == [("aaaa1111", True, "b"), ("bbbb2222", False, "b"), ("dddd4444", False, "b")]
+        o._event({"type": "challengeCanceled", "challenge": {"id": "dddd4444"}})
+        with pytest.raises(ValueError, match="cannot be played"):
+            await o.accept("bbbb2222")
+        await o.decline("bbbb2222")
+        o._event({"type": "gameStart", "game": {"gameId": "zzzz9999", "speed": "rapid", "source": "lobby"}})      # one started on the site
+        assert not started
+        await o.accept("aaaa1111")
+        await o.close()
+    asyncio.run(go())
+    assert started == ["aaaa1111"] and o.inbox == []
+    assert [x[1] for x in sent] == ["/api/challenge/bbbb2222/decline", "/api/challenge/aaaa1111/accept"]
+
+
+def test_challenging_somebody(o, monkeypatch):
+    done = {"Them": "accepted", "Shy": "declined"}
+    sent = lichess(monkeypatch, lambda r: httpx.Response(200, json={"id": "aiai1111"}) if r.url.path.endswith("/ai")
+                   else lines({"id": "abcd1234", "destUser": {"name": r.url.path.rsplit("/", 1)[1]}}, None, {"done": done[r.url.path.rsplit("/", 1)[1]]}))
+    monkeypatch.setattr(o, "attach", lambda gid: started.append(gid))
+    started = []
+
+    async def go():
+        for bad in (("Them", 60, 0), ("Them", 200, 0), ("../x", 600, 0), ("me", 600, 0)):
+            with pytest.raises(ValueError):
+                o.challenge(*bad, True)
+        o.challenge("Them", 180, 2, True)
+        await asyncio.sleep(0.1)
+        assert started == ["abcd1234"] and o.out is None
+        o.challenge("Shy", 300, 0, False, "black")
+        await asyncio.sleep(0.1)
+        o._event({"type": "challengeDeclined", "challenge": {"id": "abcd1234", "declineReason": "Not now."}})
+        assert o.out is None and o.err == "Shy declined: Not now."
+        await o.computer(4, 600, 0)
+        o.take(full(moves=MATE, status="mate", winner="black"))      # the return game: colours changed
+        await o.rematch()
+        assert o.out["name"] == "Them" and o.out["color"] == "white" and o.out["base"] == 600
+        await o.close()
+    asyncio.run(go())
+    assert started == ["abcd1234", "aiai1111"] and "clock.limit=180" in sent[0][2] and "keepAliveStream=true" in sent[0][2]
+
+
+def test_requests_in_a_game(o, monkeypatch):
+    sent = lichess(monkeypatch, lambda r: httpx.Response(200, json={"ok": True}))
+
+    async def go():
+        o.take(full(moves="e2e4 e7e5", btakeback=True))
+        o._stop("chat")
+        assert o.game["asked"] == "takeback" and o.game["offer"] is None
+        for what in ("takeback", "no-takeback", "claim-draw"):
+            await o.act(what)
+        await o.give_time()
+        o.take(state("e2e4 e7e5") | {"btime": 610000})
+        assert o.game["after"][1] == 595 and o.game["left"]["b"] == 610
+        o.take(state("e2e4"))                    # taken back
+        assert o.game["moves"] == ["e2e4"] and len(o.game["after"]) == 1
+        await o.close()
+    asyncio.run(go())
+    assert [x[1] for x in sent] == ["/api/board/game/abcd1234/" + x for x in ("takeback/yes", "takeback/no", "claim-draw")] + ["/api/round/abcd1234/add-time/15"]
+
+
+def test_what_a_game_does_to_the_rating(o):
+    assert online.stakes((1478, 168), (1407, 117), False)["win"] == 53      # a real game
+    x = online.stakes((1500, 60), (1500, 60), True)
+    assert x["win"] > 0 > x["loss"] and abs(x["draw"]) <= 1
+
+    async def go():
+        o.take(full(moves=MATE, status="mate", winner="black"))
+        o._event({"type": "gameFinish", "game": {"gameId": "abcd1234", "ratingDiff": 6, "opponent": {"ratingDiff": -7}}})
+        assert (o.game["b"]["gain"], o.game["w"]["gain"]) == (6, -7)
+        await o.close()
+    asyncio.run(go())
+
+
+def test_whom_the_player_follows(o, monkeypatch):
+    def answer(r):
+        if r.url.path == "/api/rel/following":
+            return lines({"id": "ann", "username": "Ann", "perfs": {"rapid": {"rating": 1300}}}, {"id": "bob", "username": "Bob"})
+        return httpx.Response(200, json=[{"id": "ann"}, {"id": "bob", "online": True, "playing": True}])
+    lichess(monkeypatch, answer)
+
+    async def go():
+        x = await o.friends()
+        await o.close()
+        return x
+    assert [(f["name"], f["online"], f["playing"], f["rapid"]) for f in asyncio.run(go())] == [("Bob", True, True, None), ("Ann", False, False, "1300")]
+
+
 def test_signing_in(o, monkeypatch):
     db.ex("DELETE FROM settings WHERE key=?", online.KEY)
     sent = lichess(monkeypatch, lambda r: httpx.Response(200, json={"access_token": "lio_new"} if r.url.path == "/api/token" else {"id": "me", "username": "Me", "perfs": {"rapid": {"rating": 1432}, "classical": {"rating": 1500, "prov": True}}}))
     to = client.get("/api/online/login", follow_redirects=False).headers["location"]
     q = httpx.URL(to).params
-    assert to.startswith("https://lichess.org/oauth?") and q["redirect_uri"] == "http://127.0.0.1:8765/api/online/back" and q["scope"] == "board:play"
+    assert to.startswith("https://lichess.org/oauth?") and q["redirect_uri"] == "http://127.0.0.1:8765/api/online/back" and q["scope"] == online.SCOPE
     client.get("/api/online/back?code=x&state=wrong", follow_redirects=False)
     assert db.get_setting(online.KEY) is None and not sent
     state_ = httpx.URL(client.get("/api/online/login", follow_redirects=False).headers["location"]).params["state"]

@@ -13,13 +13,15 @@
     if (await o.do('chat', { text: t }) && t === text.trim()) text = ''
     wait = false
   }
-  $effect(() => { g.chat.length; o.chatOn; requestAnimationFrame(() => { if (box) box.scrollTop = box.scrollHeight }) })
+  const n = (x: number) => (x > 0 ? `+${x}` : x < 0 ? `−${-x}` : '±0')
+  $effect(() => { g.chat.length; g.stake; o.chatOn; requestAnimationFrame(() => { if (box) box.scrollTop = box.scrollHeight }) })
 </script>
 
 {#if !o.chatOn}
   <div class="off"><p class="muted">Chat is off. You see nothing of what opponents write.</p><button onclick={() => o.setChat(true)}>Turn it on</button></div>
 {:else}
   <div class="lines" bind:this={box} aria-live="polite">
+    {#if g.stake}<p class="sys stake">Win <b class="up">{n(g.stake.win)}</b>, draw <b>{n(g.stake.draw)}</b>, loss <b class="down">{n(g.stake.loss)}</b></p>{/if}
     {#each g.chat as c, i (i)}
       {#if c.sys}<p class="sys">{c.text}</p>{:else}<p class="msg" class:me={c.me}>{c.text}</p>{/if}
     {:else}<p class="muted none">Only you and {g[o.them].name} see this chat.</p>{/each}
@@ -36,6 +38,7 @@
   p { margin: 0; } .none { text-align: center; margin-bottom: auto; }
   .msg { align-self: flex-start; max-width: 82%; padding: 0.4rem 0.7rem; border-radius: var(--r-lg); background: var(--tint-2); line-height: 1.4; overflow-wrap: anywhere; } .msg.me { align-self: flex-end; background: var(--tint-3); }
   .msg:not(.me) + .msg.me, .msg.me + .msg:not(.me) { margin-top: var(--s-2); }
+  .stake b { font-weight: 650; color: var(--text); } .stake .up { color: var(--c-win); } .stake .down { color: var(--c-loss); }
   .sys { align-self: center; padding: 0.2rem 0; color: var(--muted); font-size: var(--fs-sm); }
   .write { flex: none; display: flex; flex-direction: column; gap: var(--s-2); padding: 0 var(--in) var(--s-3); } form { display: flex; gap: 4px; } input { flex: 1; min-width: 0; } .quick { display: flex; flex-wrap: wrap; gap: 4px; }
   .hide { align-self: flex-start; } .off { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-3); padding: var(--in); text-align: center; }

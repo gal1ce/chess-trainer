@@ -3,8 +3,8 @@
   import { glideTo } from '../motion.svelte'
 
   /** One choice out of a few. The thumb slides to the chosen one. */
-  let { options, value, onchange, label, small = false, item }: {
-    options: { v: T; l: string }[]; value: T; onchange: (v: T) => void; label: string; small?: boolean; item?: Snippet<[{ v: T; l: string }]>
+  let { options, value, onchange, label, small = false, wide = false, item }: {
+    options: { v: T; l: string }[]; value: T; onchange: (v: T) => void; label: string; small?: boolean; /** as wide as there is room, all parts alike */ wide?: boolean; item?: Snippet<[{ v: T; l: string }]>
   } = $props()
   let root: HTMLDivElement
   let thumb: HTMLSpanElement
@@ -17,7 +17,7 @@
   $effect(() => { value; options; place() })
 </script>
 
-<div class="seg" class:small bind:this={root} role="group" aria-label={label}>
+<div class="seg" class:small class:wide bind:this={root} role="group" aria-label={label}>
   <span class="thumb" bind:this={thumb} aria-hidden="true"></span>
   {#each options as o (o.v)}
     <button type="button" aria-pressed={value === o.v} onclick={() => onchange(o.v)}>{#if item}{@render item(o)}{:else}{o.l}{/if}</button>
@@ -32,5 +32,6 @@
   button:hover:not(:disabled) { background: none; color: var(--text); }
   button[aria-pressed='true'] { color: var(--text); }
   @media (max-width: 480px) { button { padding: 0 0.6rem; font-size: var(--fs-sm); } }
+  .wide { display: flex; } .wide button { flex: 1 1 auto; }
   .small button { min-height: calc(1.875rem - 4px); padding: 0 0.65rem; font-size: var(--fs-sm); }
 </style>

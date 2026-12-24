@@ -12,7 +12,9 @@
   import Flag from '../ui/Flag.svelte'
   import Colour from '../play/Colour.svelte'
   import Seg from '../ui/Seg.svelte'
+  import End from '../play/End.svelte'
   import Tabs from '../ui/Tabs.svelte'
+  import Step from '../ui/Step.svelte'
   import Online from '../play/Online.svelte'
   import { online } from '../play/online.svelte'
   import Says from '../play/Says.svelte'
@@ -31,6 +33,7 @@
   const WITH = 'ct-with'
   let who = $state(route.query.on === 'lichess' ? 'people' : localStorage.getItem(WITH) ?? 'bots')
   function setWho(v: string) { who = v; localStorage.setItem(WITH, v) }
+  $effect(() => { if (route.query.on === 'lichess') who = 'people' })
   const people = $derived(online.on || (!g.bot && who === 'people'))
   const PICK = 'ct-bot'
   let picked = $state(localStorage.getItem(PICK) ?? '')
@@ -90,6 +93,8 @@
   /** after the game: the report first, the moves one click away */
   let tab = $state<'report' | 'moves'>('report')
   $effect(() => { if (!g.end) tab = 'report' })
+  /** the signs given while playing, once every move has one */
+  const early = $derived.by(() => { if (!g.end || !prefs.v.ratePlay) return null; const l = g.moves.map((_, i) => g.rated(i)); return l.length && l.every(Boolean) ? l as NonNullable<(typeof l)[number]>[] : null })
   const report = $derived(!!g.end && prefs.v.ratePlay && tab === 'report')
   /** the same game among the others: once it is analysed, it has the accuracy of both */
   const filed = $derived(g.saved ? history.games.find(x => x.id === g.saved) : undefined)
@@ -117,10 +122,12 @@
 
 <svelte:window onkeydown={onkey} />
 
-{#snippet against()}<div class="against"><Tabs line label="Play against" tabs={[{ v: 'bots', l: 'Bots' }, { v: 'people', l: 'People on Lichess' }]} value={who} onchange={setWho} /></div>{/snippet}
+{#snippet against()}<div class="against"><Tabs line label="Play against" tabs={[{ v: 'bots', l: 'Bots' }, { v: 'people', l: 'People on Lichess', n: online.s.inbox?.length }]} value={who} onchange={setWho} /></div>{/snippet}
 {#snippet help()}<div class="pick aids" role="group" aria-label="Help while you play">{#each HELP as h (h.k)}<button aria-pressed={prefs.v[h.k]} title={h.t} onclick={() => aid(h.k)}>{h.l}</button>{/each}</div>{/snippet}
 
 {#if people}<Online {against} />{:else}
+{#if g.end && them}<End id={g.saved ?? ''} result={g.end.result} how={g.end.how} me={mePlayer(color)} them={botPlayer(them, other)} saved={g.saved} looking={g.back != null} {early}
+     acts={[{ l: 'Rematch', f: () => start(bots().find(b => b.id === g.bot!.id) ?? bot, other) }, { l: 'New game', f: () => g.leave() }]} />{/if}
 {#if them}
   <OnBoard fen={g.fens[g.at]} orientation={color} lastMove={last ? [last.from, last.to] : null} rating={g.rated(g.at - 1)} movable={g.back == null && g.mine ? color : 'none'} premove={g.back == null && !g.end && !g.mine ? color : null}
            marks={g.hint ? [{ sq: g.hint.uci.slice(0, 2), kind: 'hint' }] : []} arrows={g.hint?.all ? [{ from: g.hint.uci.slice(0, 2), to: g.hint.uci.slice(2, 4), kind: 'hint' }] : g.best ? [{ from: g.best.slice(0, 2), to: g.best.slice(2, 4), kind: 'best' }] : []}
@@ -141,7 +148,7 @@
       {@render against()}
       {#if bot}<div class="one"><div class="tx"><h1 class="nm"><span class="clip">Play {bot.name}</span></h1><p class="muted">{bot.about}</p></div><span class="spacer"></span><Colour value={side} onchange={(v) => (side = v)} /></div>{/if}
       <div class="set"><span class="muted">Time</span><div class="tcs"><div class="pick" role="group" aria-label="Time">{#each [...TCS, 'own'] as v}{@const on = v === 'own' ? custom : !custom && v === tcs}<button aria-pressed={on} onclick={() => (v === 'own' ? openOwn() : setTc(v))}>{v === 'own' ? 'Other' : name(v)}</button>{/each}</div>
-          {#if custom}<div class="own" transition:unfold><label><input type="number" min="0.5" max="180" step="0.5" bind:value={mins} onchange={setOwn} /> minutes</label><label><input type="number" min="0" max="60" bind:value={plus} onchange={setOwn} /> seconds more for each move</label></div>{/if}</div>
+          {#if custom}<div class="own" transition:unfold><div><span><Step label="Minutes" zero="" unit="min" step={1} max={180} value={mins} onchange={(v) => { mins = v; setOwn() }} /></span></div><div><span><Step label="Seconds more for each move" zero="None" unit="s" step={1} max={60} value={plus} onchange={(v) => { plus = Math.round(v); setOwn() }} /></span>more for each move</div></div>{/if}</div>
         <span class="muted">Help</span>{@render help()}</div>
       <div class="ctl"><button class="primary big" onclick={() => start()}>Start <kbd>↵</kbd></button></div>
     </div>
@@ -223,7 +230,7 @@
   .set { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-3) var(--s-4); align-items: center; } .set > span { align-self: start; line-height: 2.25rem; } .tcs { min-width: 0; }
   .pick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; } .pick button { padding: 0; font-weight: 550; } .pick button[aria-pressed='true'], .pick button[aria-pressed='true']:hover { background: var(--text); color: var(--surface); }
   .aids { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .own { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); padding-top: var(--s-2); } .own label { display: flex; align-items: center; gap: var(--s-2); color: var(--muted); } .own input { width: 4.5rem; }
+  .own { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); padding-top: var(--s-2); } .own div { display: flex; align-items: center; gap: var(--s-2); color: var(--muted); } .own span { width: 8.5rem; }
   .bots { display: flex; flex-direction: column; gap: 2px; margin: 0 -0.75rem; }
   .first { padding-top: var(--in); gap: var(--s-5, 1.5rem); } .one { display: flex; align-items: center; gap: var(--s-4); min-width: 0; } .one .nm { gap: 0.6rem; } .one h1.nm { font-size: var(--fs-2xl, 1.625rem); } .one .nm .muted { font-weight: 400; }
   .past { display: flex; flex-direction: column; gap: var(--s-4); padding-top: var(--s-6); }

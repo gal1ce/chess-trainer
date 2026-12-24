@@ -337,3 +337,6 @@ when nothing is reached yet. Countries never beaten are faint. Confetti belongs 
 - Duolingo, [Chess game review](https://blog.duolingo.com/chess-game-review/): a review that stops at a few moments and asks.
 - In the 3D scene of an update nothing flat is laid over the board: the sign of the brilliant move is a medal in the scene itself (`Mate.brilliant`), and it rests turned a little, so its edge is seen.
 - A move in advance puts the piece on its new square at once, both squares go dark, and the next one may start from there. A right click, or a click on an empty square, takes them all back; a pawn that arrives becomes a queen.
+- Nothing of the browser's own look is used for a control: `Switch`, `Check`, `Seg`, `Pick`, `Step`, `Slider`, `Range`, `Color` and `Tip` in `lib/ui`; a `title` is shown by `hint.ts` in the look of `Tip`. Only the system's window for choosing a file stays.
+- The colour of moves in advance can be chosen under On the board; without a choice both squares simply go dark.
+- **The card after a game** (`play/End.svelte`) is the one thing that may lie over the board, because the game is over: score, new rating, at most three kinds of moves (the rarest good ones first, the worst slip last) and what the coach says. It comes after the last move has been seen, and goes with ×, Esc, a click beside it or a look back.

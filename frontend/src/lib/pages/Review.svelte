@@ -11,6 +11,7 @@
   import GameChart from '../review/GameChart.svelte'
   import Icon from '../Icon.svelte'
   import Tip from '../ui/Tip.svelte'
+  import Check from '../ui/Check.svelte'
   import { pace, prefs, setUi } from '../theme.svelte'
   import { CLS_LABEL, CLS_SYMBOL, fmtSan, resultLabel, secs, wpWhite } from '../format'
   import { onControl, route } from '../router.svelte'
@@ -23,7 +24,7 @@
   import ExplorePanel from '../review/ExplorePanel.svelte'
   import { exploreOf, label, type Node } from '../review/explore.svelte'
   import { START } from '../stage.svelte'
-  import { rate, type Rating } from '../rating'
+  import { rate, rateAll, type Rating } from '../rating'
   import MarkSign from '../ui/Mark.svelte'
 
   let { id }: { id: string } = $props()
@@ -59,7 +60,7 @@
   /** every move with its rating; the good ones are told apart here, the others keep the class they were given */
   const taken = (i: number) => (moves[i - 1]?.capture ? moves[i - 1].uci.slice(2, 4) : null)
   const rateAs = (i: number, san: string, cls: string, loss: number) => rate({ fen: moves[i].fen, san, cls, loss, options: moves[i].top, before: taken(i), gift: i ? 100 - moves[i - 1].wp_before : null })
-  const rated = $derived<Rating[]>(analysed ? moves.map((m: any, i: number) => rateAs(i, m.san, m.cls, m.loss)) : [])
+  const rated = $derived<Rating[]>(analysed ? rateAll(moves) : [])
   const mine = $derived((game?.my_color ?? 'w') as 'w' | 'b')
   const orientation = $derived(mine)
 
@@ -502,7 +503,7 @@
           <Tip text={tx as string} keys={ky as string}>{#snippet children(props)}<button {...props} class="quiet icon" onclick={f as () => void} aria-label={tx as string}><Icon name={ic as any} /></button>{/snippet}</Tip>
         {/each}
         <span class="spacer"></span>
-        <label class="askme small"><input type="checkbox" checked={prefs.v.ask} onchange={(e) => setAsk(e.currentTarget.checked)} /> Quiz me on my mistakes</label>
+        <Check label="Quiz me on my mistakes" on={prefs.v.ask} onchange={setAsk} />
       </div>
     </section>
   </div>

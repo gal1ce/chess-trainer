@@ -8,13 +8,17 @@ import { celebrate } from './celebrate'
 /** A game against a person on Lichess. The server holds the connection (backend/app/online.py); this follows its state, shows a
  *  move at once and takes it back if Lichess refuses it. Nothing here asks the engine for anything. */
 type Side = 'w' | 'b'
-type Seat = { name: string; rating: string | null; title: string; /** what the ended game did to the rating */ gain: number | null }
+type Seat = { name: string; rating: string | null; title: string; /** what the ended game did to the rating */ gain: number | null; /** the level, if it is Lichess's computer */ ai?: number | null }
 type Ask = 'draw' | 'takeback' | null
 export type OnlineGame = { id: string; color: Side; rated: boolean; w: Seat; b: Seat; base: number; inc: number; moves: string[]; left: { w: number; b: number }
-  after: (number | null)[]; end: { result: 'win' | 'loss' | 'draw' | 'none'; how: string } | null; offer: Ask; asked?: Ask
+  after: (number | null)[]; end: { result: 'win' | 'loss' | 'draw' | 'none'; how: string } | null; offer: Ask; asked?: Ask; /** what the game does to my rating */ stake?: { win: number; draw: number; loss: number } | null
   /** unix seconds: when a win may be claimed because they left, and until when the first move has to be made */
   gone: number | null; first: number | null; chat: { me: boolean; /** from Lichess itself */ sys: boolean; text: string }[]; /** more may still come, also after the end */ chatting: boolean; saved: string | null; age: number }
-type State = { v: number; name: string | null; /** the player's own on Lichess */ ratings?: { rapid?: string; classical?: string } | null; seek: { time: number; inc: number; rated: boolean; color: 'random' | 'white' | 'black'; since: number } | null; game: OnlineGame | null; err: string }
+export type Call = { id: string; name: string; title: string; rating: string | null; base: number; inc: number; rated: boolean; /** mine */ color: Side | null; rematch?: string; /** can be played here */ fits: boolean }
+export type Friend = { name: string; title: string; rapid: string | null; online: boolean; playing: boolean }
+type State = { v: number; name: string | null; /** the player's own on Lichess */ ratings?: { blitz?: string; rapid?: string; classical?: string } | null; /** a game is being opened */ opening?: boolean; /** the key also gives time and knows whom one follows */ more?: boolean
+  /** my challenge that is not answered yet, and those of others */ out?: { name: string; base: number; inc: number; rated: boolean; color: 'random' | 'white' | 'black'; since: number } | null; inbox?: Call[]
+  seek: { time: number; inc: number; rated: boolean; color: 'random' | 'white' | 'black'; since: number } | null; game: OnlineGame | null; err: string }
 type Move = { san: string; from: string; to: string }
 const other = (c: Side): Side => (c === 'w' ? 'b' : 'w')
 
@@ -23,6 +27,11 @@ class Online {
   loaded = $state(false)
   busy = $state(false)
   err = $state('')
+  /** what became of a request, until the next move */
+  note = $state('')
+  /** whom to challenge, chosen in a profile */
+  friend = $state('')
+  #asked = false
   back = $state<number | null>(null)
   moves = $state.raw<Move[]>([])
   fens = $state.raw<string[]>([START])
@@ -49,7 +58,7 @@ class Online {
   get g() { return this.s.game }
   get live() { return !!this.g && !this.g.end }
   /** Lichess has the page: a game, or the search for one */
-  get on() { return !!this.g || !!this.s.seek }
+  get on() { return !!this.g || !!this.s.seek || !!this.s.out || !!this.s.opening }
   get at() { return this.back ?? this.moves.length }
   get turn(): Side { return this.moves.length % 2 ? 'b' : 'w' }
   get mine() { return this.live && this.turn === this.g!.color }
@@ -78,7 +87,7 @@ class Online {
   async #poll() {
     if (this.#polling) return
     this.#polling = true
-    for (let bad = 0; this.s.seek || (this.g && !this.g.saved && this.g.end?.result !== 'none' && !this.s.err) || this.g?.chatting; ) {
+    for (let bad = 0; this.s.name || this.s.seek; ) {
       try { this.#take(await api.get<State>(`/api/online?after=${this.s.v}`)); if (bad) this.err = ''; bad = 0 }
       catch { if (++bad > 2) this.err = 'The app does not answer. Is it still running?'; await new Promise(f => setTimeout(f, 1000)) }
     }
@@ -87,13 +96,18 @@ class Online {
   #take(s: State) {
     if (s.v < this.s.v) return                 // an answer that was overtaken by a newer one
     const was = this.g, news = s.v !== this.s.v
+    const calls = s.inbox?.filter(c => !this.s.inbox?.some(x => x.id === c.id)).length
     this.s = s
     const g = s.game
+    if (calls && !this.live) play('talk')
     if (g && news) {
       const fresh = was?.id !== g.id
-      if (fresh) { this.back = null; this.#warned = false; this.#pending = null; this.err = ''; this.#seen = 0; if (!g.end) play('talk') }
+      if (fresh) { this.back = null; this.#warned = false; this.#pending = null; this.err = ''; this.#seen = 0; this.note = ''; if (!g.end) play('talk') }
       else if (this.chatOn && g.chat.slice(was!.chat.length).some(c => !c.me && !c.sys)) play('talk')
       this.read()
+      if (g.asked === 'takeback') this.#asked = true
+      if (!fresh && was!.moves.length !== g.moves.length) this.note = ''
+      else if (was?.asked && !g.asked && !g.end && !this.busy) this.note = `${g[other(g.color)].name} declined ${was.asked === 'draw' ? 'the draw' : 'the take-back'}.`
       const p = this.#pending
       if (p && (g.end || g.moves.length !== p.n)) this.#pending = null
       if (!this.#pending) {
@@ -104,7 +118,7 @@ class Online {
       if (g.saved && !was?.saved) loadHistory()
     }
     clearInterval(this.#timer)
-    if (this.live || s.seek) this.#timer = setInterval(() => this.#tick(), 100)
+    if (this.live || s.seek || s.out) this.#timer = setInterval(() => this.#tick(), 100)
     this.#poll()
   }
   #tick() {
@@ -154,6 +168,15 @@ class Online {
     this.busy = false
     return ok
   }
+  /** Lichess says nothing when the other player has take-backs switched off: then no request appears */
+  async takeBack() {
+    const g = this.g!
+    this.#asked = false; this.note = ''
+    if (!await this.do('takeback')) return
+    await new Promise(f => setTimeout(f, 2500))
+    if (!this.#asked && this.live && this.g!.id === g.id && this.g!.moves.length === g.moves.length) this.note = `${this.seat(this.them).name} does not take requests to take a move back.`
+  }
+  get threefold() { this.moves; return this.live && this.#c.isThreefoldRepetition() }
   look(d: number) { const n = Math.max(0, Math.min(this.moves.length, this.at + d)); this.back = n === this.moves.length ? null : n }
   seat(c: Side) { return this.g![c] }
   get them(): Side { return other(this.g?.color ?? 'w') }

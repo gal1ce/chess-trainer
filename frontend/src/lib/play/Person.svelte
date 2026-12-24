@@ -5,6 +5,7 @@
   import { card, countryOf, person, titleOf } from '../people.svelte'
   import { timeAgo } from '../format'
   import { online } from './online.svelte'
+  import { go } from '../router.svelte'
   import Face from '../ui/Face.svelte'
   import Flag, { landName } from '../ui/Flag.svelte'
   import Title from '../ui/Title.svelte'
@@ -22,6 +23,21 @@
     api.get<About>(`/api/people/${encodeURIComponent(s)}/about`).then(x => { if (on) a = x }, e => { if (on) err = e.message })
     return () => { on = false }
   })
+  // only for a player on Lichess, and when the sign-in allows it
+  type Bond = { follows: boolean; blocks: boolean; can: boolean }
+  const other = $derived(lichess && !!online.s.name && site.slice(1).toLowerCase() !== online.s.name.toLowerCase())
+  let bond = $state.raw<Bond | null>(null)
+  $effect(() => {
+    const s = site
+    bond = null
+    if (!other || !online.s.more) return
+    let on = true
+    api.get<Bond>(`/api/online/bond/${s.slice(1)}`).then(x => { if (on) bond = x }, () => {})
+    return () => { on = false }
+  })
+  async function relate(what: string, to: Partial<Bond>) { err2 = ''; try { await api.post(`/api/online/${what}`, { name: site.slice(1) }); bond = { ...bond!, ...to } } catch (e: any) { err2 = e.message } }
+  let err2 = $state('')
+  function challenge() { online.friend = p!.name; close(); go('/play?on=lichess') }
   const land = $derived(p && countryOf(p))
   const met = $derived(p ? history.games.filter(g => g.source === (lichess ? 'lichess' : 'chesscom') && opp(g).toLowerCase() === p.name.toLowerCase()) : [])
   const n = (r: string) => met.filter(g => g.result === r).length
@@ -43,6 +59,9 @@
         <header><Face player={p} size={5} /><div class="who"><Dialog.Title class="person-h"><Title title={titleOf(p)} /><span class="clip">{a?.name ?? p.name}</span>{#if land}<Flag country={land} />{/if}</Dialog.Title>
           <p class="muted">{[a?.real, a?.place || (land && landName(land))].filter(Boolean).join(', ') || (lichess ? 'On Lichess' : 'On chess.com')}</p>
           {#if a}<p class="muted small">{[a.closed ? 'This account is closed' : a.online ? 'Online now' : a.seen && `Last seen ${timeAgo(a.seen)}`, a.joined && `joined ${since(a.joined)}`].filter(Boolean).join(', ')}</p>{/if}</div></header>
+        {#if other && (bond || !online.on)}<div class="do">{#if !online.on}<button onclick={challenge}>Challenge</button>{/if}
+          {#if bond}{#if !bond.blocks && (bond.can || bond.follows)}<button onclick={() => (bond!.follows ? relate('unfollow', { follows: false }) : relate('follow', { follows: true }))}>{bond.follows ? 'Unfollow' : 'Follow'}</button>{/if}<button class="quiet" onclick={() => (bond!.blocks ? relate('unblock', { blocks: false }) : relate('block', { blocks: true, follows: false }))} title={bond.blocks ? '' : 'They can no longer challenge you or write to you'}>{bond.blocks ? 'Unblock' : 'Block'}</button>{/if}</div>{/if}
+        {#if err2}<p class="err small" role="alert">{err2}</p>{/if}
         {#if err}<p class="err" role="alert">{err}</p>
         {:else}
           <div class="speeds" class:wait={!a}>{#each a?.speeds ?? [] as s (s.name)}<div><span class="muted small">{s.name}</span><b>{s.rating}</b><span class="muted small">{s.games.toLocaleString('en')} {s.games === 1 ? 'game' : 'games'}</span></div>{:else}<p class="muted">{a ? 'No games yet.' : 'Loading…'}</p>{/each}</div>
@@ -65,6 +84,7 @@
   header { display: flex; align-items: center; gap: var(--s-4); min-width: 0; } .who { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   :global(.person-h) { display: flex; align-items: center; gap: 0.5rem; min-width: 0; font-size: var(--fs-xl); font-weight: 650; }
   .speeds { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-3); min-height: 4.25rem; } .speeds div { display: flex; flex-direction: column; } .speeds b { font-size: var(--fs-xl); font-weight: 650; line-height: 1.3; } .speeds p { grid-column: 1 / -1; align-self: center; }
+  .do { display: flex; gap: var(--s-2); }
   .rec { display: flex; flex-direction: column; gap: var(--s-2); }
   .bio { max-height: 7.5rem; overflow: auto; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
   section { display: flex; flex-direction: column; gap: 2px; padding-top: var(--s-4); border-top: var(--hair) solid var(--line); }

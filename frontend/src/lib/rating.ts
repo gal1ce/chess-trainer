@@ -98,3 +98,7 @@ export function judge(fen: string, san: string, a: Seen, b: Seen, before?: strin
   const cls = k === 0 ? 'best' : loss <= 3 || (k > 0 && loss <= 5) ? 'good' : loss < 10 ? 'imprecise' : loss < 20 ? 'inaccuracy' : loss < 30 ? 'mistake' : 'blunder'
   return { before: a.wp, after: a.wp - loss, loss, cls, rated: rate({ fen, san, cls, loss, options: a.lines.map(l => ({ san: l.san[0], wp: l.wp })), before, gift }) }
 }
+
+/** every move of an analysed game, as it came from the server */
+export const rateAll = (moves: any[]): Rating[] => moves.map((m, i) => rate({ fen: m.fen, san: m.san, cls: m.cls, loss: m.loss, options: m.top,
+  before: moves[i - 1]?.capture ? moves[i - 1].uci.slice(2, 4) : null, gift: i ? 100 - moves[i - 1].wp_before : null }))

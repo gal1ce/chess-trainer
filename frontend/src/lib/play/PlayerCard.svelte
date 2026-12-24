@@ -6,6 +6,7 @@
   import { game } from './game.svelte'
   import Face from '../ui/Face.svelte'
   import Land from '../ui/Land.svelte'
+  import Slider from '../ui/Slider.svelte'
   import Title, { TITLES } from '../ui/Title.svelte'
 
   /** Who someone is, in a window of its own: a bot (new or known), the player, or an opponent. A bot has a name and a
@@ -37,6 +38,7 @@
       if (await run(async () => { if (me) await saveSettings({ player_name: name.trim(), motto: motto.trim(), country: land }); await setTitle(who, title.trim()) })) close()
       return
     }
+    if (!bot.name.trim()) { err = 'The bot needs a name.'; return }
     const v = { ...bot, name: bot.name.trim(), title: title.trim(), about: bot.about.trim() }
     if (await run(() => saveSetting('bots', what!.fresh ? [...bots(), v] : bots().map(x => (x.id === v.id ? v : x))))) { game.changed(v); close(v.id) }
   }
@@ -67,15 +69,15 @@
             {#if bot && !photoOf(shown)}<button type="button" class="small quiet" onclick={() => (bot!.face = Math.random().toString(36).slice(2, 10))}>Another face</button>{/if}
             {#if own.v.faces[who]}<button type="button" class="small quiet" onclick={() => run(() => dropFace(who))}>Remove</button>{:else if real}<a class="by muted" href={real.url} target="_blank" rel="noreferrer">Photo: {real.by}</a>{/if}</div>
           <div class="fields">
-            {#if bot}<label><span class="small muted">Name</span><input name="name" bind:value={bot.name} maxlength="30" required spellcheck="false" autocomplete="off" /></label>
+            {#if bot}<label><span class="small muted">Name</span><input name="name" bind:value={bot.name} maxlength="30" spellcheck="false" autocomplete="off" /></label>
             {:else if what.player!.me}<label><span class="small muted">Name</span><input name="name" bind:value={name} maxlength="32" placeholder={settings.v.main_account || 'You'} spellcheck="false" autocomplete="off" /></label>{/if}
             <div class="f"><label><span class="small muted">Title</span><input name="title" bind:value={title} maxlength="8" placeholder={given || 'None'} spellcheck="false" autocomplete="off" /></label>
               <div class="quick" role="group" aria-label="Titles">{#each TITLES as t}<button type="button" aria-pressed={title.trim().toUpperCase() === t} aria-label={t} onclick={() => (title = title.trim().toUpperCase() === t ? '' : t)}><Title title={t} /></button>{/each}</div></div>
             {#if bot}
               <div class="f"><span class="small muted">Flag</span><Land bot align="start" value={bot.country ?? ''} onchange={(v) => (bot!.country = v)} /></div>
               <label><span class="small muted">About</span><input bind:value={bot.about} maxlength="120" placeholder="A line about them" autocomplete="off" /></label>
-              <label><span class="row small"><span class="muted">Strength</span><b>{bot.elo}</b><span class="muted">{says}</span></span>
-                <input type="range" min={MIN} max={MAX} step="50" bind:value={bot.elo} style:--fill="{((bot.elo - MIN) / (MAX - MIN)) * 100}%" /></label>
+              <div class="f"><span class="row small"><span class="muted">Strength</span><b>{bot.elo}</b><span class="muted">{says}</span></span>
+                <Slider wide label="Strength" say="{bot.elo}, {says}" min={MIN} max={MAX} step={50} value={bot.elo} onchange={(v) => (bot!.elo = v)} /></div>
             {:else}{#if what.player!.me}<div class="f"><span class="small muted">Flag</span><Land align="start" value={land} site={siteCountry(what.player!)} onchange={(v) => (land = v)} /></div>
               <label><span class="small muted">About you</span><input bind:value={motto} maxlength="120" placeholder="A line for your profile" autocomplete="off" /></label>{/if}
               <p class="small muted">Only you see this.{#if given}{' '}Left empty, it is {given} as on {what?.player?.site?.[0] === '@' ? 'Lichess' : 'chess.com'}.{/if}</p>{/if}

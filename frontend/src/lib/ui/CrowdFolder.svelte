@@ -10,13 +10,12 @@
     try { crowd.v = await api.post<Crowd>(`/api/crowd/${what}`, { dir }); text = '' } catch (e: any) { err = e.message }
     busy = false
   }
-  const SOME = ['a1', 'b2', 'c3', 'd4', 'e5', 'f6', 'a7']
 </script>
 
 <div class="top"><span class="n">A folder of your own<span class="help">{c.dir ? c.n ? `${c.n.toLocaleString('en')} ${c.n === 1 ? 'picture' : 'pictures'} in ${c.dir}` : `Nothing can be read in ${c.dir} right now.` : 'Opponents without a picture get a random one out of it. Without a folder they have a plain outline.'}</span></span>
   <span class="row">{#if c.dir}<button class="quiet" onclick={() => set('folder', '')} disabled={busy}>Remove</button>{/if}{#if c.ask}<button onclick={() => set('ask')} disabled={busy}>{c.dir ? 'Another folder' : 'Choose a folder'}</button>{/if}</span></div>
 {#if !c.ask}<form class="row" onsubmit={(e) => { e.preventDefault(); set('folder', text) }}><input aria-label="Where the folder is" placeholder="~/Pictures/faces" spellcheck="false" autocomplete="off" bind:value={text} /><button disabled={busy || !text.trim()}>Use it</button></form>{/if}
-{#if c.v}<div class="some"><span class="pics" aria-hidden="true">{#each SOME as s (s + c.v)}<img src="/api/crowd/n-{s}?v={c.v}" alt="" />{/each}</span><button onclick={() => set('mix')} disabled={busy}>Mix again</button></div>
+{#if c.v}<div class="some"><span class="pics" aria-hidden="true">{#each c.some as s (s + c.v)}<img src="/api/crowd/{s}?v={c.v}" alt="" />{/each}</span><button onclick={() => set('mix')} disabled={busy}>Mix again</button></div>
   <p class="help">Everybody keeps the same picture until you mix again. Those with a photo on chess.com, or one from you, keep that.</p>{/if}
 {#if err}<p class="err small" role="alert">{err}</p>{/if}
 

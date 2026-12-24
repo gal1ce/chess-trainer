@@ -41,8 +41,10 @@ const profile = (p: Player) => (p.site ? people.v[p.site.toLowerCase()] : undefi
 /** the player's own file first, then the picture on chess.com, then one out of the player's folder. That one waits until it is known
  *  whether there is a picture on chess.com: nobody changes their face while one looks */
 export function photoOf(p: Player): string | null {
-  return theirs(p) ?? (crowd.v.v && !p.me && !p.bot && !p.anon && (!p.site || p.site[0] === '@' || profile(p)) ? `/api/crowd/${keyOf(p)}?v=${crowd.v.v}` : null)
+  return theirs(p) ?? (crowd.v.v && !p.me && !mineToo(p) && !p.bot && !p.anon && (!p.site || p.site[0] === '@' || profile(p)) ? `/api/crowd/${keyOf(p)}?v=${crowd.v.v}` : null)
 }
+/** another account of the player's: not an opponent either */
+const mineToo = (p: Player) => !!p.site && ((settings.v.accounts ?? []) as string[]).some(a => a.toLowerCase() === p.site!.toLowerCase())
 function theirs(p: Player): string | null {
   const who = keyOf(p), mine = !p.anon && own.v.faces?.[who]
   return mine ? `/api/own/face-${who}?v=${mine}` : p.bot ? (p.bot in REAL ? `/players/${p.bot}.webp` : null) : profile(p)?.photo ?? null

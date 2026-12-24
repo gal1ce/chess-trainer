@@ -74,7 +74,7 @@
 
   /* board overlays */
   --sq-rgb: 247, 222, 98;
-  --sq-last: rgba(var(--sq-rgb), 0.5);
+  --sq-last: rgba(var(--sq-rgb), 0.5); --sq-pre: rgba(24, 22, 20, 0.44);
   --sq-select: rgba(var(--sq-rgb), 0.68);
 
   /* ------------------------------------------------------------ motion
@@ -197,17 +197,6 @@ input, textarea {
 input:focus-visible, textarea:focus-visible { outline: var(--hair) solid var(--rim-strong); outline-offset: 0; }
 textarea { padding: 0.75rem 0.875rem; resize: vertical; line-height: 1.5; }
 input::placeholder, textarea::placeholder { color: var(--faint); opacity: 1; }
-input[type='search']::-webkit-search-cancel-button { display: none; }
-input[type='number'] { appearance: textfield; -moz-appearance: textfield; }
-input[type='number']::-webkit-inner-spin-button { display: none; }
-input[type='range'] { -webkit-appearance: none; appearance: none; background: none !important; box-shadow: none; padding: 0; min-height: 1.5rem; width: 11rem; cursor: pointer; }
-input[type='range']::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--text) var(--fill, 50%), var(--tint-3) var(--fill, 50%)); }
-input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--text); margin-top: -5px; border: 0; transition: scale var(--t-out) var(--out); }
-input[type='range']:focus-visible { box-shadow: none; outline: 2px solid rgba(var(--text-rgb), 0.6); outline-offset: 3px; border-radius: 6px; }
-input[type='range']:hover::-webkit-slider-thumb { scale: 1.15; }
-input[type='range']::-moz-range-track { height: 6px; border-radius: 3px; background: var(--tint-3); }
-input[type='range']::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--text); }
-input[type='range']::-moz-range-thumb { width: 14px; height: 14px; border: 3px solid var(--surface); border-radius: 50%; background: var(--text); }
 
 /* a key is a note beside the word, not a second button inside the button */
 kbd { font: 500 var(--fs-xs)/1 var(--font); color: inherit; opacity: 0.55; }
@@ -223,10 +212,6 @@ kbd { font: 500 var(--fs-xs)/1 var(--font); color: inherit; opacity: 0.55; }
 .spacer { flex: 1; }
 .cap { text-transform: capitalize; }
 .clip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-/* a switch under a list, said in a few words */
-.askme { display: flex; align-items: center; gap: 0.45rem; cursor: pointer; color: var(--muted); margin-left: var(--s-2); }
-.askme:hover { color: var(--text); }
-.askme input { accent-color: var(--text); min-height: 0; width: 1rem; height: 1rem; margin: 0; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .tag { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.15rem 0.5rem; border-radius: var(--r-sm); font-size: var(--fs-sm); font-weight: 550; background: var(--tint-2); color: var(--muted); }
 .tag.warn { background: var(--wash-warn); color: var(--c-inaccuracy); }
@@ -316,6 +301,7 @@ kbd { font: 500 var(--fs-xs)/1 var(--font); color: inherit; opacity: 0.55; }
   animation: pop-in var(--t-in) var(--out);
 }
 .tip[data-state='instant-open'] { animation: none; }
+.tip.hint { position: fixed; left: 0; top: 0; max-width: 22rem; line-height: 1.4; white-space: pre-line; pointer-events: none; }
 .tip kbd { background: color-mix(in oklab, var(--ground) 22%, transparent); color: inherit; }
 .menu {
   z-index: 80; background: var(--raised); border-radius: var(--r-lg); box-shadow: var(--float); padding: 6px; outline: 0;

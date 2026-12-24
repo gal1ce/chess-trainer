@@ -28,6 +28,7 @@
   import Play from './lib/pages/Play.svelte'
   import OnBoard from './lib/board/OnBoard.svelte'
   import { online } from './lib/play/online.svelte'
+  import { hints } from './lib/ui/hint'
   import Practice from './lib/pages/Practice.svelte'
   import Games from './lib/pages/Games.svelte'
   import Openings from './lib/pages/Openings.svelte'
@@ -68,6 +69,7 @@
     window.addEventListener('focus', back)
     return () => { document.removeEventListener('visibilitychange', back); window.removeEventListener('focus', back) }
   })
+  onMount(hints)
   onMount(() => {
     Promise.all([loadSettings(), loadOwn()]).then(adopt)
     loadLabelLevels()
@@ -183,7 +185,7 @@
 </script>
 
 <svelte:window onkeydown={onkey} bind:innerWidth={vw} bind:innerHeight={vh} />
-<svelte:head><title>{online.unread ? `(${online.unread}) New message · Lossless` : session.phase === 'run' ? `${session.done} of ${session.slots.length} · Lossless` : 'Lossless'}</title></svelte:head>
+<svelte:head><title>{online.unread ? `(${online.unread}) New message · Lossless` : online.s.inbox?.length && !online.live ? `${online.s.inbox[0].name} challenges you · Lossless` : session.phase === 'run' ? `${session.done} of ${session.slots.length} · Lossless` : 'Lossless'}</title></svelte:head>
 
 {#snippet flipper()}
   {#if !p.fixed && !wide}<Tip text="Flip the board" keys="F">{#snippet children(props)}
@@ -200,7 +202,7 @@
     <Icon name={n.icon} size={21} filled={isOn(n.path)} />
     <span>{n.label}</span>
     {#if n.path === '/' && session.phase === 'run'}<i class="run" aria-label="session in progress"></i>{/if}
-    {#if n.path === '/play' && online.unread}<i class="run" aria-label="new message"></i>{/if}
+    {#if n.path === '/play' && (online.unread || online.s.inbox?.length)}<i class="run" aria-label={online.unread ? 'new message' : 'somebody challenges you'}></i>{/if}
   </a>
 {/snippet}
 
