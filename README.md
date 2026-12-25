@@ -51,4 +51,10 @@ Python (FastAPI, SQLite) is in `backend/`, the pages (Svelte) are in `frontend/`
 
 Tests: `cd backend && uv run pytest`, and `cd frontend && npm run check`.
 
-Stockfish and python-chess are GPLv3; the puzzles are from the Lichess database (CC0). More in the package's `README.txt`.
+## License
+
+The code is under the [GNU General Public License, version 3 or later](LICENSE).
+
+Pieces, photos and sounds have their own licenses, and some piece sets are for non-commercial use only: see the lists for
+[pieces](frontend/public/pieces/LICENSES.md), [photos](frontend/public/players/LICENSES.md) and [sounds](frontend/public/sounds/LICENSES.md).
+Stockfish, python-chess and chessground are GPLv3; the puzzles are from the Lichess database (CC0).
